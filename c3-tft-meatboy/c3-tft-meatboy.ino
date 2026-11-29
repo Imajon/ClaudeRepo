@@ -117,7 +117,7 @@ struct __attribute__((packed)) LbMsg { uint8_t type; uint8_t n; LbEnt e[LB_MAX];
 
 
 #define SAVE_FORMAT 1       // format de la sauvegarde NVS : ne change que si la structure des donnees sauvegardees devient incompatible
-#define FW_VERSION "v56.1"  // affiche a l'ecran titre pour reperer la version flashee -- a incrementer a chaque changement notable
+#define FW_VERSION "v57.0"  // affiche a l'ecran titre pour reperer la version flashee -- a incrementer a chaque changement notable
 const char* rstReason = "?";  // raison du dernier reset (affichee a l'ecran titre)
 RTC_NOINIT_ATTR uint32_t dbgStage;  // dernier marqueur atteint (survit au reset)
 uint32_t lastStage = 0;
@@ -6633,8 +6633,8 @@ void drawMyLv() {
     ctext(yy, t);
   }
   tft.setTextSize(1); tft.setTextColor(COL_STAR);
-  if (!myLvN) { ctext(90, "Aucun niveau pour l'instant."); ctext(106, "Cree-en un sur la page Brique"); ctext(120, "et envoie-le sur la console !"); }
-  else if (twoP && myLvChoice < myLvN && !myLvCode[myLvChoice][0]) { tft.setTextColor(COL_MEAT); ctext(214, "Pas publie : publie-le sur Brique pour jouer a plusieurs"); }
+  if (!myLvN) { ctext(90, "Aucun niveau pour l'instant."); ctext(106, "Cree-en un sur la page Bricode"); ctext(120, "et envoie-le sur la console !"); }
+  else if (twoP && myLvChoice < myLvN && !myLvCode[myLvChoice][0]) { tft.setTextColor(COL_MEAT); ctext(214, "Pas publie : publie-le sur Bricode pour jouer a plusieurs"); }
   else if (myLvChoice < myLvN && myLvPseudo[myLvChoice][0]) ctextf(214, myLvCode[myLvChoice][0] ? "par %s  -  code %s" : "par %s", myLvPseudo[myLvChoice], myLvCode[myLvChoice]);
   tft.setTextColor(tft.color565(120, 130, 150)); ctext(229, "P2/P1 = choisir   P3 = jouer");
 }
@@ -6670,7 +6670,7 @@ void drawMissing(uint32_t code) {
   brickFill(0, 0, SCREEN_W, SCREEN_H);
   tft.setTextColor(COL_MEAT); tft.setTextSize(3); ctext(30, "IL TE MANQUE");
   ctext(62, "CE JEU !");
-  tft.setTextColor(COL_TXT); tft.setTextSize(2); ctext(110, "Sur la page Brique,");
+  tft.setTextColor(COL_TXT); tft.setTextSize(2); ctext(110, "Sur la page Bricode,");
   ctext(132, "recupere le code :");
   tft.setTextColor(COL_STAR); tft.setTextSize(4); ctext(162, c);
   tft.setTextColor(tft.color565(120, 130, 150)); tft.setTextSize(1); ctext(222, "P3 = quitter la partie");
@@ -8516,35 +8516,42 @@ void drawEvoInfo() {                                   // progression de l'avata
   if (evo < EVO_MAX) { ltextf(4, 185, "Encore %d pour", EVO_STEP - evoPts); ltextAt(4, 195, "evoluer"); } else ltextAt(4, 185, "Stade max !");
 }
 
-// intro au demarrage (~2,4 s, un bouton = passer) : les lettres de BRIQUE tombent comme des briques, rond de chargement au centre
+// intro au demarrage (~2,4 s, un bouton = passer) : les lettres de BRICODE tombent comme des briques (BRI clair, CODE vert), puis le cadre a pattes dorees du logo se ferme autour ; rond de chargement au centre
 bool bootBtn() { return digitalRead(BTN_LEFT) == LOW || digitalRead(BTN_RIGHT) == LOW || digitalRead(BTN_JUMP) == LOW; }
 void bootIntro() {
-  const char* T = "BRIQUE";
-  const uint16_t C[6] = { RGB565(255, 90, 90), RGB565(255, 160, 60), RGB565(255, 220, 70), RGB565(120, 230, 90), RGB565(90, 200, 255), RGB565(200, 120, 255) };
+  const char* T = "BRICODE"; const int N = 7;
+  const uint16_t CL = RGB565(232, 243, 236), CV = RGB565(47, 190, 112), CF = RGB565(11, 150, 80), CO = RGB565(201, 154, 60);   // BRI, CODE, cadre, pattes dorees
   const int Y = 56, SY = 168, R = 18;                   // ligne d'arrivee des lettres, centre du rond de chargement
   tft.fillScreen(COL_BG); tft.setTextSize(5);
-  int adv[6], tot = 0;
-  for (int i = 0; i < 6; i++) { char b[2] = { T[i], 0 }; adv[i] = textW(tft, 5, b); tot += adv[i] + 4; }
-  int py[6] = { -99, -99, -99, -99, -99, -99 }, lastA = -1; bool sous = false;
+  int adv[N], tot = 0;
+  for (int i = 0; i < N; i++) { char b[2] = { T[i], 0 }; adv[i] = textW(tft, 5, b); tot += adv[i] + 3; }
+  int py[N], lastA = -1; bool sous = false, cadre = false;
+  for (int i = 0; i < N; i++) py[i] = -99;
   const uint32_t t0 = millis();
   for (uint32_t t = 0; t < 2400 && !(t > 300 && bootBtn()); t = millis() - t0) {
     int x = (SCREEN_W - tot) / 2;
-    for (int i = 0; i < 6; i++) {                       // une lettre toutes les 120 ms : chute acceleree en 300 ms, puis petit rebond
-      const float k = constrain(((int)t - i * 120) / 300.0f, 0.0f, 1.0f), b = ((int)t - i * 120 - 300) / 150.0f;
+    for (int i = 0; i < N; i++) {                       // une lettre toutes les 110 ms : chute acceleree en 300 ms, puis petit rebond
+      const float k = constrain(((int)t - i * 110) / 300.0f, 0.0f, 1.0f), b = ((int)t - i * 110 - 300) / 150.0f;
       int y = k < 1 ? -50 + (int)((Y + 50) * k * k) : (b < 1 ? Y - (int)(6 * sinf(b * 3.14159f)) : Y);
       if (k > 0 && y != py[i]) {
         tft.fillRect(x - 2, max(0, py[i] - 2), adv[i] + 6, 58, COL_BG);
         char s[2] = { T[i], 0 };
-        if (y > -45) { tft.setTextSize(5); tft.setTextColor(RGB565(10, 8, 16)); ltextAt(x + 3, y + 3, s); tft.setTextColor(C[i]); ltextAt(x, y, s); }
+        if (y > -45) { tft.setTextSize(5); tft.setTextColor(RGB565(10, 8, 16)); ltextAt(x + 3, y + 3, s); tft.setTextColor(i < 3 ? CL : CV); ltextAt(x, y, s); }
         py[i] = y;
       }
-      x += adv[i] + 4;
+      x += adv[i] + 3;
     }
-    if (t > 1300 && !sous) { tft.setTextSize(1); tft.setTextColor(RGB565(150, 150, 170)); ctext(124, "la console que tu as soudee"); sous = true; }
+    if (t > 1250 && !cadre) {                           // le cadre du logo (apres l'atterrissage : les lettres effacent leur colonne en tombant)
+      const int fx = (SCREEN_W - tot) / 2 - 12, fw = tot + 24, fy = Y - 12, fh = 74;
+      for (int px = fx + 8; px + 8 < fx + fw; px += 18) { tft.fillRect(px, fy - 9, 9, 9, CO); tft.fillRect(px, fy + fh, 9, 9, CO); }
+      tft.drawRoundRect(fx, fy, fw, fh, 8, CF); tft.drawRoundRect(fx + 1, fy + 1, fw - 2, fh - 2, 7, CF); tft.drawRoundRect(fx + 2, fy + 2, fw - 4, fh - 4, 6, CF);
+      cadre = true;
+    }
+    if (t > 1500 && !sous) { tft.setTextSize(1); tft.setTextColor(RGB565(150, 150, 170)); ctext(132, "la console que tu as soudee"); sous = true; }
     const int a = (t / 90) % 8;                         // rond de chargement : 8 points, le plus clair tourne
     if (a != lastA) {
       for (int k = 0; k < 8; k++) {
-        const int d = (a - k + 8) % 8, cx = SCREEN_W / 2 + (int)(R * cosf(k * 0.7854f)), cy = SY + (int)(R * sinf(k * 0.7854f));
+        const int d = (a - k + 8) % 8, cx = SCREEN_W / 2 + (int)(R * cosf(k * 0.7854f)), cy = SY + 8 + (int)(R * sinf(k * 0.7854f));
         tft.fillCircle(cx, cy, 4, COL_BG);
         tft.fillCircle(cx, cy, d == 0 ? 4 : 3, d == 0 ? COL_TXT : d < 3 ? RGB565(150, 150, 170) : RGB565(60, 60, 80));
       }

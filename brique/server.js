@@ -1591,7 +1591,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     const mes = db.niveaux.filter(n => n.pseudo === j.pseudo);
     if (b.id) {
       const n = mes.find(n => n.id === b.id); if (!n?.niv.script) return repondre(res, 404, { erreur: 'Jeu introuvable.' });
-      return repondre(res, 200, { titre: n.titre, pseudo: n.pseudo, code: n.code, niv: { script: n.niv.script, images: n.niv.images || [] } });
+      return repondre(res, 200, { id: n.id, mien: true, titre: n.titre, pseudo: n.pseudo, code: n.code, niv: { script: n.niv.script, images: n.niv.images || [] } });
     }
     return repondre(res, 200, { jeux: mes.sort((a, b) => b.cree - a.cree).map(n => ({ id: n.id, titre: n.titre, code: n.code, cree: n.cree, commun: !!n.commun, masque: !!n.masque, attente: !!n.attente, rouvrable: !!n.niv.script, parties: stats(n.id).parties })) });
   }
@@ -1631,16 +1631,19 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const images = imagesValides(b.images); if (!images) return repondre(res, 400, { erreur: 'images invalides ou trop lourdes' });
       if (b.apercu && !apercuValide(b.apercu)) return repondre(res, 400, { erreur: 'image d\'aperçu invalide ou trop lourde' });
       const apercu = b.apercu || '', g = db.groupes.find(g => g.code === j.groupe);
-      const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code: codeJeu(), pseudo: j.pseudo, groupe: j.groupe, prive: !!g?.prive,
-                  titre, commun: !!b.commun, cree: Date.now(), ...(apercu ? { apercu } : {}), niv: { format: 'berry', script: b.script, ...(images.length ? { images } : {}) } };
+      const ex = !b.commun && b.maj ? db.niveaux.find(x => x.id === b.maj && x.pseudo === j.pseudo && x.niv.script) : null;   // mise à jour d'un jeu rouvert : même id, même code, mêmes parties
+      const niv = { format: 'berry', script: b.script, ...(images.length ? { images } : {}) };
+      const n = ex || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code: codeJeu(), pseudo: j.pseudo, groupe: j.groupe, prive: !!g?.prive, titre, commun: !!b.commun, cree: Date.now(), niv };
+      if (ex) { ex.titre = titre; ex.niv = niv; ex.maj = Date.now(); delete ex.attente; delete ex.raison; delete ex.signale; if (apercu) ex.apercu = apercu; else delete ex.apercu; }   // le contenu a changé : on le fait revérifier
+      else if (apercu) n.apercu = apercu;
       // images perso : groupe en mode atelier -> en ligne dans le groupe (l'animateur peut masquer) ; groupe ouvert -> l'animateur valide d'abord ;
       // hors groupe -> l'IA regarde les images, et au moindre doute l'admin du site valide
       const perso = images.length || apercu;               // l'image d'apercu est une photo possible : meme verification que les images perso
       if (perso && g && !g.prive) { n.attente = 'animateur'; n.raison = 'images perso'; }
       if (perso && !g) { const m = await modererImages(images, apercu); if (!m.ok) { n.attente = 'admin'; n.raison = m.raison; } }
       if (n.commun) attenteCommun(n);
-      db.niveaux.push(n); sauver();
-      return repondre(res, 200, { id: n.id, code: n.code, attente: n.commun ? MSG_COMMUN : n.attente ? (n.attente === 'animateur' ? 'Ton animateur doit d\'abord regarder tes images : ton jeu apparaîtra dans la communauté dès qu\'il l\'aura validé.' : 'Une personne de Bricode doit d\'abord regarder tes images : ton jeu apparaîtra dans la communauté dès qu\'elle l\'aura validé.') : '' });
+      if (!ex) db.niveaux.push(n); sauver();
+      return repondre(res, 200, { id: n.id, code: n.code, maj: !!ex, attente: n.commun ? MSG_COMMUN : n.attente ? (n.attente === 'animateur' ? 'Ton animateur doit d\'abord regarder tes images : ton jeu apparaîtra dans la communauté dès qu\'il l\'aura validé.' : 'Une personne de Bricode doit d\'abord regarder tes images : ton jeu apparaîtra dans la communauté dès qu\'elle l\'aura validé.') : '' });
     }
     if (!nivValide(b.niv)) return repondre(res, 400, { erreur: 'niveau invalide' });
     const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code: codeJeu(), pseudo: j.pseudo, groupe: j.groupe, prive: !!db.groupes.find(g => g.code === j.groupe)?.prive, titre, commun: !!b.commun,

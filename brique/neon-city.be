@@ -502,34 +502,35 @@ end
 def ville()
   var ox = int(camX) var oy = int(camY)
   fond(ROAD)
-  var gx = 0
-  while gx < NX
+  var gx = ox / 128 var gx1 = (ox + 320) / 128      # seules les rues visibles (3 a 4 au lieu de 8)
+  if gx1 >= NX gx1 = NX - 1 end
+  while gx <= gx1
     var sx = gx * 128 + 24 - ox
-    if sx > -4 && sx < 324
-      var yy = -(oy % 24)
-      while yy < 240
-        if (yy + oy) % 128 >= 48 rect(sx - 1, yy, 2, 10, DASH) end
-        yy += 24
-      end
+    var yy = sx > -4 && sx < 324 ? -(oy % 24) : 240
+    while yy < 240
+      if (yy + oy) % 128 >= 48 rect(sx - 1, yy, 2, 10, DASH) end
+      yy += 24
     end
     gx += 1
   end
-  var gy = 0
-  while gy < NY
+  var gy = oy / 128 var gy1 = (oy + 240) / 128
+  if gy1 >= NY gy1 = NY - 1 end
+  while gy <= gy1
     var sy = gy * 128 + 24 - oy
-    if sy > -4 && sy < 244
-      var xx = -(ox % 24)
-      while xx < 320
-        if (xx + ox) % 128 >= 48 rect(xx, sy - 1, 10, 2, DASH) end
-        xx += 24
-      end
+    var xx = sy > -4 && sy < 244 ? -(ox % 24) : 320
+    while xx < 320
+      if (xx + ox) % 128 >= 48 rect(xx, sy - 1, 10, 2, DASH) end
+      xx += 24
     end
     gy += 1
   end
-  var by = 0
-  while by < 5
-    var bx = 0
-    while bx < 7
+  var by = oy / 128 var by1 = (oy + 191) / 128       # blocs : seulement ceux a l ecran (x : 7 colonnes, y : 5 lignes)
+  if by1 > 4 by1 = 4 end
+  var bx1 = (ox + 271) / 128
+  if bx1 > 6 bx1 = 6 end
+  while by <= by1
+    var bx = ox / 128
+    while bx <= bx1
       var sx = bx * 128 + 48 - ox var sy = by * 128 + 48 - oy
       if sx > -80 && sx < 320 && sy > -80 && sy < 240 bloc(sx, sy, (bx * 3 + by * 5 + bx * by) % 6) end
       bx += 1

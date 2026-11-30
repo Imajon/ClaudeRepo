@@ -15,7 +15,15 @@ const compte = async (email, pseudo) => { await api('/api/inscription', { email,
   const p = await api('/api/niveaux', { ...id, titre: 'Mon jeu', script: 'print("salut")' }); assert.equal(p.st, 200);
   const l = await api('/api/mesjeux', id); assert.equal(l.jeux.length, 1); assert.equal(l.jeux[0].rouvrable, true);
   const j = await api('/api/mesjeux', { ...id, id: l.jeux[0].id }); assert.equal(j.niv.script, 'print("salut")');
+  assert.equal(j.mien, true); assert.equal(j.id, l.jeux[0].id);
+  // republier avec maj : même id, même code, script remplacé, pas de doublon ; le jeu d'un autre n'est pas touché (nouveau jeu)
+  const m2 = await api('/api/niveaux', { ...id, titre: 'Mon jeu v2', script: 'print("v2")', maj: j.id });
+  assert.equal(m2.maj, true); assert.equal(m2.id, j.id); assert.equal(m2.code, j.code);
+  const l2 = await api('/api/mesjeux', id); assert.equal(l2.jeux.length, 1, 'pas de doublon'); assert.equal(l2.jeux[0].titre, 'Mon jeu v2');
+  assert.equal((await api('/api/mesjeux', { ...id, id: j.id })).niv.script, 'print("v2")');
   const autre = await compte('autre' + t + '@test.fr', 'Autre' + t);
+  const vol = await api('/api/niveaux', { pseudo: autre.pseudo, jeton: autre.jeton, titre: 'Volé', script: 'print("x")', maj: j.id });
+  assert.equal(vol.maj, false); assert.notEqual(vol.id, j.id); assert.equal((await api('/api/mesjeux', { ...id, id: j.id })).niv.script, 'print("v2")', 'jeu d\'un autre intact');
   assert.equal((await api('/api/mesjeux', { pseudo: autre.pseudo, jeton: autre.jeton, id: l.jeux[0].id })).st, 404, 'pas le jeu d\'un autre');
   // chat : message, réponse de l'admin, non lu, lu
   assert.equal((await api('/api/support', id)).messages.length, 0);

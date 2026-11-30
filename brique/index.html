@@ -4263,10 +4263,10 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     scCommun.disabled = iaEnCours || !ok;
     scCommun.title = ok ? 'Ton niveau part à la suite du jeu commun, signé de ton pseudo' : 'Grisé : le jeu commun est une plateforme. Prends un niveau dans Communauté › Le jeu commun, puis change-le.';
   }
-  majIA = majIAScript; function majIAScript() {                                     // modèle + ce que l'IA reçoit : les 6 dernières demandes (le serveur coupe au-delà) et le programme (20 000 caractères au plus)
+  majIA = majIAScript; function majIAScript() {                                     // modèle + ce que l'IA reçoit : les 6 dernières demandes (le serveur coupe au-delà) et le programme (30 000 caractères au plus)
     const n = demandes().length, c = (etat.script || '').length;
-    scIA.innerHTML = `🤖 Modèle : <b>${esc(modeleIA || '?')}</b> · contexte : ${Math.min(n, 6)}/6 demandes + programme ${c ? etat.script.split('\n').length : 0} lignes (${Math.round(c / 200)} % de la place)`
-      + (c > 16000 ? ` · <span style="color:var(--ko)">⚠️ programme presque trop long : ${c > 20000 ? 'l’IA ne peut plus le lire' : 'bientôt l’IA ne pourra plus le lire'}, enlève des parties inutiles ou commence un nouveau jeu</span>` : ' · ✅ contexte OK')
+    scIA.innerHTML = `🤖 Modèle : <b>${esc(modeleIA || '?')}</b> · contexte : ${Math.min(n, 6)}/6 demandes + programme ${c ? etat.script.split('\n').length : 0} lignes (${Math.round(c / 300)} % de la place)`
+      + (c > 24000 ? ` · <span style="color:var(--ko)">⚠️ programme presque trop long : ${c > 30000 ? 'l’IA ne peut plus le lire' : 'bientôt l’IA ne pourra plus le lire'}, enlève des parties inutiles ou commence un nouveau jeu</span>` : ' · ✅ contexte OK')
       + (n && !iaEnCours ? ` · L’IA s’emmêle ? <button class="sec" data-ctx title="L'IA oublie tes anciennes demandes et repart du programme actuel de ce jeu">🔄 Repartir du programme actuel</button>` : '');
   }
   const demandes = () => etat.essais.slice(etat.depuis || 0).filter(e => !e.auto);   // ce que l'IA relit : les demandes depuis le dernier « Nouveau contexte »

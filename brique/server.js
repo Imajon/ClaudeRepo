@@ -677,7 +677,7 @@ async function iaScript(texte, script, erreur, avant, auto, test, surMorceau, im
 function finScript(r) {                                 // reponse decoupee -> programme nettoye + textes pour l'enfant (iaScript et methode Claude)
   const t = v => typeof v === 'string' ? v.trim() : '';
   let nouveau = t(r.script);
-  if (nouveau.length < 20 || nouveau.length > 20000) throw new Error('programme vide ou trop long');
+  if (nouveau.length < 20 || nouveau.length > 30000) throw new Error('programme vide ou trop long');
   nouveau = Reparer.texte(nouveau);                      // oublis frequents de l'IA (import math, and/or, max sans math., for ... step) corriges sans la rappeler
   if (GROS_MOTS.test(nouveau) || GROS_MOTS.test(t(r.explication))) return { refus: tr('Je ne peux pas mettre ça dans un jeu.') };
   return { script: nouveau, explication: t(r.explication).slice(0, 400), limite: t(r.limite).slice(0, 300), question: t(r.question).slice(0, 200), astuce: t(r.astuce).slice(0, 300) };
@@ -1207,7 +1207,7 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
   if (url === '/api/script') {                        // mode script : la demande, le programme actuel, ce que la console a dit -> nouveau programme
     if (!process.env[b.methode === 'sonnet' ? 'ANTHROPIC_API_KEY' : 'MISTRAL_API_KEY']) return repondre(res, 503, { erreur: 'IA non configuree' });
     if (typeof b.texte !== 'string' || !b.texte.trim()) return repondre(res, 400, { erreur: 'demande vide' });
-    if (typeof b.script === 'string' && b.script.length > 20000) return repondre(res, 400, { erreur: 'Ton programme est trop long pour que l\'IA le lise en entier : enlève des parties dont tu ne te sers plus, ou commence un nouveau jeu.' });   // le couper casserait le jeu sans prévenir
+    if (typeof b.script === 'string' && b.script.length > 30000) return repondre(res, 400, { erreur: 'Ton programme est trop long pour que l\'IA le lise en entier : enlève des parties dont tu ne te sers plus, ou commence un nouveau jeu.' });   // le couper casserait le jeu sans prévenir
     const pas = quotaIA(req, b); if (pas) return repondre(res, 429, { erreur: pas });
     const avant = (Array.isArray(b.avant) ? b.avant : []).filter(x => typeof x === 'string').slice(-6).map(x => x.slice(0, 300));
     const images = (Array.isArray(b.images) ? b.images : []).slice(0, 16).map((m, i) => `image ${i + 1} : ${String(m?.nom || 'image').replace(/[<>"]/g, '').slice(0, 20)}, ${+m?.l || 0} x ${+m?.h || 0} pixels, ${+m?.n || 1} image(s) d'animation`);
@@ -1224,7 +1224,7 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
   }
   if (url === '/api/choix') {                         // bouton « 💡 Aide-moi » de Créer (tranche guidée) : un jeu cité ou le programme actuel -> 3 boutons
     if (!process.env.MISTRAL_API_KEY) return repondre(res, 503, { erreur: 'IA non configuree' });
-    const texte = typeof b.texte === 'string' ? b.texte.trim().slice(0, 300) : '', script = typeof b.script === 'string' && b.script.length <= 20000 ? b.script.trim() : '';
+    const texte = typeof b.texte === 'string' ? b.texte.trim().slice(0, 300) : '', script = typeof b.script === 'string' && b.script.length <= 30000 ? b.script.trim() : '';
     if (!texte && !script) return repondre(res, 400, { erreur: 'demande vide' });
     const pas = quotaIA(req, b); if (pas) return repondre(res, 429, { erreur: pas });
     try { return repondre(res, 200, await choixAide(texte, script)); }

@@ -1388,6 +1388,12 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
       n.masque = !!b.masque; sauver(); return repondre(res, 200, espaceAnimateur(email));
     }
+    if (url === '/api/animateur/apercu') {            // image d'apercu d'un jeu (JPEG 160x120 en data URL, '' pour l'ôter) : l'admin ou l'animateur du groupe
+      const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
+      if (b.apercu && !apercuValide(b.apercu)) return repondre(res, 400, { erreur: 'image d\'aperçu invalide ou trop lourde' });
+      if (b.apercu) n.apercu = b.apercu; else delete n.apercu;
+      sauver(); return repondre(res, 200, { ok: true });
+    }
     if (url === '/api/animateur/valider') {           // jeu en attente (images perso ou signale) : vu par un humain, il part dans la communaute
       const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
       delete n.attente; delete n.raison; n.signale = []; n.valide = Date.now(); sauver(); return repondre(res, 200, espaceAnimateur(email));

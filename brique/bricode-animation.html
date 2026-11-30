@@ -287,6 +287,8 @@ function render(t){
   $('pro').style.opacity=seg(U,BT+3*BD-.3,BT+3*BD+.2);
   const byBubbles=U<BT+3*BD;$('tag').style.opacity=seg(U,BT-.1,BT+.3);
   $('tagt').textContent=byBubbles?TR.tags[0]:TR.tags[1];
+  const pu=Math.max(Math.sin(Math.PI*seg(U,BT,BT+1.1)),Math.sin(Math.PI*seg(U,BT+3*BD,BT+3*BD+1.1)));   // the badge swells for a moment each time it appears
+  $('tag').setAttribute('transform',`translate(404 50) scale(${1+.6*pu}) translate(-404 -50)`);
   $('tagr').setAttribute('fill',byBubbles?'#fff4d6':'#dff3e6');$('tagr').setAttribute('stroke',byBubbles?'#c99a3c':'#0b7a41');$('tagt').setAttribute('fill',byBubbles?'#7a5a12':'#0b7a41');
   // 4 describe
   const n=Math.floor(seg(u,18.8,21)*PN), l1=PR[0].slice(0,n), l2=PR[1].slice(0,Math.max(0,n-PR[0].length));

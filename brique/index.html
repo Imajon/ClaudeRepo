@@ -383,6 +383,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 #scHist .q.auto{background:none;color:var(--mute);font-size:13px;padding:0}
 #scHist .it{max-width:92%;margin-right:auto;cursor:default}#scHist .it>*{display:block!important}#scHist .it .n::before{content:none}   /* la réponse de l'IA : bulle à gauche, jamais condensée */
 #scHist .vide{margin:auto;text-align:center}
+#scHist.cache>:not(.code-carte){display:none}   /* historique masqué par défaut (bouton « Voir l'historique ») ; le code reste affichable */
 .code-carte{background:var(--panel2);border-radius:12px;padding:8px;border-left:4px solid var(--acc)}
 .code-tete{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px}.code-tete .sec{padding:2px 8px}
 #vueScript .agent .compris{margin-top:8px;flex:none;max-width:92%;margin-right:auto;background:var(--panel2);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;line-height:1.5;border-left:4px solid var(--acc)}#vueScript .agent .compris::before{content:"🤖 ";font-weight:400}   /* comme une réponse de l'IA dans l'historique : bulle à gauche */   /* sans flex:none, son min-height le laisse rétrécir à 40 px : le texte de l'IA déborde sur la ligne « Modèle » */
@@ -1996,7 +1997,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.30">
+<main id="vueScript" class="hide" data-version="1.31">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><button id="scRenommer" class="sec" title="Renommer ce jeu">✏️</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button><select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="">⬜ Vide</option></select><button id="scNouveau" class="sec">＋ Nouveau jeu</button></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span><button id="rejoindreBtn" class="sec">👤 Se connecter</button></span>
@@ -2006,7 +2007,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <button class="sec theme" title="Mode sombre / mode clair">🌙</button>
     <span id="niveauScolaire" class="mode" title="Ton degré de liberté. Bulles : tu touches des bulles, sans écrire. Libre : tu décris tout avec tes mots, et « 💡 Aide-moi » te propose des idées."><button id="mPetits">🫧 Bulles</button><button id="mLibre">✍️ Libre</button></span>   <!-- degré de liberté : choisi ici, ou par l'animateur pour son groupe ; les bulles par défaut -->
     <h2>Agent IA <span class="ref" style="margin-left:6px">tu décris, l'IA écrit le programme</span></h2>
-    <div id="scHist" class="hist"><p class="vide">Ce que tu demandes, ce que l'IA a fait et ce que la console en dit apparaîtront ici.</p></div>
+    <div id="scHist" class="hist cache"><p class="vide">Ce que tu demandes, ce que l'IA a fait et ce que la console en dit apparaîtront ici.</p></div>
     <div id="scCodeCarte" class="code-carte hide">  <!-- le code : seulement si on le demande, il s'affiche dans l'historique (rendre() le remet en dernier) -->
       <div class="code-tete"><b>&lt;/&gt; Code du programme</b><button id="scCodeFermer" class="sec" title="Cacher le code">✕</button></div>
       <div class="code">                         <!-- colorisé : on tape dans le textarea transparent, la couleur vient du pre dessous -->
@@ -2023,7 +2024,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <div id="scChoix" class="hide"></div>          <!-- tranche guidée : la question de l'IA et ses 3 boutons ; un clic écrit la phrase dans le champ -->
     <div class="agent-ligne">                    <!-- le champ, en bas ; ses boutons empilés à droite -->
       <textarea id="scDemande" placeholder="Qu'est-ce que tu veux créer ?" style="min-height:76px;font-size:17px"></textarea>
-      <div class="agent-btns"><button id="scGo" class="big">✨ Envoyer à l'IA</button><button id="scAide" class="sec hide" title="L'IA te propose 3 idées : celle que tu choisis s'écrit dans le champ">💡 Aide-moi</button><button id="scMicro" class="sec" title="Appuie, parle, réappuie : ton texte s'écrit dans le champ">🎙 Parler</button><button id="scVoirCode" class="sec">&lt;/&gt; Voir le code</button></div>
+      <div class="agent-btns"><button id="scGo" class="big">✨ Envoyer à l'IA</button><button id="scAide" class="sec hide" title="L'IA te propose 3 idées : celle que tu choisis s'écrit dans le champ">💡 Aide-moi</button><button id="scMicro" class="sec" title="Appuie, parle, réappuie : ton texte s'écrit dans le champ">🎙 Parler</button><button id="scVoirCode" class="sec">&lt;/&gt; Voir le code</button><button id="scVoirHist" class="sec">🕘 Voir l'historique</button></div>
       <div class="agent-suite"><i aria-hidden="true">➜</i><button id="scMettre2" class="big" disabled>📟 Envoyer sur la console</button><button id="scPublier2" class="sec">📢 Publier</button></div>   <!-- petits seulement : double de scMettre -->
     </div>
   </section>
@@ -4287,6 +4288,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   }
   scVoirCode.onclick = () => voirCode(scCodeCarte.classList.contains('hide'));
   scCodeFermer.onclick = () => voirCode(false);
+  scVoirHist.onclick = () => { const c = scHist.classList.toggle('cache'); scVoirHist.textContent = c ? '🕘 Voir l\'historique' : '🕘 Cacher l\'historique'; scHist.scrollTop = 0; };
   rendre();
   let port = null, lecteur = null, attente = null, versionVue = null, errEnCours = null, statVue = null, versionNum = 0;
   const pause = ms => new Promise(r => setTimeout(r, ms));

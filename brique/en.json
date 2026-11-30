@@ -1312,6 +1312,8 @@
   "Ce que tu demandes, ce que l\\'IA a fait et ce que la console en dit apparaîtront ici.": "What you ask for, what the AI did and what the console says about it will appear here.",
   "🔄 L\\'IA repart du programme ci-dessus (elle oublie les demandes d\\'avant)": "🔄 The AI starts again from the program above (it forgets the earlier requests)",
   "</> Voir le code": "</> View the code",
+  "🕘 Voir l'historique": "🕘 Show history",
+  "🕘 Cacher l\\'historique": "🕘 Hide history",
   "Erreur :": "Error:",
   "Console pas connectée.": "Console not connected.",
   "Console connectée": "Console connected",

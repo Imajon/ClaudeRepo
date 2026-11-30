@@ -24,7 +24,7 @@ button:hover{border-color:var(--gold)} button:focus-visible,input:focus-visible{
 #play{min-width:84px;font-weight:700}
 input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
 #clock{font:500 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .tabs button{text-align:left;display:grid;gap:2px;padding:10px 12px;min-width:0}
 .tabs small{font:500 11px var(--mono);color:var(--muted)}
 .tabs button[aria-current=true]{border-color:var(--gold);background:#1b2c22}
@@ -34,7 +34,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
 </style>
 
 <main>
-  <div><div class="kick">Bricode</div><h1>From a bag of parts to your own game</h1></div>
+  <div><div class="kick">Bricode</div><h1 id="h1"></h1></div>
 
   <div class="stage">
   <svg id="svg" viewBox="0 0 800 450" role="img" aria-label="Animation: assembling and soldering the console, describing a game to the AI, sending the code over USB, then playing the game.">
@@ -56,14 +56,18 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
       <path d="M0 10a10 10 0 0 1 10-10h400a10 10 0 0 1 10 10v18H0z" fill="#dce5df"/>
       <circle cx="16" cy="14" r="4" fill="#e06c5f"/><circle cx="30" cy="14" r="4" fill="#e3b341"/><circle cx="44" cy="14" r="4" fill="#4fb36b"/>
       <rect x="70" y="5" width="170" height="18" rx="9" fill="#fff"/><text x="82" y="18" font-family="JetBrains Mono,monospace" font-size="11" fill="#4a5f53">bricode.fr/create</text>
-      <text x="16" y="56" font-size="14" font-weight="700" fill="#13241a" font-family="Space Grotesk,sans-serif">Describe your game</text>
+      <g id="pro" opacity="0">
+      <text x="16" y="56" font-size="14" font-weight="700" fill="#13241a" font-family="Space Grotesk,sans-serif" id="wdesc"></text>
       <rect x="16" y="64" width="388" height="58" rx="6" fill="#fff" stroke="#b9c7bf"/>
       <text id="p1" x="26" y="88" font-family="JetBrains Mono,monospace" font-size="14" fill="#13241a" style="white-space:pre"></text>
       <text id="p2" x="26" y="108" font-family="JetBrains Mono,monospace" font-size="14" fill="#13241a" style="white-space:pre"></text>
       <rect id="caret" width="2" height="16" fill="#0b7a41"/>
       <rect id="go" x="16" y="134" width="140" height="30" rx="6" fill="#0b7a41"/>
-      <text x="86" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Space Grotesk,sans-serif">Create with AI</text>
+      <text x="86" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Space Grotesk,sans-serif" id="wgo"></text>
       <text id="think" x="170" y="154" font-size="13" fill="#5b7266" font-family="Space Grotesk,sans-serif"></text>
+      </g>
+      <g id="bub" opacity="0"><text id="bt" x="16" y="56" font-size="14" font-weight="700" fill="#13241a" font-family="Space Grotesk,sans-serif"></text><g id="dots"><circle cx="190" cy="318" r="5"/><circle cx="210" cy="318" r="5"/><circle cx="230" cy="318" r="5"/></g><circle id="tap" r="9" fill="#c99a3c" stroke="#fff" stroke-width="2" opacity="0"/></g>
+      <g id="tag" opacity="0"><rect id="tagr" x="236" y="40" width="168" height="20" rx="10" stroke-width="1.5"/><text id="tagt" x="320" y="54" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Space Grotesk,sans-serif"></text></g>
       <g id="code"><rect x="16" y="176" width="388" height="150" rx="6" fill="#101a14"/><g id="lines" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#bfe7cc" style="white-space:pre"></g></g>
       <text id="status" x="16" y="350" font-size="13" font-weight="700" fill="#0b7a41" font-family="Space Grotesk,sans-serif"></text>
       <rect id="trk" x="16" y="358" width="388" height="8" rx="4" fill="#cfdad3"/><rect id="fill" x="16" y="358" width="0" height="8" rx="4" fill="#c99a3c"/>
@@ -86,28 +90,53 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
   <div class="cap" aria-live="polite"><b id="ct"></b><span id="cd"></span></div>
 
   <div class="bar">
-    <button id="play" type="button">Pause</button>
-    <input id="seek" type="range" min="0" max="31.1" step="0.01" value="0" aria-label="Timeline">
-    <span id="clock">0:00 / 0:31</span>
+    <button id="play" type="button"></button>
+    <input id="seek" type="range" min="0" max="37.1" step="0.01" value="0" aria-label="Timeline">
+    <span id="clock">0:00 / 0:37</span>
   </div>
 
   <div class="tabs" id="tabs"></div>
-  <p class="note">The code shown on screen is illustrative: the real game is written by the AI from your description.</p>
+  <p class="note" id="note"></p>
 </main>
 
 <script>
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>clamp((t-a)/(b-a));
 const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2, lerp=(a,b,p)=>a+(b-a)*p, mod=(x,m)=>((x%m)+m)%m;
-const T=31.1;
-const CH=[
-  [0,'Assemble','The hexagon-shaped board gets its screen, two small buttons and one big red button. The ESP32 module goes on the back.'],
-  [3.6,'Solder','Four joints on the first button, then a single touch of the iron is enough for the second button, the big one and the screen: their other pads follow.'],
-  [7.9,'Power on','Plug USB-C into the ESP32. The screen lights up and the console says hello.'],
-  [8.6,'Describe','Type the game you imagine. The AI writes the code and tests it for you.'],
-  [18.6,'Send','The game travels down the USB cable. Nothing to install, just the browser.'],
-  [23.6,'Play','It runs on the console you built. Change the words, get a new game.']
-];
+const T=37.1;
+const LANG=new URLSearchParams(location.search).get('lang')==='en'?'en':'fr';
+const TXT={
+fr:{h1:'De la pochette de pièces à ton propre jeu',note:"Le code affiché à l'écran est illustratif : le vrai jeu est écrit par l'IA à partir de ta description.",
+ aria:"Animation : on assemble et on soude la console, on décrit un jeu à l'IA, on envoie le code par USB, puis on joue.",
+ pause:'Pause',play:'Lecture',desc:'Décris ton jeu',go:"Créer avec l'IA",wait:"en attente d'un jeu",recv:'RÉCEPTION',
+ think:"L'IA écrit",tested:'✓ Jeu testé',sending:p=>`Envoi vers la console… ${p} %`,sent:'✓ Envoyé',
+ pr:['Une grenouille bleue saute sur la lave','et ramasse les étoiles.'],tags:['Par bulles suggérée','Par prompt encadré'],
+ q:['Qui est ton héros ?','Où saute-t-il ?','Que faut-il ramasser ?'],n:['Grenouille','Robot','Chat','Lave','Forêt','Espace','Étoile','Pièce','Fruit'],
+ ch:[['Assemblage',"La carte en forme d'hexagones reçoit son écran, deux petits boutons et un gros bouton rouge. Le module ESP32 se place au dos."],
+  ['Soudure',"Quatre soudures sur le premier bouton, puis un seul coup de fer suffit pour le deuxième bouton, le gros et l'écran : leurs autres pastilles suivent."],
+  ['Allumage',"On branche l'USB-C sur l'ESP32. L'écran s'allume et la console dit bonjour."],
+  ['Bulles',"On choisit dans des bulles suggérées : un héros, un monde, quelque chose à ramasser. Facile pour les débutants."],
+  ['Prompt',"Ou on écrit le jeu qu'on imagine dans un prompt encadré. L'IA écrit le code et le teste pour toi."],
+  ['Envoi',"Le jeu voyage dans le câble USB. Rien à installer, juste le navigateur."],
+  ['Jeu',"Il tourne sur la console que tu as construite. Change les mots, obtiens un nouveau jeu."]]},
+en:{h1:'From a bag of parts to your own game',note:'The code shown on screen is illustrative: the real game is written by the AI from your description.',
+ aria:'Animation: assembling and soldering the console, describing a game to the AI, sending the code over USB, then playing the game.',
+ pause:'Pause',play:'Play',desc:'Describe your game',go:'Create with AI',wait:'waiting for a game',recv:'RECEIVING',
+ think:'AI is writing',tested:'✓ Game tested',sending:p=>`Sending to console… ${p}%`,sent:'✓ Sent',
+ pr:['A blue frog jumps over lava','and collects the stars.'],tags:['Suggested bubbles','Framed prompt'],
+ q:['Who is your hero?','Where does he jump?','What to collect?'],n:['Frog','Robot','Cat','Lava','Forest','Space','Star','Coin','Fruit'],
+ ch:[['Assemble','The hexagon-shaped board gets its screen, two small buttons and one big red button. The ESP32 module goes on the back.'],
+  ['Solder','Four joints on the first button, then a single touch of the iron is enough for the second button, the big one and the screen: their other pads follow.'],
+  ['Power on','Plug USB-C into the ESP32. The screen lights up and the console says hello.'],
+  ['Bubbles','Pick from suggested bubbles: a hero, a world, something to collect. Easy for beginners.'],
+  ['Prompt','Or type the game you imagine in a framed prompt. The AI writes the code and tests it for you.'],
+  ['Send','The game travels down the USB cable. Nothing to install, just the browser.'],
+  ['Play','It runs on the console you built. Change the words, get a new game.']]}};
+const TR=TXT[LANG];
+document.documentElement.lang=LANG;
+$('h1').textContent=TR.h1;$('note').textContent=TR.note;$('svg').setAttribute('aria-label',TR.aria);
+$('wdesc').textContent=TR.desc;$('wgo').textContent=TR.go;
+const CH=[0,3.6,7.9,8.6,14.2,24.6,29.6].map((st,k)=>[st,...TR.ch[k]]);
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 
 /* ---- real board (mm, from c3-tft-meatboy-polygon-ajoure-D) -> local px ---- */
@@ -156,8 +185,8 @@ BTN.forEach(([x,y,s],i)=>{h+=`<g id="${['b1','b2','bigB'][i]}">`+R(x-s/2,y-s/2,s
 // screen: 62 x 37.1 mm bezel at (25.5,10.76); display 138 x 82 px
 h+=`<g id="scrm">`+R(25.5,10.76,62,37.1,'fill="#16181d" stroke="#2c3038" stroke-width="1" rx="1.2"')+
   `<rect x="-69" y="-66" width="138" height="82" fill="#04070a"/><g clip-path="url(#clipS)">`+
-  `<g id="sBoot" opacity="0"><text x="0" y="-30" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="20" fill="#e8f3ec">BRI<tspan fill="#2fd37e">CODE</tspan></text><text id="wait" x="0" y="-12" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#6f8a7a">waiting for a game</text></g>`+
-  `<g id="sRecv" opacity="0"><text x="0" y="-40" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="11" fill="#e8f3ec">RECEIVING</text><text x="0" y="-26" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#6f8a7a">frog.be</text><rect x="-50" y="-16" width="100" height="7" fill="#1b2c22"/><rect id="rf" x="-50" y="-16" width="0" height="7" fill="#c99a3c"/></g>`+
+  `<g id="sBoot" opacity="0"><text x="0" y="-30" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="20" fill="#e8f3ec">BRI<tspan fill="#2fd37e">CODE</tspan></text><text id="wait" x="0" y="-12" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#6f8a7a"></text></g>`+
+  `<g id="sRecv" opacity="0"><text id="recv" x="0" y="-40" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="11" fill="#e8f3ec"></text><text x="0" y="-26" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#6f8a7a">frog.be</text><rect x="-50" y="-16" width="100" height="7" fill="#1b2c22"/><rect id="rf" x="-50" y="-16" width="0" height="7" fill="#c99a3c"/></g>`+
   `<g id="sGame" opacity="0" transform="translate(-69 -66)"><rect width="138" height="82" fill="#1b2a5a"/><circle cx="116" cy="14" r="6" fill="#f1ecc6"/><rect y="62" width="138" height="20" fill="#2f9e4f"/><rect y="62" width="138" height="3" fill="#57d27a"/><g id="pits"></g><g id="stars"></g>`+
   `<g id="frog"><rect x="24" y="54" width="10" height="8" fill="#4aa8ff"/><rect x="26" y="52" width="2" height="2" fill="#fff"/><rect x="30" y="52" width="2" height="2" fill="#fff"/><rect x="27" y="52.5" width="1" height="1" fill="#000"/><rect x="31" y="52.5" width="1" height="1" fill="#000"/></g>`+
   `<text id="score" x="5" y="11" font-family="JetBrains Mono,monospace" font-weight="800" font-size="8" fill="#ffd54a">★ 0</text></g></g></g>`;
@@ -165,7 +194,7 @@ h+=`<g id="scrm">`+R(25.5,10.76,62,37.1,'fill="#16181d" stroke="#2c3038" stroke-
 h+=`<g id="usbc" opacity="0">`+R(51.9,71.6,9.0,3.6,'fill="url(#metal)" stroke="#6d747d" stroke-width=".6" rx="1.2"')+R(53.4,72.9,6,1,'fill="#222"')+`</g>`;
 // solder blobs, drawn last
 h+=`<g id="blobs">`+BTN.flatMap(([,,,ps,[w,hh]])=>ps.map(([x,y])=>C(x,y,Math.max(w,hh)*.5,'r="0" fill="#dfe3e8" stroke="#fff" stroke-width=".6"'))).concat(HDR.map(([x,y])=>C(x,y,1.3,'r="0" fill="#dfe3e8" stroke="#fff" stroke-width=".6"'))).join('')+`</g>`;
-$('front').innerHTML=h;
+$('front').innerHTML=h;$('wait').textContent=TR.wait;$('recv').textContent=TR.recv;
 
 // back: ESP32-C3 SuperMini, USB-C towards the bottom flat (centre 56.42, 61.75)
 const FX=56.42, FY=61.75;
@@ -186,7 +215,21 @@ for(let j=0;j<4;j++){pitEl.push(el('rect',{y:62,width:18,height:20,fill:'#ff5a1f
   starEl.push(el('path',{d:'M0-5L1.5-1.6 5-1.2 2.3 1 3.1 4.6 0 2.7-3.1 4.6-2.3 1-5-1.2-1.5-1.6z',fill:'#ffd54a'},$('stars')))}
 const CODE=['# frog.be','hero = sprite("frog", blue)','lava = zone(pit, orange)','def on_button_a()','  hero.jump(22)','end','def every_tick()','  if hero.touch(lava) restart() end','  if hero.touch(star) score += 1 end','end'];
 const lineEl=CODE.map((_,i)=>el('text',{x:28,y:196+i*14.2,style:'white-space:pre','xml:space':'preserve'},$('lines')));
-const PR=['A blue frog jumps over lava','and collects the stars.'], PN=PR[0].length+PR[1].length;
+const PR=TR.pr, PN=PR[0].length+PR[1].length;
+const FROG='<rect x="-14" y="-6" width="28" height="22" rx="4" fill="#4aa8ff"/><circle cx="-7" cy="-9" r="5" fill="#fff"/><circle cx="7" cy="-9" r="5" fill="#fff"/><circle cx="-7" cy="-9" r="2" fill="#000"/><circle cx="7" cy="-9" r="2" fill="#000"/>',
+ ROBOT='<rect x="-15" y="-10" width="30" height="26" rx="4" fill="#9aa5b1"/><rect x="-9" y="-4" width="6" height="6" fill="#fff"/><rect x="3" y="-4" width="6" height="6" fill="#fff"/><line x1="0" y1="-10" x2="0" y2="-19" stroke="#9aa5b1" stroke-width="2.5"/><circle cy="-20" r="3" fill="#e06c5f"/>',
+ CAT='<rect x="-14" y="-8" width="28" height="24" rx="6" fill="#f0a23a"/><path d="M-14-8l4-12 8 8zM14-8l-4-12-8 8z" fill="#f0a23a"/><circle cx="-6" cy="0" r="2.5" fill="#222"/><circle cx="6" cy="0" r="2.5" fill="#222"/>',
+ LAVA='<rect x="-22" y="-16" width="44" height="32" rx="6" fill="#1b2a5a"/><rect x="-22" y="2" width="44" height="14" rx="4" fill="#ff5a1f"/><rect x="-22" y="2" width="44" height="4" fill="#ff9a3c"/>',
+ FOREST='<rect x="-22" y="-16" width="44" height="32" rx="6" fill="#cfeed8"/><path d="M-16 14L-8-10 0 14zM-2 14L8-14 18 14z" fill="#2f9e4f"/>',
+ SPACE='<rect x="-22" y="-16" width="44" height="32" rx="6" fill="#12163a"/><circle cx="-10" cy="-6" r="2" fill="#ffd54a"/><circle cx="8" cy="4" r="2.5" fill="#fff"/><circle cx="12" cy="-9" r="1.5" fill="#fff"/>',
+ STAR='<path d="M0-18L5-6 18-5 8 4 11 17 0 10-11 17-8 4-18-5-5-6z" fill="#ffd54a"/>',
+ COIN='<circle r="16" fill="#e3b341"/><circle r="10" fill="none" stroke="#b98a1d" stroke-width="3"/>',
+ FRUIT='<circle cy="3" r="14" fill="#e0453a"/><path d="M0-11q8-8 14-4-4 8-14 4z" fill="#2f9e4f"/>';
+const PIC=[FROG,ROBOT,CAT,LAVA,FOREST,SPACE,STAR,COIN,FRUIT];
+const STEPS=[0,1,2].map(k=>[TR.q[k],[0,1,2].map(i=>[TR.n[3*k+i],PIC[3*k+i]])]);
+const BX=[84,210,336], BY=165, BT=18.6, BD=1.8;      // bubbles: 3 steps of 1.8 s (U clock), the first bubble is tapped each time
+const stepG=STEPS.map(([,items])=>{const g=el('g',{opacity:0},$('bub'));items.forEach(([name,pic],i)=>{const b=el('g',{},g);
+  b.innerHTML=`<circle r="46" fill="#fff" stroke="#b9c7bf" stroke-width="2"/><g transform="scale(1.35)">${pic}</g><text y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#13241a" font-family="Space Grotesk,sans-serif">${name}</text>`});return g});
 const packets=[...Array(8)].map(()=>el('rect',{width:7,height:7,rx:1.5,fill:'#c99a3c'},$('packets')));
 const tabs=CH.map(([s,n],i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<small>0${i+1}</small>${n}`;b.onclick=()=>{t=s+.02;play=true;sync()};$('tabs').appendChild(b);return b});
 
@@ -217,31 +260,47 @@ function render(t){
   }
   $('iron').style.opacity=ip?1:0; if(ip)$('iron').setAttribute('transform',`translate(${ip[0]} ${ip[1]}) scale(${1/s})`);
   smoke.forEach((s,k)=>{const ph=mod(u*1.4+k/3,1);s.setAttribute('cy',-8-ph*30);s.setAttribute('cx',Math.sin(ph*6+k)*4);s.setAttribute('r',2+ph*4);s.style.opacity=ip&&u>=T0&&u<TE?(1-ph)*.45:0});
-  u=w+4.9; // later scenes keep their timings, 4.9 s earlier: the computer comes right as the cable plugs in
+  const U=w+4.9; u=U-6;   // U: plug-in + bubbles (the computer comes right as the cable plugs in); u: prompt, send, play, 6 s later
   // 3 power on
-  const e3=ease(seg(u,17.4,18.3)), on=seg(u,18.3,18.8)*(1-seg(u,27.8,28.2));
-  const wr=ease(seg(u,17.5,18.5)); $('win').setAttribute('transform',`translate(${20-440*(1-wr)} 40)`);
+  const e3=ease(seg(U,17.4,18.3)), on=seg(U,18.3,18.8)*(1-seg(u,27.8,28.2));
+  const wr=ease(seg(U,17.5,18.5)); $('win').setAttribute('transform',`translate(${20-440*(1-wr)} 40)`);
   $('win').style.opacity=1-seg(u,32.5,33.5);
   const ex=440*wr, ey=392;   // the cable already points at the computer: its end is dragged in as the window arrives
   $('cpath').setAttribute('d',`M620 346C620 410 ${ex+90} ${ey+30} ${ex} ${ey}`);
   $('cend').setAttribute('x',ex-6);$('cend').setAttribute('y',ey-8);
-  $('cable').setAttribute('transform',`translate(0 ${90*(1-e3)})`);$('cable').style.opacity=Math.min(1,seg(u,17.4,17.9)*2)*(1-seg(u,32.5,33.3));
-  $('glow').style.opacity=seg(u,18.3,18.9)*.7;
-  for(let i=0;i<3;i++)$('ledr'+i).setAttribute('fill',u>18.3?'#ff3b30':'#7a1f1f');
+  $('cable').setAttribute('transform',`translate(0 ${90*(1-e3)})`);$('cable').style.opacity=Math.min(1,seg(U,17.4,17.9)*2)*(1-seg(u,32.5,33.3));
+  $('glow').style.opacity=seg(U,18.3,18.9)*.7;
+  for(let i=0;i<3;i++)$('ledr'+i).setAttribute('fill',U>18.3?'#ff3b30':'#7a1f1f');
   $('sBoot').style.opacity=on; $('wait').style.opacity=.5+.5*Math.sin(u*5);
+  // 3b bubbles (U clock), then the framed prompt fades in
+  const bo=seg(U,BT-.1,BT+.3)*(1-seg(U,BT+3*BD-.3,BT+3*BD+.2)), kk=clamp(Math.floor((U-BT)/BD),0,2);
+  $('bub').style.opacity=bo; $('bt').textContent=STEPS[kk][0];
+  STEPS.forEach((_,k)=>{const t0=BT+k*BD, g=stepG[k], sel=U>=t0+1, tapp=Math.sin(Math.PI*seg(U,t0+1,t0+1.3));
+    g.setAttribute('opacity',seg(U,t0,t0+.3)*(1-seg(U,t0+BD-.25,t0+BD)));
+    [...g.children].forEach((b,i)=>{const pop=ease(seg(U,t0+.05*i,t0+.35+.05*i)), pk=i==0&&sel;
+      b.setAttribute('transform',`translate(${BX[i]} ${BY}) scale(${(.6+.4*pop)*(pk?1+.12*tapp:1)})`);
+      b.setAttribute('opacity',sel&&!pk?lerp(1,.25,seg(U,t0+1,t0+1.3)):pop);
+      b.firstChild.setAttribute('stroke',pk?'#0b7a41':'#b9c7bf');b.firstChild.setAttribute('stroke-width',pk?5:2)});
+    $('dots').children[k].setAttribute('fill',sel?'#0b7a41':'#cfdad3');
+    if(kk==k){const e=ease(seg(U,t0+.45,t0+1));$('tap').setAttribute('cx',lerp(250,98,e));$('tap').setAttribute('cy',lerp(290,182,e));
+      $('tap').setAttribute('r',9*(1-.35*tapp));$('tap').style.opacity=seg(U,t0+.4,t0+.6)*(1-seg(U,t0+1.4,t0+1.6))}});
+  $('pro').style.opacity=seg(U,BT+3*BD-.3,BT+3*BD+.2);
+  const byBubbles=U<BT+3*BD;$('tag').style.opacity=seg(U,BT-.1,BT+.3);
+  $('tagt').textContent=byBubbles?TR.tags[0]:TR.tags[1];
+  $('tagr').setAttribute('fill',byBubbles?'#fff4d6':'#dff3e6');$('tagr').setAttribute('stroke',byBubbles?'#c99a3c':'#0b7a41');$('tagt').setAttribute('fill',byBubbles?'#7a5a12':'#0b7a41');
   // 4 describe
   const n=Math.floor(seg(u,18.8,21)*PN), l1=PR[0].slice(0,n), l2=PR[1].slice(0,Math.max(0,n-PR[0].length));
   $('p1').textContent=l1;$('p2').textContent=l2;
   const cl=n>PR[0].length?2:1, ct=cl==1?l1.length:l2.length;
   $('caret').setAttribute('x',26+ct*8.4);$('caret').setAttribute('y',cl==1?75:95);$('caret').style.opacity=u>18.6&&u<21.2&&Math.sin(u*10)>-.3?1:0;
   const press=Math.sin(Math.PI*seg(u,21.2,21.5));$('go').setAttribute('fill',press>.2?'#14a85c':'#0b7a41');
-  $('think').textContent=u>21.5&&u<22.4?'AI is writing'+'.'.repeat(1+Math.floor(u*4)%3):'';
+  $('think').textContent=u>21.5&&u<22.4?TR.think+'.'.repeat(1+Math.floor(u*4)%3):'';
   $('code').style.opacity=seg(u,22.2,22.6);
   let rem=Math.floor(seg(u,22.4,26.4)*CODE.join('\n').length);
   CODE.forEach((l,i)=>{lineEl[i].textContent=l.slice(0,Math.max(0,rem));rem-=l.length+1});
   // 5 send
   const sp=seg(u,28.2,31.8);
-  $('status').textContent=u<26.6?'':u<28.2?'✓ Game tested':u<31.8?`Sending to console… ${Math.round(sp*100)}%`:u<32.5?'✓ Sent':'';
+  $('status').textContent=u<26.6?'':u<28.2?TR.tested:u<31.8?TR.sending(Math.round(sp*100)):u<32.5?TR.sent:'';
   $('trk').style.opacity=$('fill').style.opacity=u>=28&&u<32.5?1:0;$('fill').setAttribute('width',388*sp);
   $('sRecv').style.opacity=seg(u,28.1,28.5)*(1-seg(u,32.3,32.7));$('rf').setAttribute('width',100*sp);
   const L=$('cpath').getTotalLength();
@@ -260,12 +319,12 @@ function render(t){
 let t=0,play=true,last=performance.now();
 const fmt=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
 function sync(){
-  render(t);$('seek').value=t;$('clock').textContent=`${fmt(t)} / ${fmt(T)}`;$('play').textContent=play?'Pause':'Play';
+  render(t);$('seek').value=t;$('clock').textContent=`${fmt(t)} / ${fmt(T)}`;$('play').textContent=play?TR.pause:TR.play;
   let c=0;CH.forEach(([s],i)=>{if(t>=s)c=i});tabs.forEach((b,i)=>b.setAttribute('aria-current',i==c));$('ct').textContent=CH[c][1];$('cd').textContent=CH[c][2];
 }
 function tick(now){const dt=(now-last)/1000;last=now;if(play){t+=Math.min(dt,.1);if(t>=T)t=0}sync();requestAnimationFrame(tick)}
 $('play').onclick=()=>{play=!play;sync()};
 $('seek').oninput=e=>{t=+e.target.value;sync()};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){play=false;t=27.1}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){play=false;t=33.1}
 requestAnimationFrame(tick);
 </script>

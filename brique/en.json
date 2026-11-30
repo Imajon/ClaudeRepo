@@ -1304,7 +1304,7 @@
   "🤖 Modèle : <b>{1}</b> · contexte : {2}/6 demandes + programme {3} lignes ({4} % de la place)": "🤖 Model: <b>{1}</b> · context: {2}/6 requests + program of {3} lines ({4}% of the space)",
   "l’IA ne peut plus le lire": "the AI can no longer read it",
   "bientôt l’IA ne pourra plus le lire": "soon the AI won’t be able to read it",
-  "· {1}⚠️ programme presque trop long : {2}, enlève des parties inutiles ou commence un nouveau jeu</span>": "· {1}⚠️ program almost too long: {2}, remove unused parts or start a new game</span>",
+  "<br>{1}⚠️ programme presque trop long : {2}, enlève des parties inutiles ou commence un nouveau jeu</span>": "<br>{1}⚠️ program almost too long: {2}, remove unused parts or start a new game</span>",
   "· ✅ contexte OK": "· ✅ context OK",
   "L'IA oublie tes anciennes demandes et repart du programme actuel de ce jeu": "The AI forgets your earlier requests and starts again from this game’s current program",
   "· L’IA s’emmêle ?": "· AI getting muddled?",

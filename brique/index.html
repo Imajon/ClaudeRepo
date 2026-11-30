@@ -3214,6 +3214,7 @@ function vignette(rows) {                                // le niveau entier en 
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });   // moins d'animations demandé : la vidéo reste sur son image
 // accueil : une demande se tape dans la bulle, puis le jeu se dessine sur l'écran de la photo (vue en perspective)
 (() => {
+  if (document.documentElement.lang === 'en') videoProcess.src = 'images/accueil-process-en.mp4';   // page /en : la même vidéo, textes en anglais
   const suite = () => { videoProcess.hidden = true; demoConsole.hidden = false; dispatchEvent(new Event('resize')); };   // la vidéo finie : la console prend la place (et se cale sur sa photo)
   videoProcess.addEventListener('ended', suite); videoProcess.addEventListener('error', suite);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) suite();

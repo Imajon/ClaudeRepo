@@ -1846,6 +1846,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <label class="champ hide" id="rjBCode">Code donné par ton animateur<input id="rjCode" class="pseudo" placeholder="ex. PANDA-3955" autocapitalize="characters" autocomplete="off"></label>
     <label class="champ hide" id="rjBPseudoCode">Choisis ton pseudo <small>(pas ton vrai nom !)</small><input id="rjPseudoCode" class="pseudo" maxlength="12" placeholder="2 à 12 lettres ou chiffres"></label>
     <p class="aide" id="rjAideCr" style="margin-top:0">Mot de passe : 6 caractères au moins. Tu recevras un mail pour confirmer ton adresse. Un compte e-mail sert aussi d'espace animateur.</p>
+    <label class="aide" style="display:block;margin:6px 0"><input type="checkbox" id="rjRester" checked> Rester connecté</label>
     <div id="rjMsg" class="envoi"></div>
     <div class="actions" style="justify-content:space-between;align-items:center">
       <a href="#" id="rjOubli" style="color:var(--mute)">Mot de passe oublié ?</a>
@@ -3059,8 +3060,11 @@ function resultat(niv, source, t, morts, etoiles) {
 // ---------- En ligne : pseudo, publication, classement, jeu commun ----------
 let EN_LIGNE = false;   // vrai seulement si server.js répond (GitHub Pages ou fichier ouvert : création + console, sans classement)
 // identité de l'enfant : pseudo + secret reçus en rejoignant son groupe, gardés dans ce navigateur
-const lire = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const ecrire = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const lire = k => { try { return JSON.parse(localStorage.getItem(k) ?? sessionStorage.getItem(k)); } catch { return null; } };
+// « Rester connecté » décoché : la connexion (moi, animateur, boutique) va en sessionStorage, oubliée à la fermeture de l'onglet
+const COMPTE = ['brique-moi', 'brique-session', 'brique-client'];
+try { rjRester.checked = !COMPTE.some(k => sessionStorage.getItem(k)); } catch {}
+const ecrire = (k, v) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); if (v != null) (COMPTE.includes(k) && !rjRester.checked ? sessionStorage : localStorage).setItem(k, JSON.stringify(v)); } catch {} };
 // thème clair / sombre : bouton 🌙 de l'en-tête, gardé dans ce navigateur (lu avant l'affichage dans <head>)
 const majTheme = () => document.querySelectorAll('.theme').forEach(b => b.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙');
 document.querySelectorAll('.theme').forEach(b => b.onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; ecrire('brique-theme', t); majTheme(); });
@@ -3101,6 +3105,7 @@ async function toutDeconnecter() {                       // enfant, client et an
   if (moi) { try { await api('api/deconnexion', { jeton: moi.jeton }); } catch {} moi = null; ecrire('brique-moi', null); majMoi(); }
   if (client) cliSortir.click();
   if (session) animSortir.click();
+  window.chantiersBrique?.raz();
   majCompte(); rafraichir();
 }
 document.addEventListener('click', e => { if (!compte.contains(e.target)) compte.open = false; });
@@ -4085,6 +4090,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   window.chantiersBrique = {                             // lus par la page Mon compte
     liste: () => chantiers.liste.map((c, i) => ({ i, nom: c.nom, script: c.script, cur: i === chantiers.cur, lignes: (c.script || '').split('\n').length })),
     ouvrir: i => { afficher('creer'); choisir(i); },
+    raz: () => { chantiers.liste = [{ nom: 'Mon jeu', ...vide() }]; chantiers.cur = 0; etat = chantiers.liste[0]; mettreCode(''); choisir(0); },   // déconnexion : la liste des jeux repart de zéro (le prochain compte ne voit pas ceux du précédent)
   };
   scNouveau.onclick = async () => {                      // le jeu de départ : une fiche par défaut, assemblée en Berry par le serveur (moteur-fiche.be / moteur-casse.be)
     const t = prompt('Le nom de ton nouveau jeu ?', ''); if (t === null) return;

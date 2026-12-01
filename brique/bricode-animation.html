@@ -236,7 +236,7 @@ const tabs=CH.map(([s,n],i)=>{const b=document.createElement('button');b.type='b
 function render(t){
   const tp=t; t+=3;                                  // all parts arrive together (tp), the rest of the clock starts 3 s later
   let u=Math.max(t-1.2,Math.min(t,5));
-  const w=u+2.2, mv=ease(seg(w,11.4,12.4)), e6=ease(seg(w,27.6,29.1)), s=lerp(lerp(2.1,1,mv),1.7,e6); // console: big in the middle -> side -> zoom for play          // clock of the later scenes (frozen while the board flips)
+  const w=u+2.2, mv=ease(seg(w,11.4,12.4)), e6=ease(seg(w,33.6,35.2)), s=lerp(lerp(2.1,1,mv),1.7,e6); // console: big in the middle -> side (stays put during the transfer) -> zoom only when the game shows          // clock of the later scenes (frozen while the board flips)
   // 1 assemble (front) -> flip -> ESP32 on the back -> flip back
   for(const [id,a,b,dx,dy,r,cx,cy] of [['smd',.3,1.3,0,-70,0,0,-90],['scrm',.3,1.3,0,-170,-10,0,-25],['b1',.3,1.3,-210,0,-40,X(28),Y(57.95)],['b2',.3,1.3,0,140,30,X(40),Y(62.95)],['bigB',.3,1.3,230,0,40,X(80),Y(61.2)]]){
     const p=seg(tp,a,b),e=ease(p);$(id).setAttribute('transform',`translate(${dx*(1-e)} ${dy*(1-e)}) rotate(${r*(1-e)} ${cx} ${cy})`);$(id).style.opacity=Math.min(1,p*4)}

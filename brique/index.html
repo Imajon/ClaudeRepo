@@ -1998,7 +1998,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.31">
+<main id="vueScript" class="hide" data-version="1.32">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><button id="scRenommer" class="sec" title="Renommer ce jeu">✏️</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button><select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="">⬜ Vide</option></select><button id="scNouveau" class="sec">＋ Nouveau jeu</button></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span><button id="rejoindreBtn" class="sec">👤 Se connecter</button></span>
@@ -2008,6 +2008,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <button class="sec theme" title="Mode sombre / mode clair">🌙</button>
     <span id="niveauScolaire" class="mode" title="Ton degré de liberté. Bulles : tu touches des bulles, sans écrire. Libre : tu décris tout avec tes mots, et « 💡 Aide-moi » te propose des idées."><button id="mPetits">🫧 Bulles</button><button id="mLibre">✍️ Libre</button></span>   <!-- degré de liberté : choisi ici, ou par l'animateur pour son groupe ; les bulles par défaut -->
     <h2>Agent IA <span class="ref" style="margin-left:6px">tu décris, l'IA écrit le programme</span></h2>
+    <button id="scVoirHist" class="sec" style="font-size:1rem;padding:10px 18px;margin:8px 0 0;align-self:flex-start">🕘 Voir l'historique</button>
     <div id="scHist" class="hist cache"><p class="vide">Ce que tu demandes, ce que l'IA a fait et ce que la console en dit apparaîtront ici.</p></div>
     <div id="scCodeCarte" class="code-carte hide">  <!-- le code : seulement si on le demande, il s'affiche dans l'historique (rendre() le remet en dernier) -->
       <div class="code-tete"><b>&lt;/&gt; Code du programme</b><button id="scCodeFermer" class="sec" title="Cacher le code">✕</button></div>
@@ -2021,11 +2022,10 @@ body{overflow-x:clip}                                           /* la bande 100v
     <div id="scIA" style="font-size:.8rem;color:var(--mute);margin-top:4px"></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gooey" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>   <!-- filtre « goutte » : fond la bulle-question et sa réponse en une seule forme -->
     <div id="scBulles" class="hide"></div>         <!-- degré « bulles » (défaut) : la recette (les bulles prises), puis les bulles à toucher ; rien à écrire -->
-    <p class="aide" style="margin:8px 0 0">🚀 Ici, on apprend à décrire ce qu'on veut et à améliorer son jeu par petites touches. Pour aller plus loin : demande ton code à ton propre agent IA, modifie-le avec lui, puis colle-le ici (« &lt;/&gt; Voir le code ») pour le mettre sur ta console.</p>
     <div id="scChoix" class="hide"></div>          <!-- tranche guidée : la question de l'IA et ses 3 boutons ; un clic écrit la phrase dans le champ -->
     <div class="agent-ligne">                    <!-- le champ, en bas ; ses boutons empilés à droite -->
       <textarea id="scDemande" placeholder="Qu'est-ce que tu veux créer ?" style="min-height:76px;font-size:17px"></textarea>
-      <div class="agent-btns"><button id="scGo" class="big">✨ Envoyer à l'IA</button><button id="scAide" class="sec hide" title="L'IA te propose 3 idées : celle que tu choisis s'écrit dans le champ">💡 Aide-moi</button><button id="scMicro" class="sec" title="Appuie, parle, réappuie : ton texte s'écrit dans le champ">🎙 Parler</button><button id="scVoirCode" class="sec">&lt;/&gt; Voir le code</button><button id="scVoirHist" class="sec">🕘 Voir l'historique</button></div>
+      <div class="agent-btns"><button id="scGo" class="big">✨ Envoyer à l'IA</button><button id="scAide" class="sec hide" title="L'IA te propose 3 idées : celle que tu choisis s'écrit dans le champ">💡 Aide-moi</button><button id="scMicro" class="sec" title="Appuie, parle, réappuie : ton texte s'écrit dans le champ">🎙 Parler</button><button id="scVoirCode" class="sec">&lt;/&gt; Voir le code</button></div>
       <div class="agent-suite"><i aria-hidden="true">➜</i><button id="scMettre2" class="big" disabled>📟 Envoyer sur la console</button><button id="scPublier2" class="sec">📢 Publier</button></div>   <!-- petits seulement : double de scMettre -->
     </div>
   </section>
@@ -3102,6 +3102,7 @@ compteMenu.onclick = async e => {
   }
 };
 async function toutDeconnecter() {                       // enfant, client et animateur d'un coup : un seul « Se déconnecter »
+  await window.chantiersBrique?.pousser();                // les dernières modifs partent avant de couper la session
   if (moi) { try { await api('api/deconnexion', { jeton: moi.jeton }); } catch {} moi = null; ecrire('brique-moi', null); majMoi(); }
   if (client) cliSortir.click();
   if (session) animSortir.click();
@@ -3145,7 +3146,8 @@ rjOnglets.onclick = e => { const o = e.target.closest('[data-onglet]')?.dataset.
 rjModes.onclick = e => { const m = e.target.closest('[data-mode]')?.dataset.mode; if (m) ouvrirConnexion(onglet, m); };
 rjAnnuler.onclick = () => dlgRejoindre.close();
 const connecte = r => {                                  // pseudo + jeton de l'enfant ; et, pour un compte e-mail, les sessions animateur (session) et boutique (client)
-  const { session: s, client: c, ...m } = r; moi = m; ecrire('brique-moi', moi);
+  const { session: s, client: c, ...m } = r, avant = moi; moi = m; ecrire('brique-moi', moi);
+  if (!avant) window.chantiersBrique?.recuperer();      // vraie connexion (pas un changement de mot de passe) : on retrouve ses jeux
   if (s) { session = s; ecrire('brique-session', s); }
   if (c) { client = c; ecrire('brique-client', c); chargerCommandes(); }
   majMoi(); rjMdp.value = rjMdp2.value = ''; dlgRejoindre.close(); rafraichir();
@@ -4068,7 +4070,9 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   const ancien = lire('brique-script');                 // avant les chantiers : un seul jeu
   const chantiers = lire('brique-chantiers') || { cur: 0, liste: [{ nom: 'Mon jeu', ...(ancien || vide()) }] };
   let etat = chantiers.liste[chantiers.cur] || chantiers.liste[chantiers.cur = 0];
-  const sauver = () => { try { localStorage.setItem('brique-chantiers', JSON.stringify(chantiers)); localStorage.removeItem('brique-script'); } catch {} };   // (ecrire() est pris ici : le port série)
+  let tPousser;                                          // connecté : la liste des jeux est aussi gardée sur le compte (poussée 2 s après la dernière modif), pour la retrouver à la connexion
+  const pousser = async () => { clearTimeout(tPousser); if (moi && EN_LIGNE) try { await api('api/chantiers', { ...ident(), chantiers }); } catch {} };
+  const sauver = () => { try { localStorage.setItem('brique-chantiers', JSON.stringify(chantiers)); localStorage.removeItem('brique-script'); } catch {} clearTimeout(tPousser); tPousser = setTimeout(pousser, 2000); };   // (ecrire() est pris ici : le port série)
   const nomConsole = t => (t.normalize('NFD').replace(/[^\x20-\x7e]/g, '').trim() || 'Mon jeu').slice(0, 21);   // l'écran de la console : ASCII, 21 lettres
   function unique(nom, sauf) {                           // deux jeux du même nom s'écraseraient dans la console
     nom = nom.trim().slice(0, 18) || 'Mon jeu'; let n = nom, k = 2;
@@ -4090,7 +4094,17 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   window.chantiersBrique = {                             // lus par la page Mon compte
     liste: () => chantiers.liste.map((c, i) => ({ i, nom: c.nom, script: c.script, cur: i === chantiers.cur, lignes: (c.script || '').split('\n').length })),
     ouvrir: i => { afficher('creer'); choisir(i); },
-    raz: () => { chantiers.liste = [{ nom: 'Mon jeu', ...vide() }]; chantiers.cur = 0; etat = chantiers.liste[0]; mettreCode(''); choisir(0); },   // déconnexion : la liste des jeux repart de zéro (le prochain compte ne voit pas ceux du précédent)
+    pousser,
+    recuperer: async () => {                             // à la connexion : les jeux du compte reviennent ; ceux commencés avant de se connecter sont gardés avec
+      garderMain(); const locaux = chantiers.liste.filter(c => c.script);
+      let s; try { s = (await api('api/chantiers', ident())).chantiers; } catch { return; }
+      if (s?.liste?.length) {
+        chantiers.liste = s.liste; chantiers.cur = Math.min(s.cur || 0, s.liste.length - 1);
+        for (const c of locaux) if (!chantiers.liste.some(x => x.script === c.script)) chantiers.liste.push({ ...c, nom: unique(c.nom, c) });
+      }
+      etat = chantiers.liste[chantiers.cur]; mettreCode(etat.script); choisir(chantiers.cur);
+    },
+    raz: () => { clearTimeout(tPousser); chantiers.liste =[{ nom: 'Mon jeu', ...vide() }]; chantiers.cur = 0; etat = chantiers.liste[0]; mettreCode(''); choisir(0); },   // déconnexion : la liste des jeux repart de zéro (le prochain compte ne voit pas ceux du précédent)
   };
   scNouveau.onclick = async () => {                      // le jeu de départ : une fiche par défaut, assemblée en Berry par le serveur (moteur-fiche.be / moteur-casse.be)
     const t = prompt('Le nom de ton nouveau jeu ?', ''); if (t === null) return;

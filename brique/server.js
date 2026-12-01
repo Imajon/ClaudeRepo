@@ -1179,7 +1179,7 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
 
   if (req.method !== 'POST' || !url.startsWith('/api/')) return repondre(res, 404, { erreur: 'introuvable' });
   if (tropDeRequetes(ipDe(req))) return repondre(res, 429, { erreur: 'Doucement ! Réessaie dans une minute.' });
-  let b; try { b = await lireJSON(req, url === '/api/voix' ? 2e6 : 131072); } catch { return repondre(res, 400, { erreur: 'requête illisible' }); }   // voix : ~1 min de son en base64
+  let b; try { b = await lireJSON(req, url === '/api/voix' ? 2e6 : url === '/api/chantiers' ? 1e6 : 131072); } catch { return repondre(res, 400, { erreur: 'requête illisible' }); }   // voix : ~1 min de son en base64
   const TEXTE_DE = { '/api/script': 'texte', '/api/ia': 'texte', '/api/choix': 'texte', '/api/quiz': 'sujet' };   // les routes IA : un compteur, et ce que l'enfant a ecrit
   if (url === '/api/evt') { const k = court(b.k, 40).replace(/[^\w:.-]/g, '_'); if (/^bulle:/.test(k)) trace(k); return repondre(res, 200, { ok: true }); }   // clic sur une bulle (la page ne l'envoie qu'ici)
   if (url in TEXTE_DE) trace(url.slice(5), court(b[TEXTE_DE[url]], 200)); else if (['/api/bulles', '/api/paroles', '/api/voix'].includes(url)) trace(url.slice(5) + (url === '/api/bulles' ? ':' + court(b.axe, 12) : ''));
@@ -1587,7 +1587,14 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     return repondre(res, 200, { pseudo: j.pseudo, email: j.email || '', code: j.code || '', mdp: !!(j.mdp || j.secret), cree: j.cree, groupe: db.groupes.find(g => g.code === j.groupe)?.nom || '',
       nonLus: f ? f.messages.filter(m => m.de === 'equipe' && m.t > (f.lu || 0)).length : 0 });
   }
-  if (url === '/api/mesjeux') {                        // les jeux publies de ce compte ; avec id : le programme entier, pour le rouvrir dans Creer
+  if (url === '/api/chantiers') {                      // les jeux en chantier du compte (copie de ceux du navigateur) : envoyés à chaque modif, rendus à la connexion
+    if (b.chantiers) {
+      if (!Array.isArray(b.chantiers.liste) || JSON.stringify(b.chantiers).length > 9e5) return repondre(res, 400, { erreur: 'Trop de jeux en chantier pour les garder en ligne : supprime-en.' });   // ponytail: une copie entière par compte dans la base ; une table si ça grossit
+      j.chantiers = b.chantiers; sauver();
+    }
+    return repondre(res, 200, { chantiers: j.chantiers || null });
+  }
+  if (url === '/api/mesjeux') {                      // les jeux publies de ce compte ; avec id : le programme entier, pour le rouvrir dans Creer
     const mes = db.niveaux.filter(n => n.pseudo === j.pseudo);
     if (b.id) {
       const n = mes.find(n => n.id === b.id); if (!n?.niv.script) return repondre(res, 404, { erreur: 'Jeu introuvable.' });

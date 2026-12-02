@@ -33,8 +33,8 @@
       { id: 'casse-briques', genre: 'casse', bouton: '🧱 Je casse un mur de briques avec une balle' }, { id: 'plateforme-casse', genre: 'casse', bouton: '📦 Je saute et je casse des caisses' },
       { id: 'pong', genre: 'rebond', bouton: '🏓 Je joue au pong contre la console' }, { id: 'flappy', genre: 'rebond', bouton: '🐦 Je bats des ailes entre les tuyaux' }, { id: 'plateforme-rebond', genre: 'rebond', bouton: '🦘 Je rebondis de plateforme en plateforme' },
       { id: 'rythme', genre: 'reagis', bouton: '🎸 J’appuie en rythme quand les notes tombent' }, { id: 'alignement', genre: 'reagis', bouton: '🏗 J’arrête la plateforme pile sur l’autre' },
-      { id: 'tetris', genre: 'empile', bouton: '🧩 J’empile des blocs pour faire des lignes' }, { id: 'labyrinthe', genre: 'laby', bouton: '👻 Je mange tout dans un labyrinthe et j’évite les fantômes' },
-      { id: 'quiz', genre: 'quiz', bouton: '❓ Je réponds à des questions' }, { id: 'soigne', genre: 'soigne', bouton: '🐣 Je m’occupe d’un personnage' }] },
+      { id: 'tetris', genre: 'empile', bouton: '🧩 J’empile des blocs pour faire des lignes' }, { id: 'labyrinthe', genre: 'laby', bouton: '👻 Je mange tout dans un labyrinthe et j’évite les fantômes' }, { id: 'sortie', genre: 'laby', bouton: '🚪 Je cherche la sortie du labyrinthe le plus vite possible' },
+      { id: 'quiz', genre: 'quiz', bouton: '❓ Je réponds à des questions' }, { id: 'plateforme-quiz', genre: 'quiz', bouton: '🪙 Je saute vers la bonne réponse' }, { id: 'soigne', genre: 'soigne', bouton: '🐣 Je m’occupe d’un personnage' }, { id: 'plateforme-grandit', genre: 'soigne', bouton: '🍎 Je mange des fruits et je grandis' }] },
     // « toits » seulement : la figure faite en l'air en rappuyant sur le gros bouton (3 points si on retombe après)
     { id: 'figtoit', h: 175, icone: '🤸', nom: 'Ma figure', q: 'Quelle figure fais-tu en l’air ?', bulles: [{ id: 'salto', bouton: '🤸 Un salto' }, { id: 'vrille', bouton: '🌀 Une vrille' }, { id: 'etoile', bouton: '⭐ Une étoile' }] },
     { id: 'figure', h: 20, icone: '🏍', nom: 'Mon véhicule', q: 'Sur quoi roules-tu ?', bulles: [{ id: 'auto', bouton: '🚗 En voiture' }, { id: 'moto', bouton: '🏍 En moto de motocross' }, { id: 'surf', bouton: '🏄 Sur une planche de surf' }] },
@@ -48,6 +48,11 @@
     { id: 'monde', libre: true, h: 150, icone: '🌍', nom: 'Le monde', q: 'Où es-tu ?', bulles: [
       { id: 'foret', bouton: '🌳 Je joue une forêt' }, { id: 'ville', bouton: '🏙 La ville la nuit' }, { id: 'espace', bouton: '🌌 L’espace' },
       { id: 'eau', bouton: '🌊 Sous l’eau' }, { id: 'desert', bouton: '🏜 Je joue un désert' }, { id: 'neige', bouton: '❄️ La neige' }] },
+    // « Je fais grandir » (jeu soigne) seulement : comment on voit le personnage, puis comment on s'en occupe
+    { id: 'vue', h: 120, icone: '👀', nom: 'La vue', q: 'Comment vois-tu ton personnage ?', bulles: [
+      { id: 'plein', bouton: '🔍 Il remplit tout l’écran' }, { id: 'milieu', bouton: '🏞 Il se promène dans son monde' }, { id: 'amis', bouton: '👫 Il retrouve d’autres personnages' }] },
+    { id: 'soins', h: 345, icone: '🧸', nom: 'Les soins', q: 'Comment t’occupes-tu de lui ?', bulles: [
+      { id: 'simple', bouton: '🔘 Trois boutons : manger, jouer, dormir' }, { id: 'menu', bouton: '📋 Je choisis dans un menu ce qui le nourrit, l’amuse ou le couche' }] },
     // quiz seulement : l'enfant dit le sujet des questions et le genre de réponses, l'IA écrit 5 questions (api/quiz) ; la bulle prise porte les questions dans .q
     { id: 'quest', quiz: true, h: 300, icone: '❓', nom: 'Les questions', q: 'Sur quoi sont tes questions, et quelles réponses veux-tu ?', bulles: [] },
     { id: 'bon', h: 100, icone: '🎁', nom: 'Ce que j’attrape', q: 'Que veux-tu attraper ?', ia: true, bulles: [{ id: 'monde', bouton: '🎁 Ceux du monde' }, ...formesBulles('bon')] },
@@ -59,6 +64,8 @@
       { id: 'pareils', bouton: '👾 Tous pareils' }, { id: 'costauds', bouton: '💪 Des costauds : 3 tirs pour les détruire' }, { id: 'rapides', bouton: '💨 Des rapides' }, { id: 'melange', bouton: '🎲 Un peu de tout' }] },
     { id: 'action', h: 265, icone: '⚡', nom: 'Le gros bouton', q: 'Que fait le gros bouton ?', bulles: [
       { id: 'saut', bouton: '🦘 Sauter' }, { id: 'tir', bouton: '💥 Tirer' }, { id: 'bouclier', bouton: '🛡 Bouclier' }, { id: 'turbo', bouton: '💨 Turbo' }, { id: 'aimant', bouton: '🧲 Aimant' }] },
+    // seulement les jeux qui savent se jouer à deux consoles (voir MULTIJ) ; « à deux » : chacun sa console, le même jeu, l'autre apparaît en fantôme
+    { id: 'deux', h: 190, icone: '👫', nom: 'Seul ou à deux', q: 'Tu joues seul ou à deux ?', bulles: [{ id: 'seul', bouton: '🙂 Tout seul' }, { id: 'deux', bouton: '👫 À deux, chacun sur sa console' }] },
     // étapes de « seconde version » (v2) : proposées seulement une fois le premier jeu fabriqué, depuis « Modifier ma présentation »
     // « Message du jeu » : fin, gagne et saute sont regroupées en UNE bulle du menu de personnalisation (groupe: 'msg'), puis s'enchaînent
     { id: 'fin', v2: true, groupe: 'msg', h: 340, icone: '😵', nom: 'Quand je perds', q: 'Que dit le cartel quand tu perds ?', bulles: [
@@ -75,7 +82,7 @@
     { id: 'piege', v2: true, h: 270, icone: '👾', nom: 'Les pièges', q: 'Difficulté : et les pièges ?', bulles: [
       { id: 'non', bouton: '⚖️ Autant de pièges à chaque niveau' }, { id: 'oui', bouton: '👾 De plus en plus de pièges' }] }
   ];
-  const DEFAUT = { genre: 'invader', jeu: 'attrape', obst: 'avec', perso: 'chat', couleur: 'orange', monde: 'foret', bon: 'monde', mal: 'monde', action: 'saut', figure: 'auto', figtoit: 'salto', fin: 'perdu', gagne: 'bravo', saute: 'rien', niv: 'un', plan: 'non', piege: 'non', compo: 'droit', typeEn: 'pareils' };
+  const DEFAUT = { genre: 'invader', jeu: 'attrape', obst: 'avec', perso: 'chat', couleur: 'orange', monde: 'foret', bon: 'monde', mal: 'monde', action: 'saut', figure: 'auto', figtoit: 'salto', fin: 'perdu', gagne: 'bravo', saute: 'rien', niv: 'un', plan: 'non', piege: 'non', compo: 'droit', typeEn: 'pareils', deux: 'seul', vue: 'milieu', soins: 'simple' };
   const COMPOS = ['droit', 'zigzag', 'suit', 'accel'], TYPES_EN = ['pareils', 'costauds', 'rapides', 'melange'];   // leur rang = la valeur de COMPO / TYPE dans le Berry des tirs
   const CARTELS = { perdu: ['PERDU !'], oups: ['OUPS !', [255, 120, 100]], over: ['GAME OVER', [255, 70, 70]], encore: ['ENCORE !', [255, 225, 90]], rate: ['RATE !', [255, 150, 50]], erreur: ['ERREUR', [110, 230, 130]] };   // texte (sans accent : la console n'en dessine pas) et couleur ; 9 lettres au plus, le cartel fait 200 px
   const CARTELS_GAGNE = { bravo: ['BRAVO !'], gagne: ['GAGNE !', [255, 225, 90]], youpi: ['YOUPI !', [120, 230, 140]], champion: ['CHAMPION', [255, 180, 60]], super: ['SUPER !', [100, 200, 255]], wow: ['WOUHOU !', [240, 120, 175]] };   // le cartel de victoire (8 lettres au plus : le cartel fait 200 px)
@@ -85,17 +92,17 @@
   // un monde par niveau (plateforme à plusieurs niveaux) : monde2 .. monde6, mêmes bulles que « monde » + « comme le niveau 1 » ; libre : le champ « Ce que tu aimes » choisit le monde le plus proche
   for (let k = 2; k <= NIV_MAX; k++) { ETAPES.push({ id: 'monde' + k, v2: true, libre: true, h: 130 + k * 22, icone: ['2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'][k - 2], nom: 'Monde du niveau ' + k, q: 'Niveau ' + k + ' : où es-tu ?', bulles: [{ id: 'meme', bouton: '↩️ Comme le niveau 1' }, ...ETAPES.find(e => e.id === 'monde').bulles] }); DEFAUT['monde' + k] = 'meme'; }
   const nbNiv = id => NIVEAUX[id] || +String(id || '').slice(1) || 1;   // 'n4' = 4 niveaux ; les anciens 'un', 'trois', 'cinq' marchent encore
-  const MOTS = {'genre/soigne': 'Grandir', 'jeu/plat-but': 'Drapeau', 'jeu/plat-attrape': 'Étoiles', 'jeu/plat-evite': 'Monstres', 'jeu/plat-course': 'Rival', 'jeu/toits': 'Immeubles', 'jeu/lianes': 'Lianes', 'figtoit/salto': 'Salto', 'figtoit/vrille': 'Vrille', 'figtoit/etoile': 'Étoile','jeu/cote': 'Obstacles', 'jeu/derriere': 'Voies', 'jeu/dessus': 'Piste', 'jeu/iso': '3D', 'jeu/attrape': 'Attraper', 'jeu/esquive': 'Éviter', 'jeu/pluie': 'Tout attraper', 'jeu/tir-haut': 'Tir en haut', 'jeu/tir-perso': 'Tir à droite', 'jeu/tir-autour': 'Tir autour', 'jeu/tir-vagues': 'Vagues', 'jeu/casse-briques': 'Briques', 'jeu/pong': 'Pong', 'jeu/flappy': 'Flappy', 'jeu/rythme': 'Rythme', 'jeu/alignement': 'Alignement', 'jeu/plateforme-casse': 'Caisses', 'jeu/plateforme-rebond': 'Rebonds', 'jeu/tetris': 'Tetris', 'jeu/labyrinthe': 'Labyrinthe', 'jeu/quiz': 'Questions', 'jeu/soigne': 'Soigner', 'figure/moto': 'Moto', 'figure/surf': 'Surf', 'perso/chat': 'Chat', 'perso/robot': 'Robot', 'perso/dragon': 'Dragon', 'perso/fusee': 'Fusée', 'perso/fantome': 'Fantôme', 'perso/magicien': 'Magicien', 'perso/grenouille': 'Grenouille', 'perso/hibou': 'Hibou', 'perso/oiseau': 'Oiseau', 'perso/blob': 'Bestiole', 'monde/foret': 'Forêt', 'monde/ville': 'Ville', 'monde/desert': 'Désert', 'compo/droit': 'Tout droit', 'compo/zigzag': 'Zigzag', 'compo/suit': 'Poursuite', 'compo/accel': 'Accélèrent', 'typeEn/pareils': 'Tous pareils', 'typeEn/costauds': 'Costauds', 'typeEn/rapides': 'Rapides', 'typeEn/melange': 'Mélange', 'plan/non': 'Mêmes niveaux', 'plan/oui': 'Niveaux changeants', 'piege/non': 'Pièges égaux', 'piege/oui': 'Pièges en plus'};   // le mot clef d'une réponse longue : le récapitulatif ne garde que lui (la réponse entière se relit en touchant la pastille)
+  const MOTS = {'genre/soigne': 'Grandir', 'jeu/plat-but': 'Drapeau', 'jeu/plat-attrape': 'Étoiles', 'jeu/plat-evite': 'Monstres', 'jeu/plat-course': 'Rival', 'jeu/toits': 'Immeubles', 'jeu/lianes': 'Lianes', 'figtoit/salto': 'Salto', 'figtoit/vrille': 'Vrille', 'figtoit/etoile': 'Étoile','jeu/cote': 'Obstacles', 'jeu/derriere': 'Voies', 'jeu/dessus': 'Piste', 'jeu/iso': '3D', 'jeu/attrape': 'Attraper', 'jeu/esquive': 'Éviter', 'jeu/pluie': 'Tout attraper', 'jeu/tir-haut': 'Tir en haut', 'jeu/tir-perso': 'Tir à droite', 'jeu/tir-autour': 'Tir autour', 'jeu/tir-vagues': 'Vagues', 'jeu/casse-briques': 'Briques', 'jeu/pong': 'Pong', 'jeu/flappy': 'Flappy', 'jeu/rythme': 'Rythme', 'jeu/alignement': 'Alignement', 'jeu/plateforme-casse': 'Caisses', 'jeu/plateforme-rebond': 'Rebonds', 'jeu/plateforme-quiz': 'Plateforme questions', 'jeu/plateforme-grandit': 'Plateforme grandir', 'jeu/tetris': 'Tetris', 'jeu/labyrinthe': 'Labyrinthe', 'jeu/sortie': 'Sortie', 'vue/plein': 'Plein écran', 'vue/milieu': 'Dans son monde', 'vue/amis': 'Avec des amis', 'soins/simple': '3 boutons', 'soins/menu': 'Menu', 'deux/seul': 'Seul', 'deux/deux': 'À deux', 'jeu/quiz': 'Questions', 'jeu/soigne': 'Soigner', 'figure/moto': 'Moto', 'figure/surf': 'Surf', 'perso/chat': 'Chat', 'perso/robot': 'Robot', 'perso/dragon': 'Dragon', 'perso/fusee': 'Fusée', 'perso/fantome': 'Fantôme', 'perso/magicien': 'Magicien', 'perso/grenouille': 'Grenouille', 'perso/hibou': 'Hibou', 'perso/oiseau': 'Oiseau', 'perso/blob': 'Bestiole', 'monde/foret': 'Forêt', 'monde/ville': 'Ville', 'monde/desert': 'Désert', 'compo/droit': 'Tout droit', 'compo/zigzag': 'Zigzag', 'compo/suit': 'Poursuite', 'compo/accel': 'Accélèrent', 'typeEn/pareils': 'Tous pareils', 'typeEn/costauds': 'Costauds', 'typeEn/rapides': 'Rapides', 'typeEn/melange': 'Mélange', 'plan/non': 'Mêmes niveaux', 'plan/oui': 'Niveaux changeants', 'piege/non': 'Pièges égaux', 'piege/oui': 'Pièges en plus'};   // le mot clef d'une réponse longue : le récapitulatif ne garde que lui (la réponse entière se relit en touchant la pastille)
   for (let k = 2; k <= NIV_MAX; k++) { MOTS['monde' + k + '/meme'] = 'Même monde'; for (const w of ['foret', 'ville', 'espace', 'eau', 'desert', 'neige']) MOTS['monde' + k + '/' + w] = { foret: 'Forêt', ville: 'Ville', espace: 'Espace', eau: 'Eau', desert: 'Désert', neige: 'Neige' }[w]; }
   const mot = (axe, b) => { const m = MOTS[axe + '/' + b.id]; return m ? b.bouton.replace(/^(\S+\s).*$/, '$1') + m : b.bouton; };
   const nivBulles = id => { const n = nbNiv(id), bs = [{ id: 'n' + n, bouton: '✋ Rester à ' + n + (n > 1 ? ' niveaux' : ' niveau') }]; if (n < NIV_MAX) bs.unshift({ id: 'n' + (n + 1), bouton: '➕ Ajouter un niveau (ça fera ' + (n + 1) + ')' }); return bs; };
 // L'IA propose d'autres idées pour perso, bon et mal : chacune devient une image (icône de la page, numéro dans r.imgs) et son choix vaut 'img'. Sans image trouvée, retour au dessin du monde.
 const COURSES = { cote: 1, derriere: 1, dessus: 1, iso: 1 }, NOUVEAUX = { 'plat-but': 1, 'plat-attrape': 1, 'plat-evite': 1, 'plat-course': 1, toits: 1, lianes: 1, ...COURSES };   // les nouveaux jeux : le gros bouton a son rôle fixe (sauter, turbo), les obstacles ne comptent que pour les courses
-const FIXES = { 'tir-perso': 1, 'tir-autour': 1, 'tir-vagues': 1, 'casse-briques': 1, pong: 1, flappy: 1, rythme: 1, alignement: 1, 'plateforme-casse': 1, 'plateforme-rebond': 1, tetris: 1, labyrinthe: 1 }, CHOIX = { 'casse-briques': ['bon'], pong: ['bon'], flappy: ['perso'], rythme: ['bon'], tetris: [], alignement: [], 'plateforme-casse': ['perso', 'bon'], 'plateforme-rebond': ['perso'], labyrinthe: ['perso', 'mal'] }, TIRS = { 'tir-haut': 1, 'tir-perso': 1, 'tir-autour': 1 };   // jeux de tir au vaisseau fixe : seuls le genre, le jeu et le monde se choisissent (le monde donne le fond, les particules et les ennemis)
+const FIXES = { 'tir-perso': 1, 'tir-autour': 1, 'tir-vagues': 1, 'casse-briques': 1, pong: 1, flappy: 1, rythme: 1, alignement: 1, 'plateforme-casse': 1, 'plateforme-rebond': 1, 'plateforme-quiz': 1, 'plateforme-grandit': 1, tetris: 1, labyrinthe: 1, sortie: 1 }, CHOIX = { 'plateforme-quiz': ['quest', 'perso'], 'plateforme-grandit': ['perso'], 'casse-briques': ['bon'], pong: ['bon'], flappy: ['perso'], rythme: ['bon'], tetris: [], alignement: [], 'plateforme-casse': ['perso', 'bon'], 'plateforme-rebond': ['perso'], labyrinthe: ['perso', 'mal'], sortie: ['perso'] }, TIRS = { 'tir-haut': 1, 'tir-perso': 1, 'tir-autour': 1 };   // jeux de tir au vaisseau fixe : seuls le genre, le jeu et le monde se choisissent (le monde donne le fond, les particules et les ennemis)
 const SOLO = { quiz: 1, soigne: 1 };   // ces deux jeux n'ont ni obstacles, ni objets, ni gros bouton à choisir
 // tir vers la droite et tir autour : en plus du genre, du jeu et du monde, leur personnage, leurs tirs (bon) et leurs ennemis (mal) se choisissent
 const peutSauter = r => /^plat-|^toits$|^lianes$/.test(r.jeu) || (r.jeu === 'cote' && r.obst !== 'sans') || (['attrape', 'esquive', 'pluie'].includes(r.jeu || DEFAUT.jeu) && (r.action || DEFAUT.action) === 'saut');   // les jeux où le gros bouton fait sauter
-const saute = (id, r) => { r = r || {}; if (SOLO[r.genre]) r = { ...r, jeu: r.genre }; if (id === 'compo' || id === 'typeEn') return !TIRS[r.jeu]; if (FIXES[r.jeu] && id !== 'genre' && id !== 'jeu' && id !== 'monde') return !(CHOIX[r.jeu] || ['perso', 'bon', 'mal']).includes(id); if (id === 'quest') return r.jeu !== 'quiz'; if (id === 'plan' || id === 'piege') return !(/^plat-/.test(r.jeu) && nbNiv(r.niv) > 1); if (/^monde[2-6]$/.test(id)) return !(/^plat-/.test(r.jeu) && nbNiv(r.niv) >= +id.slice(5)); if (id === 'jeu') return !!SOLO[r.genre]; if (SOLO[r.jeu] && ['obst', 'bon', 'mal', 'action', 'niv'].includes(id)) return true; if (id === 'gagne') return !NOUVEAUX[r.jeu]; if (id === 'saute') return !peutSauter(r); if (id === 'figtoit') return r.jeu !== 'toits'; if (id === 'niv' && r.jeu === 'lianes') return true; if (id === 'figure') return !COURSES[r.jeu]; return id === 'couleur' || (id === 'bon' && r.jeu !== 'plat-attrape' && r.jeu !== 'lianes') || id === 'mal' || (id === 'obst' && !COURSES[r.jeu]) || (id === 'action' && (!!NOUVEAUX[r.jeu] || r.jeu === 'tir-haut')); };   // une image garde ses couleurs : pas d'étape « couleur »   // une étape sans choix : le jeu marche quand même
+const saute = (id, r) => { r = r || {}; if (SOLO[r.genre] && !r.jeu) r = { ...r, jeu: r.genre }; if (id === 'deux') return !multiCfg(r.jeu); if (id === 'vue' || id === 'soins') return r.jeu !== 'soigne'; if (id === 'compo' || id === 'typeEn') return !TIRS[r.jeu]; if (FIXES[r.jeu] && id !== 'genre' && id !== 'jeu' && id !== 'monde') return !(CHOIX[r.jeu] || ['perso', 'bon', 'mal']).includes(id); if (id === 'quest') return r.jeu !== 'quiz' && r.jeu !== 'plateforme-quiz'; if (id === 'plan' || id === 'piege') return !(/^plat-/.test(r.jeu) && nbNiv(r.niv) > 1); if (/^monde[2-6]$/.test(id)) return !(/^plat-/.test(r.jeu) && nbNiv(r.niv) >= +id.slice(5)); if (id === 'jeu') return false; if (SOLO[r.jeu] && ['obst', 'bon', 'mal', 'action', 'niv'].includes(id)) return true; if (id === 'gagne') return !NOUVEAUX[r.jeu]; if (id === 'saute') return !peutSauter(r); if (id === 'figtoit') return r.jeu !== 'toits'; if (id === 'niv' && r.jeu === 'lianes') return true; if (id === 'figure') return !COURSES[r.jeu]; return id === 'couleur' || (id === 'bon' && r.jeu !== 'plat-attrape' && r.jeu !== 'lianes') || id === 'mal' || (id === 'obst' && !COURSES[r.jeu]) || (id === 'action' && (!!NOUVEAUX[r.jeu] || r.jeu === 'tir-haut')); };   // une image garde ses couleurs : pas d'étape « couleur »   // une étape sans choix : le jeu marche quand même
 
   const FIG = {"auto":["rect(x - 3, y + 16, 30, 9, C2) rect(x - 3, y + 16, 30, 3, C3) disque(x + 3, y + 25, 4, NO) disque(x + 21, y + 25, 4, NO)","rect(x - 2, y + 16, 28, 10, C2) rect(x - 2, y + 16, 28, 3, C3) rect(x, y + 25, 6, 4, NO) rect(x + 18, y + 25, 6, 4, NO)"],"moto":["disque(x + 2, y + 24, 5, NO) disque(x + 22, y + 24, 5, NO) rect(x + 2, y + 17, 20, 4, C2) rect(x + 18, y + 12, 3, 6, NO)","rect(x + 9, y + 18, 6, 10, NO) rect(x + 4, y + 17, 16, 3, C2)"],"surf":["rect(x - 3, y + 21, 30, 3, C2) tri(x + 27, y + 21, x + 27, y + 24, x + 32, y + 22, C2) rect(x - 4, y + 25, 32, 2, A3)","rect(x + 5, y + 20, 14, 5, C2) rect(x + 3, y + 25, 18, 2, A3)"]};   // le véhicule sous le personnage dans les courses : [vue de côté, vue de derrière / dessus]
   const COULEURS = { rouge: [225, 60, 55], orange: [240, 140, 40], jaune: [245, 205, 50], vert: [80, 190, 90], bleu: [70, 130, 230], violet: [150, 90, 210], rose: [240, 120, 175], blanc: [240, 240, 245] };
@@ -1300,26 +1307,159 @@ end
 `;
   }
 
-  function soigne(r) {   // un petit personnage à garder en forme 45 s : faim (G), joie (gros bouton), sommeil (D) ; une jauge à zéro = perdu
-    const b = base(r);
+  // « Je fais grandir » (jeu soigne) : 3 vues (plein écran, dans son monde, avec des amis) x 2 façons de soigner (3 boutons, menu d'objets).
+  // Menu : G / D font défiler les objets, le gros bouton en donne un ; chacun change les 3 jauges (le caillou est un piège) : l'enfant découvre ce qui nourrit, amuse ou couche.
+  const SOIN_OBJETS = [['pomme', 30, 0, 0, 0], ['gateau', 20, 20, -10, 0], ['balle', -5, 35, -5, 1], ['doudou', 0, 10, 25, 2], ['lit', 0, 0, 45, 2], ['caillou', 0, -20, 0, -1]];   // nom (7 lettres au plus), effet sur faim / joie / dodo, ce que c'est pour un ami (0 manger, 1 jouer, 2 dormir, -1 rien)
+  const SOIN_TAILLES = { plein: [3.8, 4.2, 4.6, 5], milieu: [1, 1.3, 1.6, 2], amis: [1, 1.4, 1.8, 2.2] };   // le personnage grandit toutes les 12 s (4 tailles)
+
+  function soigne(r) {   // un personnage à garder en forme 45 s : faim, joie, sommeil ; une jauge à zéro = perdu
+    const b = base(r), im = r.imgs || {}, vue = r.vue || 'milieu', menu = r.soins === 'menu', pl = vue === 'plein', am = vue === 'amis', n = am ? 3 : 1;
+    const f = v => (+v).toFixed(2), gt = menu ? 150 : pl ? 208 : 172, y0 = menu ? 190 : 206, [ya, yb] = menu ? [166, 190] : [190, 232];   // gt : haut de la pelouse ; plein : un seul personnage, les pieds en y0 ; sinon il se promène entre ya et yb
+    const tai = SOIN_TAILLES[vue].map(v => f(v * (pl && menu ? 0.9 : 1))), kv = menu ? 0.7 : 1;   // le menu prend du temps : les jauges baissent moins vite
+    const autres = Object.keys(COULEURS).filter(k => k !== r.couleur), amisCoul = [autres[1], autres[4]].flatMap(k => [COULEURS[k], fonce(COULEURS[k]), clair(COULEURS[k])]).map(rgb);
+    const perso = r.perso === 'img' ? `  var z = int(s + 0.5)\n  image(${im.perso}, cx - 12 * z, fy - 24 * z, 0, z)` : `  S = s OX = cx - int(12 * s) OY = fy\n  var x = OX var y = fy - 24\n${PERSOS[r.perso].replace(/\b(rect|disque|tri|ligne)\(/g, 's$1(')}`;
     return `${nomJeu('Soin ', r)}${b.tete}
-var N = [80.0, 80.0, 80.0] var AN = 0.0 var AK = 0
-var LAB = ["Faim", "Joie", "Dodo"]
+var N = [80.0, 80.0, 80.0] var AN = 0.0 var AK = 0 var LT = 0.0 var LK = 0 var BES = -1 var ST = 0
+var LAB = ["Faim", "Joie", "Dodo"] var KEYS = ["G manger", "P3 jouer", "D dormir"] var NI = [0, 2, 4]
+var TAI = [${tai.join(', ')}] var S = 1.0 var OX = 0 var OY = 0
+var EX = ${am ? '[150.0, 70.0, 240.0]' : '[160.0]'} var EY = ${pl ? `[${y0}.0]` : am ? `[${(ya + yb) / 2}.0, ${ya + 4}.0, ${yb - 2}.0]` : `[${(ya + yb) / 2}.0]`}
+var ETX = [0.0, 0.0, 0.0] var ETY = [0.0, 0.0, 0.0] var EW = [0.0, 0.0, 0.0]
+${menu ? `var EF = [${SOIN_OBJETS.flatMap(o => o.slice(1, 4)).join(', ')}] var NOM = ${bs(SOIN_OBJETS.map(o => o[0]))} var SEL = 0` : ''}
+${am ? `var MC = [0, 0, 0] var FC = [] var FN = [9, 0, 1] var FT = [0.0, 3.0, 5.0] var FH = [0.0, 0.0, 0.0]${menu ? ` var KIND = [${SOIN_OBJETS.map(o => o[4]).join(', ')}]` : ''}` : ''}
 ${b.defs}
 def nouvelle()
-  N[0] = 80.0 N[1] = 80.0 N[2] = 80.0 AN = 0.0 AK = 0 PTS = 0 FIN = 0 T = 0.0
+  N[0] = 80.0 N[1] = 80.0 N[2] = 80.0 AN = 0.0 AK = 0 LT = 0.0 ST = 0 PTS = 0 FIN = 0 T = 0.0${menu ? ' SEL = 0' : ''}
   score(0)
 end
 
 def debut()
   couleurs()
-  nouvelle()
+${am ? `  MC = [C1, C2, C3]\n  FC = [${amisCoul.join(', ')}]\n` : ''}  nouvelle()
 end
 
+${r.perso === 'img' ? '' : `def srect(a, b, w, h, c) rect(OX + int((a - OX) * S), OY + int((b - OY) * S), int(w * S + 0.5), int(h * S + 0.5), c) end
+def sdisque(a, b, r, c) disque(OX + int((a - OX) * S), OY + int((b - OY) * S), int(r * S + 0.5), c) end
+def stri(a, b, c, d, e, f, g) tri(OX + int((a - OX) * S), OY + int((b - OY) * S), OX + int((c - OX) * S), OY + int((d - OY) * S), OX + int((e - OX) * S), OY + int((f - OY) * S), g) end
+def sligne(a, b, c, d, e) ligne(OX + int((a - OX) * S), OY + int((b - OY) * S), OX + int((c - OX) * S), OY + int((d - OY) * S), e) end
+`}def grand(cx, fy, s)                                 # le personnage agrandi s fois, centré sur cx, pieds en fy
+${perso}
+end
+
+def icone(k, x, y)                                   # les 6 objets du menu (aussi : ce qu'il demande)
+  if k == 0
+    disque(x, y + 1, 7, rgb(225, 55, 50)) disque(x - 3, y - 2, 2, rgb(255, 170, 160)) rect(x - 1, y - 8, 2, 4, rgb(110, 75, 45)) tri(x + 1, y - 7, x + 7, y - 9, x + 4, y - 4, rgb(70, 170, 70))
+  elif k == 1
+    rect(x - 8, y - 1, 16, 8, rgb(190, 130, 80)) rect(x - 8, y - 5, 16, 5, rgb(250, 170, 200)) disque(x, y - 8, 3, rgb(225, 55, 50))
+  elif k == 2
+    disque(x, y, 8, rgb(70, 130, 230)) disque(x - 3, y - 3, 2, rgb(255, 255, 255)) rect(x - 8, y + 1, 16, 2, rgb(255, 255, 255))
+  elif k == 3
+    disque(x, y + 1, 7, rgb(200, 150, 100)) disque(x - 6, y - 6, 3, rgb(200, 150, 100)) disque(x + 6, y - 6, 3, rgb(200, 150, 100)) disque(x - 3, y, 1, NO) disque(x + 3, y, 1, NO) rect(x - 1, y + 3, 3, 2, NO)
+  elif k == 4
+    rect(x - 10, y + 2, 20, 5, rgb(140, 95, 60)) rect(x - 10, y - 8, 3, 15, rgb(140, 95, 60)) rect(x - 7, y - 4, 7, 6, rgb(255, 210, 120)) rect(x, y - 3, 10, 5, rgb(80, 120, 220))
+  else
+    disque(x, y, 8, rgb(120, 120, 130)) disque(x - 3, y - 3, 3, rgb(175, 175, 185)) disque(x + 3, y + 3, 2, rgb(85, 85, 95))
+  end
+end
+
+def bulle(cx, ty, k)                                 # une bulle blanche avec l'objet k
+  if cx < 30 cx = 30 elif cx > 290 cx = 290 end
+  disque(cx - 14, ty, 10, BL) disque(cx + 14, ty, 10, BL) rect(cx - 14, ty - 10, 28, 20, BL) disque(cx - 6, ty + 14, 3, BL) disque(cx - 9, ty + 19, 2, BL)
+  icone(k, cx, ty)
+end
+
+def acteur(i)                                        # 0 : le personnage de l'enfant ; 1 et 2 : ses amis
+  var s = TAI[ST] var h = 0 var cx = int(EX[i]) var fy = int(EY[i]) + int(temps() * 3 + i) % 2 * 2 var by = 0
+  if i == 0
+    if AN > 0 h = int(AN * 30) end
+${am ? `  else
+    s = 1.8
+    if FH[i] > 0 h = int(FH[i] * 12) end
+    C1 = FC[i * 3 - 3] C2 = FC[i * 3 - 2] C3 = FC[i * 3 - 1]
+` : ''}  end
+  rect(cx - int(13 * s), fy, int(26 * s), 3, SOL2)
+  grand(cx, fy - h, s)
+  by = fy - h - int(24 * s) - 16
+  if i == 0
+    if AN > 0 bulle(cx, by, AK) elif BES >= 0 bulle(cx, by, NI[BES]) end
+${am ? `  elif FN[i] < 3
+    disque(cx, by, 11, BL) icone(NI[FN[i]], cx, by)
+  elif FH[i] > 0
+    texte(cx - 12, by - 6, "<3", rgb(230, 60, 90), 2)
+` : ''}  end
+${am ? '  if i > 0 C1 = MC[0] C2 = MC[1] C3 = MC[2] end\n' : ''}end
+
+def jauges()
+  var i = 0 var c = 0 var m = 30.0 var w = 0 var e = 0
+  BES = -1
+  while i < 3
+    c = rgb(90, 200, 100)
+    if N[i] < 30 c = rgb(235, 60, 80) end
+    if N[i] < m m = N[i] BES = i end
+    w = int(N[i])
+    if w < 0 w = 0 end
+    rect(4, 10 + i * 14, 48, 10, NO) rect(54, 10 + i * 14, 104, 10, NO) rect(56, 12 + i * 14, w, 6, c)
+    texte(8, 11 + i * 14, LAB[i], BL, 1)
+${menu ? '' : '    rect(162, 10 + i * 14, 52, 10, NO) texte(164, 11 + i * 14, KEYS[i], BL, 1)\n'}    i += 1
+  end
+${menu ? `  if LT > 0
+    i = 0
+    while i < 3
+      e = EF[LK * 3 + i]
+      if e > 0 rect(244, 37 + i * 10, 56, 10, NO) texte(246, 38 + i * 10, LAB[i] + " +", rgb(90, 220, 110), 1) elif e < 0 rect(244, 37 + i * 10, 56, 10, NO) texte(246, 38 + i * 10, LAB[i] + " -", rgb(255, 90, 100), 1) end
+      i += 1
+    end
+  end
+` : ''}  texte(251, 11, str(45 - int(T)), NO, 3) texte(250, 10, str(45 - int(T)), BL, 3)
+end
+${menu ? `
+def etagere()                                        # le menu : l'objet choisi est encadré
+  var i = 0 var x = 0
+  rect(0, 196, 320, 44, NO) rect(0, 196, 320, 2, BL)
+  while i < 6
+    x = 10 + i * 50
+    if i == SEL rect(x, 200, 48, 38, rgb(70, 70, 110)) cadre(x, 200, 48, 38, rgb(255, 230, 120)) end
+    icone(i, x + 24, 214)
+    texte(x + 24 - size(NOM[i]) * 3, 228, NOM[i], BL, 1)
+    i += 1
+  end
+end
+` : ''}${am ? `
+def amis(k)                                          # un ami qui demandait ça est content : un point et un peu de joie
+  var i = 1
+  while i < 3
+    if FN[i] == k FH[i] = 1.2 FN[i] = 9 FT[i] = 4.0 N[1] += 10.0 PTS += 1 score(PTS) end
+    i += 1
+  end
+end
+` : ''}${menu ? `
+def utilise(k)                                       # l'objet k change les 3 jauges
+  var i = 0 var s = 0 var e = 0
+  while i < 3
+    e = EF[k * 3 + i] N[i] += e s += e i += 1
+  end
+  AN = 0.5 AK = k LT = 1.2 LK = k
+  if s > 0 PTS += 1 score(PTS) son(660 + k * 110, 60) else son(140, 150) end
+${am ? '  amis(KIND[k])\n' : ''}end
+` : `
 def soin(k)
-  N[k] += 35.0 AN = 0.5 AK = k PTS += 1 score(PTS) son(660 + k * 220, 60)
+  N[k] += 35.0 AN = 0.5 AK = NI[k] PTS += 1 score(PTS) son(660 + k * 220, 60)
+${am ? '  amis(k)\n' : ''}end
+`}${pl ? '' : `
+def erre(dt)                                         # le personnage (et ses amis) se promènent
+  var i = 0 var d = 0.0
+  while i < ${n}
+    EW[i] -= dt
+    if EW[i] <= 0
+${am ? '      if i == 0 ETX[i] = hasard(40, 280) * 1.0 else ETX[i] = EX[0] + hasard(-80, 80) end\n      if ETX[i] < 30 ETX[i] = 30.0 elif ETX[i] > 290 ETX[i] = 290.0 end\n' : '      ETX[i] = hasard(40, 280) * 1.0\n'}      ETY[i] = hasard(${ya}, ${yb}) * 1.0 EW[i] = hasard(2, 5) * 1.0
+    end
+    d = ETX[i] - EX[i]
+    if d > 2 EX[i] += 28 * dt elif d < -2 EX[i] -= 28 * dt end
+    d = ETY[i] - EY[i]
+    if d > 2 EY[i] += 14 * dt elif d < -2 EY[i] -= 14 * dt end
+    i += 1
+  end
 end
-
+`}
 def maj(dt)
   var i = 0
   if FIN > 0
@@ -1328,11 +1468,24 @@ def maj(dt)
   end
   T += dt
   if AN > 0 AN -= dt end
-  N[0] -= 5.0 * dt N[1] -= 4.0 * dt N[2] -= 3.0 * dt
-  if appui(G) soin(0) end
+  if LT > 0 LT -= dt end
+  ST = int(T / 12)
+  if ST > 3 ST = 3 end
+  N[0] -= ${f(5 * kv)} * dt N[1] -= ${f(4 * kv)} * dt N[2] -= ${f(3 * kv)} * dt
+${menu ? `  if appui(G) SEL = (SEL + 5) % 6 end
+  if appui(D) SEL = (SEL + 1) % 6 end
+  if appui(P3) utilise(SEL) end` : `  if appui(G) soin(0) end
   if appui(P3) soin(1) end
-  if appui(D) soin(2) end
+  if appui(D) soin(2) end`}
+${pl ? '' : '  erre(dt)\n'}${am ? `  i = 1
   while i < 3
+    FT[i] -= dt
+    if FH[i] > 0 FH[i] -= dt end
+    if FT[i] <= 0 FN[i] = hasard(0, 2) FT[i] = hasard(5, 9) * 1.0 end
+    i += 1
+  end
+  i = 0
+` : ''}  while i < 3
     if N[i] > 100 N[i] = 100.0 end
     if N[i] <= 0 && FIN == 0 FIN = 2 son(100, 400) end
     i += 1
@@ -1343,30 +1496,22 @@ def maj(dt)
 end
 
 def dessine()
-  var i = 0 var c = 0 var y = 184 var t = temps() var bas = 0
+  var i = 0${am ? ' var k = 0 var t = 0 var o = [0, 1, 2]' : ''}
   fond(BAND[0])
   while i < 10 rect(0, i * 24, 320, 24, BAND[i]) i += 1 end
   decor()
-  rect(0, 208, 320, 32, SOL) rect(0, 208, 320, 4, SOL2)
-  y = 184 + int(t * 3) % 2 * 2
-  if AN > 0 y = 184 - int(AN * 40) end
-  rect(144, 207, 32, 3, SOL2)
-  perso(148, y)
-  if AN > 0
-    if AK == 0 objet(160, y - 14, 0) elif AK == 1 disque(160, y - 14, 7, A1) disque(158, y - 16, 2, BL) else texte(148, y - 22, "Zzz", BL, 2) end
+  rect(0, ${gt}, 320, ${240 - gt}, SOL) rect(0, ${gt}, 320, 4, SOL2)
+${am ? `  while k < 2
+    i = 0
+    while i < 2
+      if EY[o[i]] > EY[o[i + 1]] t = o[i] o[i] = o[i + 1] o[i + 1] = t end
+      i += 1
+    end
+    k += 1
   end
-  i = 0
-  while i < 3
-    c = rgb(90, 200, 100)
-    if N[i] < 30 c = rgb(235, 60, 80) bas = 1 end
-    rect(54, 10 + i * 14, 104, 10, NO) rect(56, 12 + i * 14, int(N[i]), 6, c)
-    texte(8, 11 + i * 14, LAB[i], BL, 1)
-    i += 1
-  end
-  if bas == 1 && int(t * 4) % 2 == 0 texte(156, y - 26, "!", rgb(235, 60, 80), 3) end
-  texte(251, 11, str(45 - int(T)), NO, 3) texte(250, 10, str(45 - int(T)), BL, 3)
-  texte(10, 218, "G manger", BL, 2) texte(112, 218, "P3 jouer", BL, 2) texte(214, 218, "D dormir", BL, 2)
-  fin()
+  acteur(o[0]) acteur(o[1]) acteur(o[2])` : '  acteur(0)'}
+  jauges()
+${menu ? '  etagere()\n' : ''}  fin()
 end
 `;
   }
@@ -2058,9 +2203,9 @@ end
 `;
 
   // labyrinthe facon Pac-Man : le heros avance tout seul, G tourne a gauche, D a droite, P3 demi-tour ; il mange toutes les pastilles, 2 fantomes (mal) le poursuivent, 3 vies ; meme Berry que systemes/jeu-labyrinthe.be, le heros (perso), les fantomes (mal) et le monde se choisissent
-  const TIR_LABY = `# Labyrinthe
-var pts = 0 var vies = 3 var fin = false var gagne = false var reste = 0 var want = -1
-var MAP = ["#############", "#.....#.....#", "#.###.#.###.#", "#...........#", "#.##.###.##.#", "#...........#", "#.###.#.###.#", "#.....#.....#", "#############"]
+  const labyCode = s => `# Labyrinthe
+var pts = 0 var vies = 3 var fin = false var gagne = false var reste = 0 var want = -1 var tm = 0.0
+var MAP = ${s ? '["#############", "#   #     # #", "### # ### # #", "#   #   #   #", "# ##### #####", "# #   #     #", "# # # ##### #", "#   #       #", "#############"]' : '["#############", "#.....#.....#", "#.###.#.###.#", "#...........#", "#.##.###.##.#", "#...........#", "#.###.#.###.#", "#.....#.....#", "#############"]'}
 var WL = [] var DT = []                              # 13 x 9 cases de 24 pixels : mur (1), pastille (1)
 var EX = [] var EY = [] var ED = [] var EP = [] var EM = []   # 0 = le heros, 1 et 2 = les fantomes : case, direction (0 droite, 1 bas, 2 gauche, 3 haut), avancee vers la case suivante, en route
 var DX = [1, 0, -1, 0] var DY = [0, 1, 0, -1]
@@ -2069,12 +2214,12 @@ def libre(x, y)
   return x >= 0 && x < 13 && y >= 0 && y < 9 && WL[y * 13 + x] == 0
 end
 def place()                                          # chacun retourne a son depart
-  EX[0] = 6 EY[0] = 5 ED[0] = 0 EX[1] = 1 EY[1] = 1 ED[1] = 0 EX[2] = 11 EY[2] = 1 ED[2] = 2
+  ${s ? 'EX[0] = 1 EY[0] = 7 ED[0] = 0' : 'EX[0] = 6 EY[0] = 5 ED[0] = 0 EX[1] = 1 EY[1] = 1 ED[1] = 0 EX[2] = 11 EY[2] = 1 ED[2] = 2'}
   for i: 0 .. 2 EP[i] = 0.0 EM[i] = false end
   want = -1
 end
 def reset()
-  pts = 0 vies = 3 fin = false gagne = false reste = 0
+  pts = 0 vies = 3 fin = false gagne = false reste = 0 tm = 0.0
   for y: 0 .. 8
     for x: 0 .. 12
       var k = y * 13 + x
@@ -2083,8 +2228,8 @@ def reset()
       reste += DT[k]
     end
   end
-  DT[5 * 13 + 6] = 0 reste -= 1
-  place()
+${s ? '' : `  DT[5 * 13 + 6] = 0 reste -= 1
+`}  place()
 end
 def debut()
   for i: 0 .. 116 WL.push(0) DT.push(0) end
@@ -2121,6 +2266,7 @@ def maj(dt)
     if appui(P3) reset() end
     return
   end
+  tm += dt
   if appui(G) want = (ED[0] + 3) % 4 end
   if appui(D) want = (ED[0] + 1) % 4 end
   if appui(P3)                                       # demi-tour, meme en route
@@ -2128,21 +2274,26 @@ def maj(dt)
     ED[0] = (ED[0] + 2) % 4
     if !EM[0] tourne0() end
   end
-  for i: 0 .. 2
+  for i: 0 .. ${s ? 0 : 2}
     if EM[i]
       EP[i] += (i == 0 ? 5.5 : 4.2) * dt
       if EP[i] >= 1.0
         EX[i] += DX[ED[i]] EY[i] += DY[ED[i]] EP[i] = 0.0 EM[i] = false
         if i == 0
           var k = EY[0] * 13 + EX[0]
-          if DT[k] == 1 DT[k] = 0 reste -= 1 pts += 10 score(pts) son(660, 15) end
-          tourne0()
+${s ? `          if EX[0] == 11 && EY[0] == 1
+            fin = true gagne = true pts = 1000 - int(tm * 10)
+            if pts < 10 pts = 10 end
+            score(pts) son(988, 200)
+          end
+` : `          if DT[k] == 1 DT[k] = 0 reste -= 1 pts += 10 score(pts) son(660, 15) end
+`}          tourne0()
         else tourne(i) end
       end
     elif i == 0 tourne0()
     else tourne(i) end
   end
-  for i: 1 .. 2
+${s ? '' : `  for i: 1 .. 2
     var a = px(0) - px(i) var b = py(0) - py(i)
     if a < 0 a = -a end
     if b < 0 b = -b end
@@ -2153,7 +2304,7 @@ def maj(dt)
     end
   end
   if reste <= 0 fin = true gagne = true pts += 100 score(pts) son(988, 200) end
-end
+`}end
 
 def dessine()
   for i: 0 .. 9 rect(0, i * 24, 320, 24, BAND[i]) end
@@ -2166,16 +2317,20 @@ def dessine()
       elif DT[k] == 1 rect(14 + x * 24, 32 + y * 24, 4, 4, TIRC) end
     end
   end
-  perso(int(px(0)) - 12, int(py(0)) - 12)
-  for i: 1 .. 2 objet(int(px(i)), int(py(i)), 1) end
+${s ? `  rect(268, 46, 24, 24, TIRC) rect(272, 50, 16, 20, NO) disque(284, 62, 2, TIRC)
+` : ''}  perso(int(px(0)) - 12, int(py(0)) - 12)
+${s ? `  texte(6, 4, str(int(tm)) + " s", TXT, 2)
+` : `  for i: 1 .. 2 objet(int(px(i)), int(py(i)), 1) end
   texte(6, 4, str(pts), TXT, 2) texte(240, 4, "vies " + str(vies), TXT, 2)
-  if fin
+`}  if fin
     rect(40, 80, 240, 90, NO)
     if gagne texte(90, 90, "BRAVO !", TIRC, 4) else texte(80, 90, "PERDU !", TIRC, 4) end
-    texte(100, 140, "P3 : rejouer", TXT, 2)
+${s ? `    texte(100, 125, str(int(tm)) + "." + str(int(tm * 10) % 10) + " s", TXT, 2)
+` : ''}    texte(100, 140, "P3 : rejouer", TXT, 2)
   end
 end
 `;
+  const TIR_LABY = labyCode(false), TIR_SORTIE = labyCode(true);
 
   // le monde choisi habille un tir fixe : dégradé du ciel, particules, ennemis = le mauvais objet du monde (objet(x, y), rayon 8) ; texte et tirs contrastent avec un ciel clair
   // perso = true (tir autour) : le personnage, les tirs (bon) et les ennemis (mal) se choisissent aussi (dessin du monde ou image) ; sinon look fixe
@@ -2337,6 +2492,139 @@ def dessine()
 end
 `;
 
+  // plateforme a questions : la question en haut, 3 plateformes portent chacune une reponse (un rond a prendre en sautant), 3 vies ; les questions viennent de QDATA (celles du monde, ou ecrites par l'IA) ; meme idee que systemes/jeu-plateforme-quiz.be
+  const TIR_PQUIZ = `# Plateforme quiz
+var px = 150.0 var py = 200.0 var vy = 0.0 var sol = true var pts = 0 var vies = 3 var fin = 0 var qi = 0 var msg = "" var tmsg = 0.0
+QDATA
+var PLX = [8, 112, 216, 0] var PLY = [170, 130, 170, 200] var PLW = [96, 96, 96, 320]   # 3 plateformes en l'air + le sol
+
+def reset()
+  px = 150.0 py = 200.0 vy = 0.0 sol = true pts = 0 vies = 3 fin = 0 qi = 0 msg = "" tmsg = 0.0
+  score(0)
+end
+def debut()
+  reset()
+end
+
+def maj(dt)
+  if fin > 0
+    if appui(P3) reset() end
+    return
+  end
+  tmsg -= dt
+  if bouton(G) px -= 110 * dt end
+  if bouton(D) px += 110 * dt end
+  if px < 0 px = 0.0 elif px > 296 px = 296.0 end
+  if appui(P3) && sol vy = -330.0 sol = false son(660, 40) end
+  vy += 900 * dt
+  var ny = py + vy * dt
+  sol = false
+  if vy >= 0
+    for i: 0 .. 3
+      if px + 24 > PLX[i] && px < PLX[i] + PLW[i] && py <= PLY[i] && ny >= PLY[i] ny = real(PLY[i]) vy = 0.0 sol = true end
+    end
+  end
+  py = ny
+  for i: 0 .. 2                                      # le rond de chaque plateforme : 34 px au-dessus, il faut sauter
+    var dx = px + 12 - (PLX[i] + 48) var dy = py - 12 - (PLY[i] - 34)
+    if dx * dx + dy * dy < 400
+      if i == BON[qi] pts += 1 score(pts) msg = "Bravo !" son(988, 80) else vies -= 1 msg = "Rate" son(150, 200) end
+      qi += 1 tmsg = 1.0 px = 150.0 py = 200.0 vy = 0.0
+      if vies <= 0 fin = 2 son(100, 400) elif qi >= NQ fin = 1 son(1200, 300) end
+      return
+    end
+  end
+end
+
+def dessine()
+  for i: 0 .. 9 rect(0, i * 24, 320, 24, BAND[i]) end
+  rect(0, 200, 320, 40, A2) rect(0, 200, 320, 4, A1)
+  for i: 0 .. 2 rect(PLX[i], PLY[i], PLW[i], 8, A3) end
+  if qi < NQ
+    for i: 0 .. 2
+      var cx = PLX[i] + 48 var t = RP[qi * 3 + i]
+      disque(cx, PLY[i] - 34, 13, NO) disque(cx, PLY[i] - 34, 11, TIRC)
+      rect(cx - size(t) * 3 - 2, PLY[i] - 59, size(t) * 6 + 4, 11, NO) texte(cx - size(t) * 3, PLY[i] - 57, t, BL, 1)
+    end
+    rect(8, 4, 304, 44, NO) cadre(8, 4, 304, 44, BL)
+    texte(16, 9, QT[qi * 2], BL, 2) texte(16, 29, QT[qi * 2 + 1], BL, 2)
+  end
+  perso(int(px), int(py) - 24)
+  rect(0, 214, 320, 26, NO)
+  for i: 1 .. vies disque(8 + i * 14, 227, 5, TIRC) end
+  texte(250, 220, str(pts) + " / " + str(NQ), BL, 2)
+  if tmsg > 0 texte(100, 220, msg, BL, 2) end
+  if fin > 0
+    rect(50, 90, 220, 80, NO) cadre(50, 90, 220, 80, BL)
+    texte(70, 100, fin == 1 ? "BRAVO !" : "FINI !", TIRC, 3) texte(80, 140, "P3 : rejouer", BL, 2)
+  end
+end
+`;
+
+  // plateforme qui fait grandir : chaque fruit mange agrandit le personnage (4 tailles), devenir geant fait gagner ; le dessin du personnage est agrandi par srect / sdisque / stri / sligne (memes appels, coordonnees etirees depuis les pieds) ; meme idee que systemes/jeu-plateforme-grandit.be
+  const TIR_PGRANDIT = `# Plateforme grandit
+var px = 20.0 var py = 200.0 var vy = 0.0 var sol = true var niv = 0 var fin = 0 var FX = 100.0 var FY = 140.0
+var PLX = [0, 70, 160, 250] var PLY = [200, 160, 125, 160] var PLW = [320, 80, 80, 70]   # sol + 3 plateformes
+var TAI = [1.0, 1.25, 1.5, 1.8] var S = 1.0 var OX = 0 var OY = 0
+
+def srect(a, b, w, h, c) rect(OX + int((a - OX) * S), OY + int((b - OY) * S), int(w * S + 0.5), int(h * S + 0.5), c) end
+def sdisque(a, b, r, c) disque(OX + int((a - OX) * S), OY + int((b - OY) * S), int(r * S + 0.5), c) end
+def stri(a, b, c, d, e, f, g) tri(OX + int((a - OX) * S), OY + int((b - OY) * S), OX + int((c - OX) * S), OY + int((d - OY) * S), OX + int((e - OX) * S), OY + int((f - OY) * S), g) end
+def sligne(a, b, c, d, e) ligne(OX + int((a - OX) * S), OY + int((b - OY) * S), OX + int((c - OX) * S), OY + int((d - OY) * S), e) end
+def grand(x, y)                                     # le personnage a la taille du moment, pieds au meme endroit
+  OX = x OY = y + 24 S = TAI[niv]
+PERSOCODE
+end
+
+def place()                                         # un fruit sur une plateforme (pas la meme que le dernier)
+  var i = hasard(1, 3)
+  while PLX[i] + 30 == int(FX) i = hasard(1, 3) end
+  FX = PLX[i] + 30.0 FY = PLY[i] - 14.0
+end
+def reset() px = 20.0 py = 200.0 vy = 0.0 sol = true niv = 0 fin = 0 FX = 0.0 place() score(0) end
+def debut()
+  reset()
+end
+
+def maj(dt)
+  if fin > 0
+    if appui(P3) reset() end
+    return
+  end
+  var w = int(24 * TAI[niv])
+  if bouton(G) px -= 110 * dt end
+  if bouton(D) px += 110 * dt end
+  if px < 0 px = 0.0 elif px > 320 - w px = 320.0 - w end
+  if appui(P3) && sol vy = -340.0 sol = false son(660, 40) end
+  vy += 900 * dt
+  var ny = py + vy * dt
+  sol = false
+  if vy >= 0
+    for i: 0 .. 3
+      if px + w > PLX[i] && px < PLX[i] + PLW[i] && py <= PLY[i] && ny >= PLY[i] ny = real(PLY[i]) vy = 0.0 sol = true end
+    end
+  end
+  py = ny
+  if px + w > FX - 8 && px < FX + 8 && py > FY - 8 && py - w < FY + 8
+    niv += 1 score(niv) son(988, 100)
+    if niv >= 3 fin = 1 son(1200, 300) else place() end
+  end
+end
+
+def dessine()
+  for i: 0 .. 9 rect(0, i * 24, 320, 24, BAND[i]) end
+  rect(0, 200, 320, 40, A2) rect(0, 200, 320, 4, A1)
+  for i: 1 .. 3 rect(PLX[i], PLY[i], PLW[i], 8, A3) end
+  if fin == 0 objet(int(FX), int(FY) - int(temps() * 4) % 2, 0) end
+  grand(int(px), int(py) - 24)
+  rect(0, 214, 320, 26, NO) texte(8, 220, "Taille " + str(niv + 1) + " / 4", BL, 2)
+  if fin > 0
+    rect(50, 70, 220, 80, NO) cadre(50, 70, 220, 80, BL)
+    texte(80, 80, "GEANT !", TIRC, 4) texte(80, 120, "P3 : rejouer", BL, 2)
+  end
+end
+`;
+
   const tirMonde = (code, perso, nom = 'Tir ') => r => {
     const mo = MONDES[r.monde], im = r.imgs || {}, col = COULEURS[r.couleur], pale = mo.ciel[0].concat(mo.ciel[1]).reduce((t, v) => t + v, 0) / 6 > 130;
     const c = pale ? { pt1: [255, 255, 255], pt2: fonce(mo.ciel[0]), tir: [225, 80, 20], txt: [30, 30, 45] } : { pt1: [90, 90, 120], pt2: [220, 220, 250], tir: [255, 220, 60], txt: [255, 255, 255] };
@@ -2344,7 +2632,7 @@ end
       .replace('\ndef debut()\n', (perso ? `\ndef objet(x, y, k)\n  if k == 0\n${objetCode(r, 'bon', mo, im)}\n  else\n${objetCode(r, 'mal', mo, im)}\n  end\nend\ndef perso(x, y)\n${r.perso === 'img' ? `  image(${im.perso}, x, y, 0, 1)` : PERSOS[r.perso]}\nend` : `\ndef objet(x, y)\n${mo.mal}\nend`) + `\ndef debut()\n  COMPO = ${COMPOS.indexOf(r.compo)} TYPE = ${TYPES_EN.indexOf(r.typeEn)}\n${perso ? `  C1 = rgb(${col.join(', ')}) C2 = rgb(${fonce(col).join(', ')}) C3 = rgb(${clair(col).join(', ')}) BL = rgb(255, 255, 255)\n` : ''}  NO = rgb(30, 30, 45) A1 = ${rgb(mo.a[0])} A2 = ${rgb(mo.a[1])} A3 = ${rgb(mo.a[2])} A4 = ${rgb(mo.a[3])}\n  BAND = ${liste(10, i => rgb(mel(mo.ciel[0], mo.ciel[1], i / 9)))}\n  PT1 = ${rgb(c.pt1)} PT2 = ${rgb(c.pt2)} TIRC = ${rgb(c.tir)} TXT = ${rgb(c.txt)}\n`);
   };
 
-  const SYSTEMES = { quiz, soigne, attrape: chute, esquive: chute, pluie: chute, 'tir-haut': chute, 'tir-perso': tirMonde(TIR_PERSO, true), 'tir-autour': tirMonde(TIR_AUTOUR, true), 'tir-vagues': tirMonde(TIR_VAGUES, true, 'Vagues '), 'casse-briques': tirMonde(TIR_CASSE, true, 'Casse '), pong: tirMonde(TIR_PONG, true, 'Pong '), flappy: tirMonde(TIR_FLAPPY, true, 'Flappy '), rythme: tirMonde(TIR_RYTHME, true, 'Rythme '), alignement: tirMonde(TIR_ALIGN, false, 'Alignement '), 'plateforme-casse': tirMonde(TIR_PCASSE, true, 'Caisses '), 'plateforme-rebond': tirMonde(TIR_PREBOND, true, 'Rebond '), tetris: r => tirMonde(TIR_TETRIS, false, 'Tetris ')(r).replace('PALETTE', '[' + [...MONDES[r.monde].a, clair(MONDES[r.monde].a[0]), clair(MONDES[r.monde].a[2]), [255, 255, 255]].map(rgb).join(', ') + ']'), labyrinthe: tirMonde(TIR_LABY, true, 'Labyrinthe '), 'plat-but': plateforme, 'plat-attrape': plateforme, 'plat-evite': plateforme, 'plat-course': plateforme, cote: plateforme, toits: plateforme, lianes, derriere: course, dessus: course, iso: course };   // jeu -> son système
+  const SYSTEMES = { quiz, soigne, attrape: chute, esquive: chute, pluie: chute, 'tir-haut': chute, 'tir-perso': tirMonde(TIR_PERSO, true), 'tir-autour': tirMonde(TIR_AUTOUR, true), 'tir-vagues': tirMonde(TIR_VAGUES, true, 'Vagues '), 'casse-briques': tirMonde(TIR_CASSE, true, 'Casse '), pong: tirMonde(TIR_PONG, true, 'Pong '), flappy: tirMonde(TIR_FLAPPY, true, 'Flappy '), rythme: tirMonde(TIR_RYTHME, true, 'Rythme '), alignement: tirMonde(TIR_ALIGN, false, 'Alignement '), 'plateforme-casse': tirMonde(TIR_PCASSE, true, 'Caisses '), 'plateforme-rebond': tirMonde(TIR_PREBOND, true, 'Rebond '), 'plateforme-quiz': r => { const q = r.quest?.length ? r.quest : QUESTIONS[r.monde]; return tirMonde(TIR_PQUIZ, true, 'Plateforme quiz ')(r).replace('QDATA', () => 'var NQ = ' + q.length + '\nvar QT = ' + bs(q.flatMap(x => [x[0], x[1]])) + '\nvar RP = ' + bs(q.flatMap(x => [x[2], x[3], x[4]].map(t => String(t).slice(0, 18)))) + '\nvar BON = [' + q.map(x => x[5]).join(', ') + ']'); }, 'plateforme-grandit': r => tirMonde(TIR_PGRANDIT, true, 'Grandit ')(r).replace('PERSOCODE', () => r.perso === 'img' ? '  image(' + (r.imgs || {}).perso + ', x, y - 24 * (S >= 1.5 ? 1 : 0), 0, S >= 1.5 ? 2 : 1)' : PERSOS[r.perso].replace(/\b(rect|disque|tri|ligne)\(/g, 's$1(')), tetris: r => tirMonde(TIR_TETRIS, false, 'Tetris ')(r).replace('PALETTE', '[' + [...MONDES[r.monde].a, clair(MONDES[r.monde].a[0]), clair(MONDES[r.monde].a[2]), [255, 255, 255]].map(rgb).join(', ') + ']'), labyrinthe: tirMonde(TIR_LABY, true, 'Labyrinthe '), sortie: tirMonde(TIR_SORTIE, true, 'Sortie '), 'plat-but': plateforme, 'plat-attrape': plateforme, 'plat-evite': plateforme, 'plat-course': plateforme, cote: plateforme, toits: plateforme, lianes, derriere: course, dessus: course, iso: course };   // jeu -> son système
 
   function recetteComplete(r) {   // une étape sans choix (ou un choix inconnu) prend sa valeur par défaut : le jeu marche toujours
     const o = {};
@@ -2360,11 +2648,14 @@ end
   // Multijoueur sans menu : le jeu envoie sa position (« identifiant,x,y ») et dessine un fantôme quand une autre console envoie le MÊME identifiant (= empreinte du programme : même recette = même jeu).
   // Lissage : le fantôme rattrape la dernière position reçue (14 %/image-seconde), il saute directement si l'écart dépasse 80 px (réapparition, début de partie). Course : pas de fantôme, la barre du rival suit l'autre joueur. Questions et personnage : jeux solo, inchangés. ponytail: pas de rôle ni d'attente de départ, chacun joue sa partie ; à ajouter si on veut une vraie course synchronisée.
   const COURSE = { cote: 1, 'plat-course': 1, derriere: 1, dessus: 1, iso: 1 };   // les vraies courses : départ synchronisé (attente de l'autre, puis 3-2-1)
+  const LABY2 = { x: 'int(px(0))', y: 'int(py(0))', d: 'perso(int(JDX) - 12, int(JDY) - 12) disque(int(JDX), int(JDY) - 18, 3, BL)', rx: '', f: '(fin ? 1 : 0)' };   // rx : pas de rival simulé ; f : la fin du jeu, 1 quand fini
   const MULTI = new Map([[chute, { x: 'int(PX)', y: 'int(PY)', d: 'perso(int(JDX), int(JDY)) disque(int(JDX) + 12, int(JDY) - 6, 3, BL)' }], [plateforme, { x: 'int(PX)', y: 'int(PY)', d: 'camera(CAMX, 0) perso(int(JDX), int(JDY)) disque(int(JDX) + 12, int(JDY) - 6, 3, BL) camera(0, 0)' }], [course, { x: 'int(P)', y: '0', r: 'RP = JDX' }]]);
+  const MULTIJ = { labyrinthe: LABY2, sortie: LABY2 };   // labyrinthes : on se voit en fantôme ; « sortie » est une course (départ ensemble)
+  const multiCfg = jeu => MULTIJ[jeu] || MULTI.get(SYSTEMES[jeu]);   // ce que le jeu envoie / dessine quand on joue à deux, ou rien : jeu qui ne se joue pas à deux
   function multi(code, m, race, rival) {
     let h = 0x811c9dc5; for (const ch of code) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
     const AB = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; let id = ''; for (let i = 0; i < 6; i++) { id += AB[h & 31]; h = (h >>> 5) | (h << 27) >>> 0; }
-    const rv = race && m.d ? 'RX = JDX' : m.r;   // course de plateforme : le rival simulé laisse la place à l'autre joueur (barre et arrivée comptent pour lui)
+    const rv = race && m.d ? (m.rx ?? 'RX = JDX') : m.r, fi = m.f || 'FIN';   // course de plateforme : le rival simulé laisse la place à l'autre joueur (barre et arrivée comptent pour lui)
     let c = code.replace(/^def (maj|dessine)\(/gm, (_, f) => 'def ' + f + '0(');
     if (race && m.d) c = c.replace('if RX > CAMX - 30 &&', 'if temps() - JT > 1.0 && RX > CAMX - 30 &&');
     const decl = `import string
@@ -2397,7 +2688,7 @@ var JID = "${id}" var JT = -9.0 var JOX = 0 var JOY = 0 var JOW = 0 var JDX = 0.
     end
     return
   end
-  ${race ? 'var f0 = FIN maj0(dt)\n  if f0 > 0 && FIN == 0 JW = 1 JC = -1.0 end' : 'maj0(dt)'}
+  ${race ? `var f0 = ${fi}\n  maj0(dt)\n  if f0 > 0 && ${fi} == 0 JW = 1 JC = -1.0 end` : 'maj0(dt)'}
   ${rv ? 'if t - JT < 1.0 ' + rv + ' end' : ''}
 end
 def dessine()
@@ -2475,15 +2766,15 @@ end
     let code = FIXES[c.jeu] ? f(c) : messages(cartel(f(c), c), c); if (nn > 1) code = niveaux(code, nn, f === chute, f === plateforme && /^plat-/.test(c.jeu));
     if (nn > 6) code = code.replace(/ parle\(.*?, (0|CAMX)\)/g, '');   // (6 niveaux au plus : jamais atteint)
     if (/ parle\(/.test(code)) code = code.replace(/\ndef perso\(/, '\n' + PAROLE(r && r.paroles, nn > 3) + '\ndef perso(');   // pas de bulle dans les questions ni le personnage a soigner : leur ecran est deja plein
-    return MULTI.has(f) ? multi(code, MULTI.get(f), !!COURSE[c.jeu]) : code;
+    const mc = c.deux === 'deux' && multiCfg(c.jeu); return mc ? multi(code, mc, !!COURSE[c.jeu] || c.jeu === 'sortie') : code;
   }
   const AIDE = { saut: 'il saute', tir: 'il tire', bouclier: 'il se protege avec un bouclier', turbo: 'il va plus vite', aimant: 'il attire les bons objets' };
 const AIDE_JEU = { 'plat-but': 'G et D pour courir, le gros bouton : il saute. Arrive au drapeau !', 'plat-attrape': 'G et D pour courir, le gros bouton : il saute. Attrape toutes les etoiles !', 'plat-evite': 'G et D pour courir, le gros bouton : il saute. Evite les monstres et arrive au drapeau !', 'plat-course': 'G et D pour courir, le gros bouton : il saute. Arrive au drapeau avant le rival !',
   cote: 'Il court tout seul : D va plus vite, G ralentit, le gros bouton : turbo. Arrive avant le rival !', 'cote-obst': 'Il court tout seul : D va plus vite, G ralentit, le gros bouton : il saute. Saute les obstacles et arrive avant le rival !', derriere: 'G et D pour changer de voie, le gros bouton : turbo. Ramasse les bons objets et arrive avant le rival !', dessus: 'G et D pour changer de voie, le gros bouton : turbo. Ramasse les bons objets et arrive avant le rival !', iso: 'G et D pour changer de voie, le gros bouton : turbo. Ramasse les bons objets et arrive avant le rival !' };
 const AIDE_OBST = { derriere: ' Evite les mauvais objets.', dessus: ' Evite les mauvais objets.', iso: ' Evite les mauvais objets.' };
-AIDE_JEU['tir-perso'] = 'G monte, D descend, le gros bouton : tir. Detruis les ennemis qui arrivent, 3 vies !'; AIDE_JEU['plateforme-casse'] = 'G et D courent, le gros bouton saute. Saute sous une caisse pour la casser et prends ce qu elle cachait. Trouve les 5 !'; AIDE_JEU['plateforme-rebond'] = 'Tu rebondis tout seul : G et D te deplacent, tu ressors par le cote. Les plateformes orange sont des trampolines. Monte le plus haut possible, ne tombe pas !'; AIDE_JEU.alignement = 'Une plateforme glisse de gauche a droite : appuie sur le gros bouton pour l arreter pile sur la precedente. Ce qui depasse est coupe, la tour monte et ca accelere. 12 etages pour gagner !'; AIDE_JEU.tetris = 'Les blocs tombent : G et D les deplacent, le gros bouton les tourne (tenu : ils descendent vite). Remplis des lignes entieres, elles disparaissent !'; AIDE_JEU.labyrinthe = 'Tu avances tout seul : G tourne a gauche, D tourne a droite, le gros bouton fait demi-tour. Mange toutes les pastilles et evite les fantomes, 3 vies !'; AIDE_JEU.rythme = 'Les notes tombent dans 3 couloirs : G, le gros bouton et D. Appuie quand une note passe sur la ligne, enchaine pour faire un combo, tu as 40 secondes !'; AIDE_JEU.pong = 'G monte ta raquette, D la descend. La console joue en face : renvoie la balle, le premier a 5 points gagne !'; AIDE_JEU.flappy = 'Le gros bouton bat des ailes, sinon tu tombes. Passe dans le trou de chaque tuyau, ca va de plus en plus vite !'; AIDE_JEU['casse-briques'] = 'G et D bougent la raquette, le gros bouton lance la balle. Casse toutes les briques, elle va de plus en plus vite, 3 vies !'; AIDE_JEU['tir-vagues'] = 'G et D pour bouger, le gros bouton : tir (un seul a la fois). Detruis toute la vague avant qu elle arrive en bas, evite les bombes, 3 vies !'; AIDE_JEU['tir-autour'] = 'G et D tournent, le gros bouton : tir dans la direction du vaisseau. Detruis tout ce qui arrive de partout, 3 vies !';
+AIDE_JEU['tir-perso'] = 'G monte, D descend, le gros bouton : tir. Detruis les ennemis qui arrivent, 3 vies !'; AIDE_JEU['plateforme-quiz'] = 'G et D courent, le gros bouton saute. Saute pour attraper le rond au-dessus de la bonne reponse, 3 vies !'; AIDE_JEU['plateforme-grandit'] = 'G et D courent, le gros bouton saute. Chaque fruit te fait grandir : mange-en 3 pour devenir geant !'; AIDE_JEU['plateforme-casse'] = 'G et D courent, le gros bouton saute. Saute sous une caisse pour la casser et prends ce qu elle cachait. Trouve les 5 !'; AIDE_JEU['plateforme-rebond'] = 'Tu rebondis tout seul : G et D te deplacent, tu ressors par le cote. Les plateformes orange sont des trampolines. Monte le plus haut possible, ne tombe pas !'; AIDE_JEU.alignement = 'Une plateforme glisse de gauche a droite : appuie sur le gros bouton pour l arreter pile sur la precedente. Ce qui depasse est coupe, la tour monte et ca accelere. 12 etages pour gagner !'; AIDE_JEU.tetris = 'Les blocs tombent : G et D les deplacent, le gros bouton les tourne (tenu : ils descendent vite). Remplis des lignes entieres, elles disparaissent !'; AIDE_JEU.sortie = 'Tu avances tout seul : G tourne a gauche, D tourne a droite, le gros bouton fait demi-tour. Trouve la porte doree le plus vite possible !'; AIDE_JEU.labyrinthe = 'Tu avances tout seul : G tourne a gauche, D tourne a droite, le gros bouton fait demi-tour. Mange toutes les pastilles et evite les fantomes, 3 vies !'; AIDE_JEU.rythme = 'Les notes tombent dans 3 couloirs : G, le gros bouton et D. Appuie quand une note passe sur la ligne, enchaine pour faire un combo, tu as 40 secondes !'; AIDE_JEU.pong = 'G monte ta raquette, D la descend. La console joue en face : renvoie la balle, le premier a 5 points gagne !'; AIDE_JEU.flappy = 'Le gros bouton bat des ailes, sinon tu tombes. Passe dans le trou de chaque tuyau, ca va de plus en plus vite !'; AIDE_JEU['casse-briques'] = 'G et D bougent la raquette, le gros bouton lance la balle. Casse toutes les briques, elle va de plus en plus vite, 3 vies !'; AIDE_JEU['tir-vagues'] = 'G et D pour bouger, le gros bouton : tir (un seul a la fois). Detruis toute la vague avant qu elle arrive en bas, evite les bombes, 3 vies !'; AIDE_JEU['tir-autour'] = 'G et D tournent, le gros bouton : tir dans la direction du vaisseau. Detruis tout ce qui arrive de partout, 3 vies !';
 AIDE_JEU.toits = 'Il court tout seul : D va plus vite, G ralentit, le gros bouton : il saute. Rappuie en l air : il fait sa figure, 3 points si tu retombes apres. Saute les immeubles jusqu au drapeau !'; AIDE_JEU.lianes = 'Tu te balances tout seul : G monte sur la liane, D descend, le gros bouton : tu la laches. Rattrape la liane suivante en l air, ramasse les etoiles et arrive sur la plateforme. Attention aux pointes, 3 vies !'; AIDE_JEU.quiz ='Lis la question, puis choisis ta reponse : G (la 1re), le gros bouton (la 2e) ou D (la 3e). 3 vies !'; AIDE_JEU.soigne = 'G : il mange, le gros bouton : il joue, D : il dort. Garde ses 3 jauges pleines pendant 45 secondes !';
-M.aide = r => { const c = recetteComplete(r); if (SOLO[c.jeu] || FIXES[c.jeu]) return AIDE_JEU[c.jeu]; if (NOUVEAUX[c.jeu]) return AIDE_JEU[c.jeu === 'cote' && c.obst === 'avec' ? 'cote-obst' : c.jeu] + (c.obst === 'avec' ? AIDE_OBST[c.jeu] || '' : ''); const a = c.action; return 'G et D pour bouger, le gros bouton : ' + AIDE[a] + '.'; };
+M.aide = r => { const c = recetteComplete(r); if (c.jeu === 'soigne' && c.soins === 'menu') return 'G et D font defiler le menu, le gros bouton donne l objet choisi. Trouve ce qui le nourrit, l amuse ou le couche, et garde ses 3 jauges pleines pendant 45 secondes ! Attention au caillou...'; if (SOLO[c.jeu] || FIXES[c.jeu]) return AIDE_JEU[c.jeu]; if (NOUVEAUX[c.jeu]) return AIDE_JEU[c.jeu === 'cote' && c.obst === 'avec' ? 'cote-obst' : c.jeu] + (c.obst === 'avec' ? AIDE_OBST[c.jeu] || '' : ''); const a = c.action; return 'G et D pour bouger, le gros bouton : ' + AIDE[a] + '.'; };
 M.EN = {"Placer à la main":"Place things by hand","🧊 Je roule en 3D en diagonale":"🧊 I ride in diagonal 3D","Mon véhicule":"My vehicle","Sur quoi roules-tu ?":"What are you riding?","🚗 En voiture":"🚗 In a car","🏍 En moto de motocross":"🏍 On a motocross bike","🏄 Sur une planche de surf":"🏄 On a surfboard","Modifier ma présentation":"Change my game’s look","Que veux-tu changer ?":"What do you want to change?","Quand je perds":"When I lose","Message du jeu":"Game message","Quand je gagne":"When I win","Que dit le cartel quand tu gagnes ?":"What does the sign say when you win?","👏 BRAVO !":"👏 WELL DONE!","🏆 GAGNÉ !":"🏆 YOU WON!","🥳 YOUPI !":"🥳 YAY!","🥇 CHAMPION":"🥇 CHAMPION","😎 SUPER !":"😎 SUPER!","🤩 WOUHOU !":"🤩 WOOHOO!","Quand je saute":"When I jump","Que dit ton personnage quand il saute ?":"What does your character say when it jumps?","🤐 Rien":"🤐 Nothing","🦘 HOP !":"🦘 HOP!","🌀 BOING !":"🌀 BOING!","🤩 WOUHOU":"🤩 WOOHOO","🤠 HI HA !":"🤠 YEE HAW!","Que dit le cartel quand tu perds ?":"What does the sign say when you lose?","😵 PERDU !":"😵 YOU LOST!","😬 OUPS !":"😬 OOPS!","💀 GAME OVER":"💀 GAME OVER","😸 ENCORE !":"😸 AGAIN!","🔥 RATÉ !":"🔥 MISSED!","🤖 ERREUR":"🤖 ERROR","Les niveaux":"The levels","Combien de niveaux ?":"How many levels?","1️⃣ Un seul niveau":"1️⃣ A single level","🪜 3 niveaux":"🪜 3 levels","🏔 5 niveaux":"🏔 5 levels","❓ Je réponds à des questions":"❓ I answer questions","🐣 Je m’occupe d’un personnage":"🐣 I take care of a character","Lis la question, puis choisis ta reponse : G (la 1re), le gros bouton (la 2e) ou D (la 3e). 3 vies !":"Read the question, then pick your answer: L (1st), big button (2nd) or R (3rd). 3 lives!","G : il mange, le gros bouton : il joue, D : il dort. Garde ses 3 jauges pleines pendant 45 secondes !":"L: it eats, big button: it plays, R: it sleeps. Keep its 3 gauges full for 45 seconds!","🏁 Plateforme : arriver au drapeau":"🏁 Platformer: reach the flag","⭐ Plateforme : tout attraper":"⭐ Platformer: catch everything","👾 Plateforme : éviter les monstres":"👾 Platformer: dodge the monsters","⏱ Plateforme : course":"⏱ Platformer: race","🏃 Course de côté":"🏃 Side-view race","🚗 Course vue de derrière":"🚗 Race seen from behind","🛰 Course vue de dessus":"🛰 Race seen from above","Les obstacles":"The obstacles","Des obstacles sur la route ?":"Any obstacles on the road?","🚧 Avec obstacles":"🚧 With obstacles","🛣 Sans obstacles":"🛣 No obstacles","G et D pour courir, le gros bouton : il saute. Arrive au drapeau !":"L and R to run, big button: it jumps. Reach the flag!","G et D pour courir, le gros bouton : il saute. Attrape toutes les etoiles !":"L and R to run, big button: it jumps. Catch all the stars!","G et D pour courir, le gros bouton : il saute. Evite les monstres et arrive au drapeau !":"L and R to run, big button: it jumps. Dodge the monsters and reach the flag!","G et D pour courir, le gros bouton : il saute. Arrive au drapeau avant le rival !":"L and R to run, big button: it jumps. Reach the flag before the rival!","Il court tout seul : D va plus vite, G ralentit, le gros bouton : il saute. Saute les obstacles et arrive avant le rival !":"It runs by itself: R goes faster, L slows down, big button: it jumps. Jump over the obstacles and get there before the rival!","Il court tout seul : D va plus vite, G ralentit, le gros bouton : turbo. Arrive avant le rival !":"It runs by itself: R goes faster, L slows down, big button: turbo. Get there before the rival!","G et D pour changer de voie, le gros bouton : turbo. Ramasse les bons objets et arrive avant le rival !":"L and R to change lane, big button: turbo. Pick up the good things and get there before the rival!","G et D pour changer de voie, le gros bouton : turbo. Ramasse les bons objets et arrive avant le rival ! Evite les mauvais objets.":"L and R to change lane, big button: turbo. Pick up the good things and get there before the rival! Avoid the bad things.","Le jeu":"The game","Quel jeu veux-tu ?":"Which game?","🍎 Attraper":"🍎 Catch","💨 Esquiver":"💨 Dodge","🌧 Ne rien rater":"🌧 Miss nothing","Mon personnage":"My character","Qui es-tu ?":"Who are you?","🐱 Un chat":"🐱 A cat","🤖 Un robot":"🤖 A robot","🐉 Un dragon":"🐉 A dragon","🚀 Une fusée":"🚀 A rocket","👻 Un fantôme":"👻 A ghost","🧙 Un magicien":"🧙 A wizard","🐸 Une grenouille":"🐸 A frog","🦉 Un hibou":"🦉 An owl","Sa couleur":"Its colour","De quelle couleur ?":"Which colour?","🔴 Rouge":"🔴 Red","🟠 Orange":"🟠 Orange","🟡 Jaune":"🟡 Yellow","🟢 Vert":"🟢 Green","🔵 Bleu":"🔵 Blue","🟣 Violet":"🟣 Purple","🩷 Rose":"🩷 Pink","⚪ Blanc":"⚪ White","Le monde":"The world","Où es-tu ?":"Where are you?","🌳 Une forêt":"🌳 A forest","🏙 La ville la nuit":"🏙 The city at night","🌌 L’espace":"🌌 Space","🌊 Sous l’eau":"🌊 Underwater","🏜 Un désert":"🏜 A desert","❄️ La neige":"❄️ Snow","Ce que j’attrape":"What I catch","Que veux-tu attraper ?":"What do you want to catch?","🎁 Ceux du monde":"🎁 The ones from this world","Ce que j’évite":"What I avoid","Que veux-tu éviter ?":"What do you want to avoid?","💣 Ceux du monde":"💣 The ones from this world","Le gros bouton":"The big button","Que fait le gros bouton ?":"What does the big button do?","🦘 Sauter":"🦘 Jump","💥 Tirer":"💥 Shoot","🛡 Bouclier":"🛡 Shield","💨 Turbo":"💨 Turbo","🧲 Aimant":"🧲 Magnet","G et D pour bouger, le gros bouton : il saute.":"L and R to move, big button: it jumps.","G et D pour bouger, le gros bouton : il tire.":"L and R to move, big button: it shoots.","G et D pour bouger, le gros bouton : il se protege avec un bouclier.":"L and R to move, big button: it protects itself with a shield.","G et D pour bouger, le gros bouton : il va plus vite.":"L and R to move, big button: it goes faster.","G et D pour bouger, le gros bouton : il attire les bons objets.":"L and R to move, big button: it attracts the good things."};   // la page anglaise (lang="en") traduit les bulles avec ce dictionnaire
 Object.assign(M.EN, { "Un niveau de plus ?": "One more level?", "🦘 Je saute": "🦘 I jump", "💨 J’avance": "💨 I move forward", "🧺 J’attrape": "🧺 I catch", "💥 Je tire": "💥 I shoot", "🧠 J’apprends": "🧠 I learn", "🌱 Je fais grandir": "🌱 I make it grow", "Tu veux aller plus loin ou tester ton jeu ?": "Go further, or test your game?", "Aller plus loin": "Go further", "Tester mon jeu": "Test my game", "Changer un choix": "Change a choice", "Ton jeu est déjà prêt : change quelque chose avant de le renvoyer.": "Your game is ready: change something before sending it again." });
 Object.assign(M.EN, { "🏙 Je saute par-dessus les immeubles et je fais des figures": "🏙 I jump over the buildings and do tricks", "Ma figure": "My trick", "Quelle figure fais-tu en l’air ?": "Which trick do you do in the air?", "🤸 Un salto": "🤸 A flip", "🌀 Une vrille": "🌀 A spin", "⭐ Une étoile": "⭐ A star jump", "Il court tout seul : D va plus vite, G ralentit, le gros bouton : il saute. Rappuie en l air : il fait sa figure, 3 points si tu retombes apres. Saute les immeubles jusqu au drapeau !": "It runs by itself: R goes faster, L slows down, big button: it jumps. Press again in the air: it does its trick, 3 points if you land after it. Jump over the buildings to the flag!" });
@@ -2491,6 +2782,7 @@ Object.assign(M.EN, { "🌿 Je me balance de liane en liane": "🌿 I swing from
 for (let n = 1; n <= NIV_MAX; n++) { M.EN['➕ Ajouter un niveau (ça fera ' + (n + 1) + ')'] = '➕ Add a level (that makes ' + (n + 1) + ')'; M.EN['✋ Rester à ' + n + (n > 1 ? ' niveaux' : ' niveau')] = '✋ Stay at ' + n + (n > 1 ? ' levels' : ' level'); }
 Object.assign(M.EN, { "Les plateformes": "The platforms", "Difficulté : les plateformes des niveaux ?": "Difficulty: the platforms in each level?", "🧱 Les mêmes à chaque niveau": "🧱 The same in every level", "🗺 À des endroits différents à chaque niveau": "🗺 In different places in every level", "Les pièges": "The traps", "Difficulté : et les pièges ?": "Difficulty: and the traps?", "⚖️ Autant de pièges à chaque niveau": "⚖️ The same number of traps", "👾 De plus en plus de pièges": "👾 More and more traps" });
 Object.assign(M.EN, { "⬆️ Je tire vers le haut": "⬆️ I shoot upwards", "➡️ Je tire vers la droite": "➡️ I shoot to the right", "🎯 Je tire autour de moi": "🎯 I shoot all around me", "👾 Je défends contre des vagues": "👾 I defend against waves", "🧱 Je casse": "🧱 I break things", "🏓 Je rebondis": "🏓 I bounce", "⚡ Je réagis": "⚡ I react", "🎸 J’appuie en rythme quand les notes tombent": "🎸 I press in rhythm as the notes fall", "🧩 J’empile": "🧩 I stack", "👻 Je me faufile": "👻 I sneak around", "🧩 J’empile des blocs pour faire des lignes": "🧩 I stack blocks to make lines", "🏗 J’arrête la plateforme pile sur l’autre": "🏗 I stop the platform right on top of the other", "📦 Je saute et je casse des caisses": "📦 I jump and break crates", "🦘 Je rebondis de plateforme en plateforme": "🦘 I bounce from platform to platform", "Ce que cachent les caisses": "What the crates hide", "Que cachent les caisses ?": "What do the crates hide?", "👻 Je mange tout dans un labyrinthe et j’évite les fantômes": "👻 I eat everything in a maze and dodge the ghosts", "Les blocs tombent : G et D les deplacent, le gros bouton les tourne (tenu : ils descendent vite). Remplis des lignes entieres, elles disparaissent !": "Blocks fall: L and R move them, big button turns them (hold: they drop fast). Fill whole lines, they disappear!", "Tu avances tout seul : G tourne a gauche, D tourne a droite, le gros bouton fait demi-tour. Mange toutes les pastilles et evite les fantomes, 3 vies !": "You move by yourself: L turns left, R turns right, big button turns around. Eat all the dots and dodge the ghosts, 3 lives!", "🏓 Je joue au pong contre la console": "🏓 I play pong against the console", "🐦 Je bats des ailes entre les tuyaux": "🐦 I flap between the pipes", "🧱 Je casse un mur de briques avec une balle": "🧱 I break a brick wall with a ball" });
+Object.assign(M.EN, { "🚪 Je cherche la sortie du labyrinthe le plus vite possible": "🚪 I look for the maze exit as fast as I can", "Tu avances tout seul : G tourne a gauche, D tourne a droite, le gros bouton fait demi-tour. Trouve la porte doree le plus vite possible !": "You move by yourself: L turns left, R turns right, big button turns around. Find the golden door as fast as you can!", "Seul ou à deux": "Alone or together", "Tu joues seul ou à deux ?": "Do you play alone or together?", "🙂 Tout seul": "🙂 All alone", "👫 À deux, chacun sur sa console": "👫 Together, each on their own console" });
 Object.assign(M.EN, { "Le genre": "The genre", "Quel jeu ?": "Which game?", "🏃 Je saute de plateforme en plateforme": "🏃 I jump from platform to platform", "💨 Je cours tout seul et j’évite les obstacles": "💨 I run on my own and dodge obstacles", "🛸 Je reste en bas, tout vient vers moi": "🛸 I stay at the bottom, everything comes at me", "🧺 J’attrape ce qui tombe": "🧺 I catch what falls" });
 // le niveau 1 de la plateforme tel que le jeu le fait (point de départ de « Placer à la main ») ; null si ce jeu n'est pas une plateforme
 M.platDefaut = r => {
@@ -2505,6 +2797,7 @@ M.mondeBulles = (id, r) => {   // les bulles de « monde du niveau k » : si le 
   const tous = ETAPES.find(e => e.id === id).bulles; return pris.size >= MONDES_MAX ? tous.filter(b => b.id === 'meme' || pris.has(b.id)) : tous;
 };
 const LIB_TIR = { bon: { nom: 'Mes tirs', q: 'Avec quoi tires-tu ?' }, mal: { nom: 'Mes ennemis', q: 'Que veux-tu détruire ?' } };   // « tir autour » : « ce que j’attrape / évite » devient « mes tirs / mes ennemis »
+Object.assign(M.EN, { "La vue": "The view", "Comment vois-tu ton personnage ?": "How do you see your character?", "🔍 Il remplit tout l’écran": "🔍 It fills the whole screen", "🏞 Il se promène dans son monde": "🏞 It walks around its world", "👫 Il retrouve d’autres personnages": "👫 It meets other characters", "Les soins": "The care", "Comment t’occupes-tu de lui ?": "How do you take care of it?", "🔘 Trois boutons : manger, jouer, dormir": "🔘 Three buttons: eat, play, sleep", "📋 Je choisis dans un menu ce qui le nourrit, l’amuse ou le couche": "📋 I pick from a menu what feeds it, cheers it up or puts it to bed" });
 Object.assign(M.EN, { "Mes tirs": "My shots", "Avec quoi tires-tu ?": "What do you shoot with?", "Mes ennemis": "My enemies", "Que veux-tu détruire ?": "What do you want to destroy?" });
 Object.assign(M.EN, { "Leur façon de bouger": "How they move", "Comment bougent tes ennemis ?": "How do your enemies move?", "➡️ Tout droit": "➡️ Straight ahead", "〰️ En zigzag": "〰️ Zigzag", "🎯 Ils me poursuivent": "🎯 They chase me", "⚡ Ils accélèrent en approchant": "⚡ They speed up as they come", "Leurs types": "Their types", "Quels ennemis veux-tu ?": "Which enemies do you want?", "👾 Tous pareils": "👾 All the same", "💪 Des costauds : 3 tirs pour les détruire": "💪 Tough ones: 3 shots to destroy them", "💨 Des rapides": "💨 Fast ones", "🎲 Un peu de tout": "🎲 A bit of everything", "Aller plus loin": "Go further" });   // tirs : comment bougent les ennemis, leurs types
 const LIB_CAISSE = { bon: { nom: 'Ce que cachent les caisses', q: 'Que cachent les caisses ?' } }, LIB_CASSE = { bon: { nom: 'Ma balle', q: 'Quelle balle veux-tu ?' } }, LIB_NOTE = { bon: { nom: 'Mes notes', q: 'Quelles notes tombent ?' } };

@@ -193,6 +193,33 @@ console.log('ok : tir autour x personnage, tirs, ennemis');
   assert(mes('return false', 'haut') > 0 && mes('return false', '(fin ? 1 : 0)') === 0, 'plateforme rebond : le personnage rebondit seul et monte');
   assert(J.assembler({ jeu: 'plateforme-rebond', monde: 'neige' }) !== J.assembler({ jeu: 'plateforme-rebond', monde: 'espace' }) && code.startsWith('# Rebond'), 'plateforme rebond : le monde change le code');
   console.log('ok : plateforme qui rebondit x mondes, personnages'); }
+// plateforme a questions (J'apprends) : questions (celles du monde ou ecrites par l'IA), monde et personnage se choisissent ; un joueur immobile ne repond a rien, un pilote qui vise toujours la plateforme de gauche gagne des points si c'est la bonne reponse et perd des vies sinon
+{ const { essai } = require('./essai-verif.js'), r0 = { genre: 'quiz', jeu: 'plateforme-quiz' }, fin = c => c.replace(/if fin > 0(\s+rect\(50)/, 'if true$1');
+  assert(J.genreDe('plateforme-quiz').id === 'quiz' && ['monde', 'perso', 'quest', 'jeu'].every(id => J.saute(id, r0) === false) && ['bon', 'mal', 'compo', 'typeEn', 'action', 'couleur', 'niv'].every(id => J.saute(id, r0)), 'plateforme quiz : etapes choisies (jeu, questions, monde, personnage)');
+  assert(J.saute('jeu', { genre: 'quiz' }) === false && J.saute('quest', { genre: 'quiz' }) === false && J.saute('quest', { genre: 'quiz', jeu: 'quiz' }) === false, 'quiz : le choix du jeu est maintenant propose, les questions restent');
+  const quest = [['2 + 2 =', 'combien ?', 'Trois', 'Quatre', 'Cinq', 1], ['Capitale de', 'la France ?', 'Paris', 'Rome', 'Une reponse tres tres longue', 0]];
+  for (const [i, monde] of mondes.entries()) { const code = J.assembler({ ...r0, monde, perso: persos[i % persos.length] }); for (const c of [code, fin(code)]) { const v = JSON.parse(execFileSync(VERIF, [], { input: c })); assert(v.ok && v.ops <= 600 && v.memoire <= 72000, `plateforme quiz ${monde} : ${v.erreur || v.ops + ' dessins ' + v.memoire + ' octets'}`); } }
+  jouer({ perso: 'img', imgs: { perso: 3 } }, 'perso image', 'plateforme-quiz'); jouer({ quest }, 'questions de l IA', 'plateforme-quiz');
+  const qc = J.assembler({ ...r0, quest }); assert(qc.includes('"Quatre"') && qc.includes('"Une reponse tres t"') && !qc.includes('tres tres longue'), 'plateforme quiz : les questions de l IA, reponses coupees a 18 lettres');
+  const code = J.assembler(r0), bon = (c, b) => c.replace(/var BON = \[[^\]]*\]/, 'var BON = [' + b + ']'), mes = (c, scen, mesure) => essai('plateforme-quiz', c, { scen, mesure, quand: [9], duree: 9.1 })[0];
+  const pilote = 'return (k == 0 && px > 40) || (k == 2 && sol && int(t * 60) % 24 == 0)';   // vers la plateforme de gauche en sautant
+  assert(mes(code, 'return false', 'qi') === 0 && mes(code, 'return false', 'pts') === 0, 'plateforme quiz : immobile = aucune reponse');
+  assert(mes(bon(code, '0, 0, 0, 0, 0'), pilote, 'pts') >= 2 && mes(bon(code, '0, 0, 0, 0, 0'), pilote, 'vies') === 3, 'plateforme quiz : le pilote prend la bonne reponse (bonne = gauche)');
+  assert(mes(bon(code, '2, 2, 2, 2, 2'), pilote, 'pts') === 0 && mes(bon(code, '2, 2, 2, 2, 2'), pilote, 'vies') < 3, 'plateforme quiz : la mauvaise reponse coute une vie');
+  console.log('ok : plateforme quiz x mondes, personnages, questions de l IA, pilotes'); }
+// plateforme qui fait grandir (Je fais grandir) : personnage et monde se choisissent ; immobile = taille 1, un pilote qui court vers le fruit en sautant grossit
+{ const { essai } = require('./essai-verif.js'), r0 = { genre: 'soigne', jeu: 'plateforme-grandit' };
+  assert(J.genreDe('plateforme-grandit').id === 'soigne' && ['jeu', 'monde', 'perso'].every(id => J.saute(id, r0) === false) && ['quest', 'bon', 'mal', 'compo', 'typeEn', 'action', 'couleur', 'niv'].every(id => J.saute(id, r0)), 'plateforme grandit : etapes choisies (jeu, monde, personnage)');
+  assert(J.saute('jeu', { genre: 'soigne' }) === false && J.saute('quest', { genre: 'soigne' }), 'soigne : le choix du jeu est maintenant propose');
+  const fin = c => c.replace(/if fin > 0(\s+rect\(50)/, 'if true$1');
+  for (const [i, monde] of mondes.entries()) { const code = J.assembler({ ...r0, monde, perso: persos[i % persos.length] }); for (const c of [code, fin(code)]) { const v = JSON.parse(execFileSync(VERIF, [], { input: c })); assert(v.ok && v.ops <= 600 && v.memoire <= 72000, `plateforme grandit ${monde} ${persos[i % persos.length]} : ${v.erreur || v.ops + ' dessins ' + v.memoire + ' octets'}`); } }
+  for (const perso of persos) { const c = J.assembler({ ...r0, perso }); assert(c.includes('srect(') && !/\brect\(x \+/.test(c.slice(c.indexOf('def grand'), c.indexOf('def place'))), 'plateforme grandit : le dessin du personnage est agrandi (' + perso + ')'); }
+  jouer({ perso: 'img', imgs: { perso: 3 } }, 'perso image', 'plateforme-grandit');
+  const code = J.assembler(r0), mes = (scen, mesure) => essai('plateforme-grandit', code, { scen, mesure, quand: [9], duree: 9.1 })[0];
+  const pilote = 'return (k == 0 && px + 12 > FX + 6) || (k == 1 && px + 12 < FX - 6) || (k == 2 && sol && int(t * 60) % 24 == 0)';
+  assert(mes('return false', 'niv') === 0 && mes('return false', 'fin') === 0, 'plateforme grandit : immobile = rien ne change');
+  assert(mes(pilote, 'niv + fin * 3') >= 1, 'plateforme grandit : le pilote mange un fruit et grandit');
+  console.log('ok : plateforme qui fait grandir x mondes, personnages, pilote'); }
 // labyrinthe façon Pac-Man (Je me faufile) : monde, heros (perso) et fantomes (mal) se choisissent ; toutes les pastilles sont atteignables ; un joueur immobile mange sa rangee puis se fait prendre par les fantomes
 { const { essai } = require('./essai-verif.js'), r0 = { genre: 'laby', jeu: 'labyrinthe' };
   assert(J.genreDe('labyrinthe').id === 'laby' && ['monde', 'perso', 'mal'].every(id => J.saute(id, r0) === false) && ['bon', 'compo', 'typeEn', 'action', 'couleur', 'niv'].every(id => J.saute(id, r0)), 'labyrinthe : etapes choisies (monde, heros, fantomes)');
@@ -206,6 +233,31 @@ console.log('ok : tir autour x personnage, tirs, ennemis');
   assert(mes('return false', 'pts') >= 50 && mes('return false', 'vies') <= 2, 'labyrinthe : le heros immobile mange sa rangee puis perd une vie');
   assert(J.assembler({ jeu: 'labyrinthe', monde: 'neige' }) !== J.assembler({ jeu: 'labyrinthe', monde: 'espace' }) && code.startsWith('# Labyrinthe'), 'labyrinthe : le monde change le code');
   console.log('ok : labyrinthe x mondes, heros, fantomes, pilote'); }
+// labyrinthe « sortie » : trouver la porte le plus vite possible (chrono, pas de fantomes) ; la sortie est atteignable ; le heros qui arrive sur la porte gagne (la porte est ramenee a 2 cases du depart pour le test)
+{ const { essai } = require('./essai-verif.js'), r0 = { genre: 'laby', jeu: 'sortie' };
+  assert(['monde', 'perso'].every(id => J.saute(id, r0) === false) && ['mal', 'bon', 'action', 'couleur', 'niv'].every(id => J.saute(id, r0)), 'sortie : etapes choisies (monde, heros), pas de fantomes');
+  for (const [i, monde] of mondes.entries()) jouer({ monde, perso: persos[i % persos.length] }, monde, 'sortie');
+  const code = J.assembler({ jeu: 'sortie' }), map = JSON.parse(/var MAP = (\[[^\]]*\])/.exec(code)[1]);
+  const vu = new Set(['1,7']), pile = [[1, 7]]; while (pile.length) { const [x, y] = pile.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = y + dy, k = a + ',' + b; if (map[b]?.[a] && map[b][a] !== '#' && !vu.has(k)) { vu.add(k); pile.push([a, b]); } } }
+  assert(map.length === 9 && map.every(l => l.length === 13) && vu.has('11,1'), 'sortie : 13 x 9 cases, la porte (11, 1) est atteignable depuis le depart (1, 7)');
+  const mes = (c, quand) => essai('sortie', c, { scen: 'return false', mesure: '(fin ? pts : -1) * 10 + (gagne ? 1 : 0)', quand: [quand], duree: quand + 0.1 })[0];
+  assert(mes(code, 3) === -10, 'sortie : le heros immobile ne trouve pas la porte');
+  const vite = mes(code.replace('EX[0] == 11 && EY[0] == 1', 'EX[0] == 3 && EY[0] == 7'), 3);
+  assert(vite % 10 === 1 && vite / 10 > 900 && vite / 10 <= 1000, `sortie : arriver sur la porte gagne, plus vite = plus de points (mesure ${vite})`);
+  assert(code.startsWith('# Sortie') && J.assembler({ jeu: 'sortie', monde: 'neige' }) !== J.assembler({ jeu: 'sortie', monde: 'espace' }), 'sortie : nom et monde');
+  console.log('ok : labyrinthe sortie x mondes, heros, porte, chrono'); }
+// « Seul ou a deux » : etape proposee seulement aux jeux qui savent se jouer a deux consoles ; seul = aucun code reseau, a deux = radio (la sortie est une course : depart ensemble)
+{ const A2 = ['sortie', 'labyrinthe', 'attrape', 'esquive', 'pluie', 'tir-haut', 'plat-but', 'plat-attrape', 'plat-evite', 'plat-course', 'toits', 'cote', 'derriere', 'dessus', 'iso'], SANS = ['pong', 'flappy', 'tetris', 'casse-briques', 'lianes', 'quiz', 'soigne', 'rythme', 'alignement', 'tir-perso', 'tir-vagues'];
+  assert(A2.every(jeu => J.saute('deux', { jeu }) === false) && SANS.every(jeu => J.saute('deux', { jeu }) === true), 'deux : propose aux jeux a plusieurs consoles seulement');
+  assert(J.DEFAUT.deux === 'seul' && J.recetteComplete({ jeu: 'sortie', deux: 'deux' }).deux === 'deux' && J.recetteComplete({ jeu: 'sortie', deux: 'trois' }).deux === 'seul', 'deux : seul par defaut');
+  for (const jeu of A2) {
+    const seul = J.assembler({ jeu }), deux = J.assembler({ jeu, deux: 'deux' });
+    assert(!/envoie\(|recois\(/.test(seul) && /envoie\(/.test(deux) && /recois\(/.test(deux), `${jeu} : le reseau seulement a deux`);
+    assert(/var JW = 1 /.test(deux) === ['sortie', 'plat-course', 'cote', 'derriere', 'dessus', 'iso'].includes(jeu), `${jeu} : attente de l'autre seulement pour les courses`);
+    for (const c of [deux, deux.replace(/fin = false/g, 'fin = true').replace(/FIN = 0/g, 'FIN = 1')]) { const v = JSON.parse(execFileSync(VERIF, [], { input: c })); assert(v.ok && v.ops <= 600 && v.memoire <= 72000, `${jeu} a deux : ${v.erreur || v.ops + ' dessins ' + v.memoire + ' octets'}`); n++; }
+  }
+  for (const jeu of SANS) assert(J.assembler({ jeu, deux: 'deux' }) === J.assembler({ jeu }), `${jeu} : a deux ne change rien (pas de multi)`);
+  console.log('ok : seul ou a deux (15 jeux a deux, 11 sans)'); }
 
 // ennemis des 3 tirs (haut, droite, autour) : leur facon de bouger x leurs types, joues avec un pilote automatique (tire sans arret, bouge en va-et-vient) ; propres aux tirs, proposes dans « Que veux-tu personnaliser ? » (opt) sans etre poses d'office
 { const { essai } = require('./essai-verif.js'), TIRS = ['tir-haut', 'tir-perso', 'tir-autour'], pilote = { 'tir-autour': 'if k == 2 return int(t * 6) % 2 == 0 end return k == 1', def: 'if k == 2 return int(t * 6) % 2 == 0 end if k == 0 return int(t / 1.5) % 2 == 0 end return int(t / 1.5) % 2 == 1' };

@@ -364,6 +364,8 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .sc-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .sc-actions .big{flex:1 1 100%;margin:0;padding:12px;font-size:17px;border-radius:12px;background:linear-gradient(90deg,#4fbf83,#38a56b)}
 .sc-actions .sec{flex:1}
+.sc-menu{position:relative}.sc-menu summary{list-style:none;cursor:pointer;border:1px solid var(--line,#cfd8cf);border-radius:12px;padding:5px 12px;font-size:20px;line-height:1.2;background:#fff;user-select:none}.sc-menu summary::-webkit-details-marker{display:none}
+.sc-menu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;gap:6px;min-width:220px;padding:8px;background:#fff;border:1px solid var(--line,#cfd8cf);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.15)}.sc-menu>div .sec{margin:0;text-align:left;white-space:nowrap}
 #scZero{color:var(--mute)}#scZero:hover{color:var(--ko);border-color:var(--ko)}
 #scPartage .partage{margin-top:10px}
 .sc-apercu{display:flex;align-items:center;gap:8px;margin:8px 0}.sc-apercu img{height:48px;border-radius:6px}.sc-apercu button.x{padding:2px 8px}
@@ -1856,6 +1858,14 @@ body{overflow-x:clip}                                           /* la bande 100v
 </dialog>
 
 <!-- ===== MESSAGE IMPORTANT (Créer) ===== -->
+<dialog id="dlgNouveau">
+  <form method="dialog">
+    <label class="champ" style="margin-top:0">Le nom de ton nouveau jeu ?<input id="scNomNouveau" class="pseudo" maxlength="30"></label>
+    <select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="">⬜ Vide</option></select>
+    <div class="actions"><button class="sec" value="non" formnovalidate>Annuler</button><button value="ok" autofocus>＋ Nouveau jeu</button></div>
+  </form>
+</dialog>
+
 <dialog id="dlgAlerte" style="text-align:center">
   <h2>⚠️</h2>
   <p id="dlgAlerteTxt" style="font-size:1.15em;line-height:1.4"></p>
@@ -1998,9 +2008,9 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.32">
+<main id="vueScript" class="hide" data-version="1.33">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
-    <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><button id="scRenommer" class="sec" title="Renommer ce jeu">✏️</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button><select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="">⬜ Vide</option></select><button id="scNouveau" class="sec">＋ Nouveau jeu</button></span>
+    <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span><button id="rejoindreBtn" class="sec">👤 Se connecter</button></span>
     <button id="vAnim" class="sec">🎓 Animateur</button>
   </div>
@@ -4104,8 +4114,11 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     },
     raz: () => { clearTimeout(tPousser); chantiers.liste =[{ nom: 'Mon jeu', ...vide() }]; chantiers.cur = 0; etat = chantiers.liste[0]; mettreCode(''); choisir(0); },   // déconnexion : la liste des jeux repart de zéro (le prochain compte ne voit pas ceux du précédent)
   };
+  scMenu.addEventListener('click', e => { if (e.target.closest('button')) scMenu.open = false; });
   scNouveau.onclick = async () => {                      // le jeu de départ : une fiche par défaut, assemblée en Berry par le serveur (moteur-fiche.be / moteur-casse.be)
-    const t = prompt('Le nom de ton nouveau jeu ?', ''); if (t === null) return;
+    scNomNouveau.value = ''; dlgNouveau.returnValue = ''; dlgNouveau.showModal();
+    await new Promise(r => dlgNouveau.addEventListener('close', r, { once: true })); if (dlgNouveau.returnValue !== 'ok') return;
+    const t = scNomNouveau.value;
     let script = ''; if (scDepart.value) try { script = (await api('api/fiche-berry', { depart: scDepart.value })).script || ''; } catch { alert('Le jeu de départ est introuvable (serveur injoignable) : ton jeu démarre vide.'); }
     nouveau(t, { ...vide(), script });
   };

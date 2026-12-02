@@ -1,7 +1,7 @@
 {
- "name": "Console Brique v56.1 / moteur b10",
- "version": "b10",
- "console": "v56.1",
+ "name": "Console Brique v57.0 / moteur b11",
+ "version": "b11",
+ "console": "v57.0",
  "new_install_prompt_erase": false,
  "builds": [
   {

@@ -4856,6 +4856,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   function traduire(n) {
     if (n.nodeType === 3) { const f = tr(n.data); if (f !== null && f !== n.data) n.data = f; return; }
     if (n.nodeType !== 1 && n.nodeType !== 11) return;
+    if (n.nodeType === 1 && /^(Logs & Console|Journal de la console)$/.test(n.getAttribute('label') || '')) n.style.display = 'none';   // pas d'accès au journal de la console pour les enfants
     if (n.nodeType === 1) for (const a of ['label', 'heading']) { const v = n.getAttribute(a), f = v && tr(v); if (f && f !== v) n.setAttribute(a, f); }
     if (n.shadowRoot) suivre(n.shadowRoot);
     n.childNodes.forEach(traduire);

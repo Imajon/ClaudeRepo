@@ -4887,6 +4887,8 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   const vus = new WeakSet();
   function traduire(n) {
     if (n.nodeType === 3) { if (/^(Logs & Console|Journal de la console)$/.test(n.data.trim())) { const li = n.parentElement && n.parentElement.closest('ew-list-item'); if (li) li.style.display = 'none'; }   // pas d'accès au journal de la console pour les enfants
+      if (n.data.trim() === 'Next') { const r = n.getRootNode(), fin = r.querySelector && r.querySelector('ewt-page-message[label^="Installation complete"], ewt-page-message[label^="C\'est installé"]'), zone = n.parentElement && n.parentElement.closest('[slot="actions"]');
+        if (fin && zone) { n.data = n.data.replace('Next', 'Fermer'); zone.addEventListener('click', e => { e.stopPropagation(); r.querySelector('ew-dialog').close(); }, true); return; } }   // écran de fin : « Next » ramenait au bouton de mise à jour, il doit fermer la fenêtre
       const f = tr(n.data); if (f !== null && f !== n.data) n.data = f; return; }
     if (n.nodeType !== 1 && n.nodeType !== 11) return;
     if (n.nodeType === 1) for (const a of ['label', 'heading']) { const v = n.getAttribute(a), f = v && tr(v); if (f && f !== v) n.setAttribute(a, f); }

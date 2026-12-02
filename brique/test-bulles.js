@@ -247,7 +247,7 @@ console.log('ok : tir autour x personnage, tirs, ennemis');
   assert(code.startsWith('# Sortie') && J.assembler({ jeu: 'sortie', monde: 'neige' }) !== J.assembler({ jeu: 'sortie', monde: 'espace' }), 'sortie : nom et monde');
   console.log('ok : labyrinthe sortie x mondes, heros, porte, chrono'); }
 // « Seul ou a deux » : etape proposee seulement aux jeux qui savent se jouer a deux consoles ; seul = aucun code reseau, a deux = radio (la sortie est une course : depart ensemble)
-{ const A2 = ['sortie', 'labyrinthe', 'attrape', 'esquive', 'pluie', 'tir-haut', 'plat-but', 'plat-attrape', 'plat-evite', 'plat-course', 'toits', 'cote', 'derriere', 'dessus', 'iso'], SANS = ['pong', 'flappy', 'tetris', 'casse-briques', 'lianes', 'quiz', 'soigne', 'rythme', 'alignement', 'tir-perso', 'tir-vagues'];
+{ const A2 = ['sortie', 'labyrinthe', 'attrape', 'esquive', 'pluie', 'tir-haut', 'plat-but', 'plat-attrape', 'plat-evite', 'plat-course', 'toits', 'cote', 'derriere', 'dessus', 'iso'], SANS = ['pong', 'flappy', 'tetris', 'casse-briques', 'lianes', 'murs', 'quiz', 'soigne', 'rythme', 'alignement', 'tir-perso', 'tir-vagues'];
   assert(A2.every(jeu => J.saute('deux', { jeu }) === false) && SANS.every(jeu => J.saute('deux', { jeu }) === true), 'deux : propose aux jeux a plusieurs consoles seulement');
   assert(J.DEFAUT.deux === 'seul' && J.recetteComplete({ jeu: 'sortie', deux: 'deux' }).deux === 'deux' && J.recetteComplete({ jeu: 'sortie', deux: 'trois' }).deux === 'seul', 'deux : seul par defaut');
   for (const jeu of A2) {
@@ -314,6 +314,32 @@ end
   assert(g.fin === 1 && g.vies === 3 && g.pts >= 10 && g.x >= 1920, 'lianes : le pilote qui lache au bon moment arrive sur la plateforme sans perdre de vie : ' + JSON.stringify(g));
   assert(p.fin === 2 && p.vies === 0, 'lianes : lacher trop tot = tomber dans les pointes, 3 vies perdues : ' + JSON.stringify(p));
   console.log('ok : lianes (pilote gagnant ' + JSON.stringify(g) + ', perdant ' + JSON.stringify(p) + ')'); }
+
+// murs : un puits entre deux murs, le gros bouton saute vers le mur d'en face ; chaque monde x perso joue ; un pilote qui saute tout de suite gagne sans toucher un pic, un pilote qui attend en glissant se fait piquer
+{ const mondes3 = choix[3];
+  assert(J.saute('niv', { jeu: 'murs' }) && J.saute('figtoit', { jeu: 'murs' }) && J.saute('action', { jeu: 'murs' }) && J.saute('obst', { jeu: 'murs' }) && J.saute('saute', { jeu: 'murs' }) && !J.saute('bon', { jeu: 'murs' }) && !J.saute('gagne', { jeu: 'murs' }), 'murs : ni niveaux, ni gros bouton a choisir ; les etoiles (bon) et le cartel oui');
+  assert.strictEqual(J.recetteComplete({ jeu: 'murs', niv: 'n4' }).niv, 'un', 'murs : un seul niveau');
+  assert.strictEqual(J.genreDe('murs').id, 'plateforme', 'murs : dans le genre plateforme');
+  for (const [i, monde] of mondes3.entries()) {
+    const code = J.assembler({ jeu: 'murs', monde, perso: persos[i], couleur: couleurs[i], gagne: 'youpi' });
+    assert(code.includes('var XL = 110') && !code.includes('def immeuble'), 'murs : le puits, pas les immeubles');
+    for (const c of [code, code.replace(/FIN = 0/g, 'FIN = 1'), code.replace(/FIN = 0/g, 'FIN = 2')]) { const v = JSON.parse(execFileSync(VERIF, [], { input: c })); assert(v.ok && v.ops <= 600 && v.memoire <= 72000, `murs ${monde} : ${v.erreur || v.ops + ' ' + v.memoire}`); }
+  }
+  // le pilote saute des qu'il touche un mur (attente = secondes de glissade avant de sauter) ; on lit l'etat a 9,5 s
+  const pilote = attente => { const fin = `
+var _m = maj var _t0 = -1.0 var _w = 0.0
+appui = def (k) return k == 2 && FIN == 0 && (ST == 3 || _w >= ${attente}) end
+maj = def (dt)
+  if _t0 < 0 _t0 = temps() end
+  if ST == 1 || ST == 2 _w += dt else _w = 0.0 end
+  _m(dt)
+  if temps() - _t0 >= 9.5 raise "mesure", str(FIN) + " " + str(PTS) + " " + str(VIES) + " " + str(int(PY)) end
+end
+`; const m = /mesure: (\S+) (\S+) (\S+) (\S+)/.exec(JSON.parse(execFileSync(VERIF, [], { input: J.assembler({ jeu: 'murs' }) + fin })).erreur || ''); assert(m, 'murs : pas de mesure ' + attente); return { fin: +m[1], pts: +m[2], vies: +m[3], y: +m[4] }; };
+  const g = pilote(0), p = pilote(0.5);
+  assert(g.fin === 1 && g.vies === 3 && g.pts >= 20, 'murs : le pilote qui saute tout de suite arrive en haut avec les 10 etoiles (+ 10 de victoire) sans perdre de vie : ' + JSON.stringify(g));
+  assert(p.vies < 3, 'murs : attendre en glissant mene aux pics : ' + JSON.stringify(p));
+  console.log('ok : murs (pilote gagnant ' + JSON.stringify(g) + ', pilote qui attend ' + JSON.stringify(p) + ')'); }
 
 // « Message du jeu » : cartel de victoire et mot du saut, joues avec l'ecran de fin (FIN = 1) ; les jeux sans victoire / sans saut sautent ces etapes
 { let k = 0;

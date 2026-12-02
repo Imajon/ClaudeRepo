@@ -4833,6 +4833,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
 // ---------- Fenêtre d'installation du firmware (esp-web-tools, écrite en anglais) : traduite à la volée, shadow DOM compris ----------
 (() => {
   const FR = [
+    [/^Console Bri(que|code) v[\d.]+( \/ moteur \w+)?$/, 'Mettre à jour la console'],   // titre du tableau de bord = nom du manifeste (le même texte que le bouton d'installation)
     [/^Connecting$/, 'Connexion à la console…'], [/^Preparing installation$/, 'Préparation…'], [/^Installing$/, 'Installation…'],
     [/^Erasing$/, 'Effacement…'], [/^Wrapping up$/, 'Presque fini…'], [/^Installation complete!$/, 'C\'est installé ! Ta console est prête.'],
     [/^Installation failed$/, 'L\'installation a échoué'], [/^Confirm Installation$/, 'Installer le moteur de jeu'],

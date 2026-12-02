@@ -1863,7 +1863,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 <dialog id="dlgNouveau">
   <form method="dialog">
     <label class="champ" style="margin-top:0">Le nom de ton nouveau jeu ?<input id="scNomNouveau" class="pseudo" maxlength="30"></label>
-    <select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="">⬜ Vide</option></select>
+    <select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="pong">🏓 Pong</option><option value="flappy">🐦 Flappy</option><option value="rythme">🎸 Rythme</option><option value="">⬜ Vide</option></select>
     <div class="actions"><button class="sec" value="non" formnovalidate>Annuler</button><button value="ok" autofocus>＋ Nouveau jeu</button></div>
   </form>
 </dialog>
@@ -4485,10 +4485,10 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     return demander(texte);
   };
   async function chargerIdees() {                        // les idées de l'IA sur ce jeu (fiche : selon son type) ; « D'autres idées » s'ajoute aux premières sans les répéter
-    const vues = ideesJeu.map(c => c.bouton);
+    const vues = ideesJeu.map(c => c.bouton), cat = CATS.find(c => c.id === catEx), envie = cat ? cat.nom + ' : ' + (actEx === '' ? '' : cat.actions[actEx][1]) : '';   // envie : la catégorie et l'action choisies, que l'IA suit
     garderMain(); cherche = true; rendreBulles(); scCompris.textContent = ATTENTE;
     try {
-      const r = await api('api/choix', { ...ident(), texte: vues.length ? 'pas ceux-ci : ' + vues.join(', ') : '', script: etat.script });
+      const r = await api('api/choix', { ...ident(), texte: [envie, vues.length ? 'pas ceux-ci : ' + vues.join(', ') : ''].filter(Boolean).join(' — '), script: etat.script });
       if (!r.choix?.length) throw new Error("Je n'ai pas trouvé d'idée : réessaie.");
       ideesJeu = [...ideesJeu, ...r.choix.filter(c => !vues.includes(c.bouton))]; scCompris.textContent = AIDE_SUITE;
     } catch (e) { scCompris.textContent = e.message === 'IA non configuree' ? "L'IA n'est pas branchée sur ce serveur." : e.message || "L'IA ne répond pas : réessaie."; }
@@ -4506,7 +4506,15 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   const AXES = JeuxBulles.ETAPES, T = s => document.documentElement.lang === 'en' ? JeuxBulles.EN[s] || s : s;   // T : les bulles toutes faites, en anglais sur la page /en
   const salut = () => `Bonjour${pseudo() ? ' ' + pseudo() : ''}, quel jeu va-t-on faire aujourd'hui ?`, AIDE_ECRIRE = "Écris ce que tu veux créer, puis appuie sur « Envoyer à l'IA ».", AIDE_SUITE = "";
   const ATTENTE = "⏳ Je cherche des bulles pour toi…";
-  let existant = false, ideesJeu = [];                    // existant : un jeu sans recette de bulles (fiche, jeu d'un copain, écrit en Libre) : pas de parcours, des idées de personnalisation lues dans son programme (api/choix : pour une fiche, selon son type) ; ideesJeu : [{ bouton, phrase }]
+  const CATS = [                                         // jeu déjà là : ce qu'on peut changer (catégorie) et comment (action : [bouton, ce que l'IA doit viser]) ; les idées précises viennent ensuite de l'IA, qui lit le jeu
+    { id: 'env', icone: '🌄', nom: 'Environnement', actions: [['🎨 Changer le décor', "le décor et les couleurs (ciel, sol, blocs) : propose des décors différents"], ['🧱 Ajouter un terrain', "une nouvelle sorte de sol ou de plateforme (glace, ressort, bloc qui tombe...)"], ['📐 Changer la disposition', "la forme du niveau : où sont les plateformes et le chemin"]] },
+    { id: 'ennemis', icone: '👾', nom: 'Ennemis', actions: [['➕ Ajouter un nouvel ennemi', "un nouvel ennemi ou danger"], ['🎨 Changer l’apparence', "l'apparence (forme, couleur) des ennemis ou dangers"], ['📍 Changer leur position', "la position des ennemis ou dangers"], ['⚡ Changer leur force', "la vitesse ou la force des ennemis ou dangers"]] },
+    { id: 'bonus', icone: '⭐', nom: 'Bonus', actions: [['➕ Ajouter un bonus', "un nouveau bonus à ramasser"], ['🎨 Changer l’apparence', "l'apparence des bonus"], ['📍 Changer leur position', "la position des bonus"], ['🎁 Changer ce qu’ils donnent', "ce que donnent les bonus (points, vies, pouvoir)"]] },
+    { id: 'objectif', icone: '🏁', nom: 'Objectif', actions: [['🎯 Changer le but', "le but du jeu (ce qu'il faut réussir pour gagner)"], ['⏱️ Ajouter une règle', "une règle en plus (temps limité, vies, objets à ramasser avant la fin)"], ['💪 Changer la difficulté', "la difficulté (plus facile ou plus dur)"]] },
+    { id: 'perso', icone: '🦸', nom: 'Personnage', actions: [['🎨 Changer son apparence', "l'apparence du personnage"], ['🏃 Changer ses mouvements', "sa vitesse, ses sauts, ses pouvoirs"]] }
+  ];
+  let catEx = '', actEx = '';                           // la catégorie et l'action touchées dans la vue « Que veux-tu changer ? » ('' : pas encore)
+  let existant = false, ideesJeu = [];                  // existant : un jeu sans recette de bulles (fiche, jeu d'un copain, écrit en Libre) : pas de parcours, des idées de personnalisation lues dans son programme (api/choix : pour une fiche, selon son type) ; ideesJeu : [{ bouton, phrase }]
   let fait = false, recette = {}, props = {}, frais = {}, courant = 'genre', cherche = false, gouts = {}, vu = '', idees = false, menu = false, fabrique = '', serie = 0, dyn = {};   // serie : « comment » déjà posés depuis la dernière question « plus loin ou tester » ; dyn : les questions et boutons réécrits par Mistral { étape: { q, b: { id: texte } } } ; fabrique : la recette du dernier jeu fabriqué (le bouton reste grisé tant qu'elle n'a pas changé) ; recette : { étape: bulle } ; props : les bulles de l'IA par étape ; frais : celles qui vont avec la recette actuelle ; courant : l'étape affichée ; gouts : ce que l'enfant a écrit qu'il aime
   const axeDe = id => AXES.find(x => x.id === id);
   const dispo = a => a.id === 'niv' ? JeuxBulles.nivBulles(recette.niv?.id) : /^monde[2-6]$/.test(a.id) ? JeuxBulles.mondeBulles(a.id, ids()) : a.bulles.filter(b => !b.genre || recette.genre?.id === b.genre), base0 = a => dispo(a).filter(b => !b.plus || recette[a.id]?.id === b.id);   // base0 : les bulles de départ de l'étape
@@ -4519,7 +4527,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   const ids = () => Object.fromEntries(Object.entries(recette).map(([k, v]) => [k, v.id]));
   const etapes = () => AXES.filter(x => !JeuxBulles.saute(x.id, ids()) && (fait || !x.v2));   // les étapes « v2 » (cartel de fin, niveaux) n'arrivent qu'après le premier jeu   // la couleur n'a pas de sens pour une image
   const sig = () => JSON.stringify([Object.entries(recette).map(([k, v]) => [k, v.bouton]), etat.edit || 0]);   // etat.edit : le niveau 1 placé à la main
-  const raz = () => { recette = structuredClone(etat.recette || {}); if (recette.jeu && !recette.genre) recette.genre = JeuxBulles.genreDe(recette.jeu.id);   /* anciennes recettes : sans genre */ props = {}; frais = {}; fait = !!(etat.script && Object.keys(recette).length); fabrique = fait ? sig() : ''; courant = fait ? '' : 'genre'; gouts = {}; vu = ''; idees = false; menu = false; serie = 0; dyn = {}; existant = !!etat.script && !Object.keys(recette).length; ideesJeu = []; if (existant) courant = ''; };
+  const raz = () => { recette = structuredClone(etat.recette || {}); if (recette.jeu && !recette.genre) recette.genre = JeuxBulles.genreDe(recette.jeu.id);   /* anciennes recettes : sans genre */ props = {}; frais = {}; fait = !!(etat.script && Object.keys(recette).length); fabrique = fait ? sig() : ''; courant = fait ? '' : 'genre'; gouts = {}; vu = ''; idees = false; menu = false; serie = 0; dyn = {}; existant = !!etat.script && !Object.keys(recette).length; ideesJeu = []; catEx = actEx = ''; if (existant) courant = ''; };
   // PARCOURS : 3 bulles de départ (type, quoi, où), puis « comment » sans fin : 2 de suite, puis « aller plus loin ou tester ? » ; une réponse déjà donnée se rouvre en touchant sa goutte
   const BASE = () => ['genre', 'jeu', recette.genre?.id === 'quiz' ? 'quest' : 'perso', 'monde'], enBase = id => BASE().includes(id);
   const depart = id => [...BASE(), ...etapes().filter(x => !enBase(x.id) && !x.opt && !x.v2).map(x => x.id)].filter(i => etapes().some(x => x.id === i)).slice(0, 5).includes(id);   // les 5 premières étapes du parcours : bulles écrites d'avance, sans IA, même en y revenant
@@ -4554,7 +4562,15 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
       // le mot clef seul (la réponse entière : toucher la pastille rouvre l'étape) ; 2 calques identiques : le fond passe au filtre « goutte », le texte reste net par-dessus
       return `<button class="bOnglet${x.id === courant ? ' sel' : ''}" style="--h:${x.h}" data-l="axe" data-i="${x.id}">${c}</button>`; };   // la réponse est un onglet de classeur
     const attendre = `<span class="attente"><span class="rond"></span>${ATTENTE.slice(2)}</span>`;   // le rond tourne ; slice(2) : sans le sablier du texte
-    if (existant) { scBulles.innerHTML = `<div class="bZone" style="--h:200"><div class="bQ">✏️ ${T('Que veux-tu changer dans ton jeu ?')}</div>` + (cherche ? attendre : `<div class="bulles">${ideesJeu.map((c, i) => `<button class="bulle" style="--i:${i}" data-l="idee" data-i="${i}">${esc(c.bouton)}</button>`).join('')}</div><div class="libre"><button class="bulle autre" data-l="idees">${ideesJeu.length ? T('🔄 D’autres idées') : T('✨ Des idées pour toi')}</button><button class="bulle autre" data-l="zero">${T('🫧 Repartir de zéro')}</button></div>`) + '</div>'; return; }   // jeu déjà là : seulement ses idées
+    if (existant) {                                      // jeu déjà là : d'abord ce qu'on veut changer (catégories), puis comment (actions), puis les idées de l'IA sur ce choix
+      const cat = CATS.find(c => c.id === catEx), ideesB = () => ideesJeu.map((c, i) => `<button class="bulle" style="--i:${i}" data-l="idee" data-i="${i}">${esc(c.bouton)}</button>`).join('');
+      const onglet = cat ? `<div class="rangPaires"><button class="bOnglet sel" style="--h:200" data-l="cat0"><span class="pq">${cat.icone}</span><span class="pr">${esc(T(cat.nom))}</span></button></div>` : '';
+      const q = cat ? `${cat.icone} ${T(actEx === '' ? 'Que veux-tu faire ?' : cat.actions[actEx][0])}` : `✏️ ${T('Que veux-tu changer dans ton jeu ?')}`;
+      const corps = cherche ? attendre : !cat ? `<div class="bulles">${CATS.map((c, i) => `<button class="bulle" style="--i:${i}" data-l="cat" data-i="${c.id}">${c.icone} ${esc(T(c.nom))}</button>`).join('')}</div>${ideesJeu.length ? `<h4>✨ ${T('Des idées pour toi')}</h4><div class="bulles">${ideesB()}</div>` : ''}<div class="libre"><button class="bulle autre" data-l="idees">${ideesJeu.length ? T('🔄 D’autres idées') : T('✨ Des idées pour toi')}</button><button class="bulle autre" data-l="zero">${T('🫧 Repartir de zéro')}</button></div>`
+        : actEx === '' ? `<div class="bulles">${cat.actions.map((a, i) => `<button class="bulle" style="--i:${i}" data-l="act" data-i="${i}">${esc(T(a[0]))}</button>`).join('')}</div><div class="libre"><button class="bulle autre" data-l="cat0">${T('↩️ Autre choix')}</button></div>`
+        : `<div class="bulles">${ideesB()}</div><div class="libre"><button class="bulle autre" data-l="idees">${T('🔄 D’autres idées')}</button><button class="bulle autre" data-l="cat">${T('↩️ Autre choix')}</button></div>`;
+      scBulles.innerHTML = onglet + `<div class="bZone" style="--h:200"><div class="bQ">${esc(q)}</div>${corps}</div>`; return;
+    }
     const ouvert = a => { const b0 = base(a), ex = extra(a), plus = a.ia || a.libre || a.bulles.some(b => b.plus) || cachees(a).length > 0;
       if (cherche && !idees && !a.quiz) return `<div class="bZone" style="--h:${a.h}">${attendre}</div>`;   // Mistral écrit la suite : rien à toucher tant que les bulles ne sont pas cliquables, elles arrivent ensuite en fondu
       if (a.quiz) return `<div class="bZone${anime ? ' fondu' : ''}" style="--h:${a.h}"><div class="bQ">${a.icone} ${T(a.q)}</div><div class="libre quiz"><input id="qzSujet" type="text" maxlength="100" placeholder="✏️ Les questions parlent de… (les dinosaures, le foot…)"></div><div class="libre quiz"><input id="qzRep" type="text" maxlength="100" placeholder="✏️ Les réponses : sérieuses, rigolotes… (pas obligé)"></div><div class="libre"><button class="bulle autre" data-l="quiz">✨ Fabriquer mes questions</button></div></div>`;
@@ -4610,7 +4626,10 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     if (l === 'tester') { if (scGo.disabled) { scCompris.textContent = T('Ton jeu est déjà prêt : change quelque chose avant de le renvoyer.'); return; } return scGo.click(); }
     if (l === 'axe') { courant = el.dataset.i; idees = false; return ouvrirAuto(); }
     if (l === 'placer') return plOuvrir();
-    if (l === 'idee') { const c = ideesJeu[+el.dataset.i]; if (!c) return; scDemande.value = c.phrase; await demander(c.phrase); ideesJeu = []; return rendreBulles(); }   // une idée de personnalisation : sa phrase part à l'IA, comme si l'enfant l'avait écrite
+    if (l === 'idee') { const c = ideesJeu[+el.dataset.i]; if (!c) return; scDemande.value = c.phrase; await demander(c.phrase); ideesJeu = []; catEx = actEx = ''; return rendreBulles(); }
+    if (l === 'cat') { catEx = el.dataset.i || catEx; actEx = ''; ideesJeu = []; return rendreBulles(); }   // une catégorie (ou « Autre choix » depuis les idées : ses actions)
+    if (l === 'cat0') { catEx = actEx = ''; ideesJeu = []; return rendreBulles(); }
+    if (l === 'act') { actEx = +el.dataset.i; ideesJeu = []; return chargerIdees(); }   // l'action : l'IA lit le jeu et propose tout de suite des idées dans ce sens   // une idée de personnalisation : sa phrase part à l'IA, comme si l'enfant l'avait écrite
     if (l === 'zero') { existant = false; courant = 'genre'; return rendreBulles(); }   // abandonner ce jeu pour le parcours de bulles (rien n'est perdu avant « Fabriquer »)
     if (l === 'idees' && existant) return chargerIdees();
     if (l === 'idees') { idees = true; return charger(courant); }   // charger : pour une étape avec l'IA, va chercher les idées ; sinon, affiche juste les autres structures

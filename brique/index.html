@@ -229,9 +229,11 @@ header nav.mode button{padding:5px 12px;border-radius:3px}   /* téléphone : le
 .avatar{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#160c33}
 header .compte{margin:0 0 0 auto;width:auto}header .compte summary{color:var(--txt)}
 .sc-console{display:flex;align-items:center;gap:16px}
-.sc-console img{flex:1;min-width:0;max-width:560px;height:auto}
-.sc-cote{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.sc-cote .sec{width:100%}.sc-cote .envoi{margin:0}#scBrancher.connecte{border-color:var(--ok);color:var(--ok);font-weight:700}
-.sc-cote #scBrancher,.sc-cote #scInstallBtn button{width:auto;align-self:flex-start;padding:3px 8px;display:flex;align-items:center;justify-content:center}.sc-cote #scInstallBtn{align-self:flex-start}#scBrancher .prises{width:3.2em;height:1.35em;flex:none}#scInstallBtn svg{width:1.6em;height:1.6em;display:block}   /* boutons réduits à leur icône : le texte est dans l'infobulle (title) */
+.sc-ecran{flex:1;min-width:0;max-width:560px;position:relative;container-type:inline-size}.sc-ecran img{display:block;width:100%;height:auto}
+#scEtat{position:absolute;left:24.3%;top:16.4%;width:49%;height:42.1%;margin:0;padding:0 2%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;font-size:5cqw;line-height:1.2;font-weight:700;color:#ff8a80}#scEtat.ok{color:#6ee7a0}   /* l'état s'affiche sur l'écran de la console de l'image */
+#scMsg:empty{display:none}
+.sc-cote{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sc-cote .sec{width:100%}#scBrancher.connecte{border-color:var(--ok);color:var(--ok);font-weight:700}
+.sc-cote #scBrancher,.sc-cote #scInstallBtn button{width:auto;padding:3px 8px;display:flex;align-items:center;justify-content:center}.sc-cote #scInstallBtn{align-self:flex-start}#scBrancher .prises{width:3.2em;height:1.35em;flex:none}#scInstallBtn svg{width:1.6em;height:1.6em;display:block}   /* boutons réduits à leur icône : le texte est dans l'infobulle (title) */
 @media (max-width:600px){.sc-console{flex-direction:column;align-items:stretch}}
 #vPanier b{margin-left:6px;padding:0 7px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}#vPanier b:empty{display:none}
 .sh-ajout{text-align:center;margin-top:18px}
@@ -394,7 +396,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 #vueScript .agent .compris{margin-top:8px;flex:none;max-width:92%;margin-right:auto;background:var(--panel2);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;line-height:1.5;border-left:4px solid var(--acc)}#vueScript .agent .compris::before{content:"🤖 ";font-weight:400}   /* comme une réponse de l'IA dans l'historique : bulle à gauche */   /* sans flex:none, son min-height le laisse rétrécir à 40 px : le texte de l'IA déborde sur la ligne « Modèle » */
 .agent-ligne{margin-top:8px}
 #vueScript .console{align-items:stretch}
-.sc-console img{max-width:240px}
+.sc-ecran{max-width:240px}
 .code-titre{margin:16px 0 6px;font-size:15px}
 .code{position:relative;height:380px;border-radius:12px;background:#0d1117;overflow:hidden}   /* éditeur : fond sombre dans les deux thèmes */
 .code pre,.code textarea{position:absolute;inset:0;margin:0;padding:12px;border:0;border-radius:0;font:12px/1.5 var(--mono);white-space:pre;overflow:auto;tab-size:4;box-sizing:border-box;width:100%;height:100%;min-height:0;max-width:none;background:none}
@@ -2008,11 +2010,10 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.33">
+<main id="vueScript" class="hide" data-version="1.34">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
-    <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span><button id="rejoindreBtn" class="sec">👤 Se connecter</button></span>
-    <button id="vAnim" class="sec">🎓 Animateur</button>
+    <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
   </div>
   <section class="agent">                        <!-- l'agent IA, comme un agent classique : l'historique monte, le champ reste en bas -->
     <button class="sec theme" title="Mode sombre / mode clair">🌙</button>
@@ -2042,10 +2043,9 @@ body{overflow-x:clip}                                           /* la bande 100v
   <section class="console">
     <h2>Ma console</h2>
     <div class="sc-console">                     <!-- à droite de la console : connexion, son log, puis l'installation du firmware -->
-      <img src="images/console-face.png" alt="La console Bricode" width="1105" height="763">
+      <div class="sc-ecran"><img src="images/console-face.png" alt="La console Bricode" width="1105" height="763"><div id="scEtat">Console déconnectée</div></div>   <!-- l'état de la connexion s'écrit sur l'écran de l'image -->
       <div class="sc-cote">
         <button id="scBrancher" class="sec" title="Connecter ma console" aria-label="Connecter ma console"><svg class="prises" viewBox="0 0 48 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 10h5"/><rect x="6" y="4" width="9" height="12" rx="2"/><path d="M15 7h4M15 13h4"/><rect x="29" y="4" width="9" height="12" rx="2"/><path d="M38 10h9"/></g></svg></button>
-        <div id="scEtat" class="envoi">Console pas connectée. C'est elle qui fait tourner ton jeu.</div>
         <esp-web-install-button id="scInstallBtn" manifest="firmware-berry/manifest.json">
           <button slot="activate" class="sec" id="scInstallTip" title="Installer la dernière version du firmware. Une fois suffit, environ 1 minute (Chrome ou Edge sur ordinateur, câble USB branché). La console n'est pas trouvée ? Débranche-la, maintiens son bouton BOOT, rebranche-la." aria-label="Installer la dernière version du firmware"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></g></svg><span id="scFwVer" hidden></span></button>
           <span slot="unsupported" class="aide">Ce navigateur ne sait pas parler à la console : ouvre la page dans Chrome ou Edge, sur un ordinateur.</span>
@@ -2053,6 +2053,7 @@ body{overflow-x:clip}                                           /* la bande 100v
         </esp-web-install-button>
       </div>
     </div>
+    <div id="scMsg" class="envoi"></div>       <!-- messages de la console (envoi réussi, erreur…) ; l'état connectée / déconnectée est sur l'écran -->
     <div class="sc-actions">                     <!-- par ordre d'importance : envoyer, publier, puis effacer (discret) -->
       <button id="scMettre" class="big" disabled>📟 Envoyer sur la console</button>
       <button id="scPublier" class="sec">📢 Publier</button><button id="scCommun" class="sec" title="Ton niveau part à la suite du jeu commun, signé de ton pseudo">🧱 Ajouter au jeu commun</button>
@@ -2108,7 +2109,7 @@ body{overflow-x:clip}                                           /* la bande 100v
       <li><a data-vue="creer">Créer un jeu</a></li><li><a data-vue="profs">Atelier</a></li><li><a data-vue="support">Support</a></li>
     </ul></nav>
     <div><h4>Espaces</h4><ul>
-      <li><a data-clic="rejoindreBtn">Se connecter</a></li><li><a data-vue="anim">Espace animateur</a></li>
+      <li><a data-clic="connexion">Se connecter</a></li><li><a data-vue="anim">Espace animateur</a></li>
       <li><a data-vue="partis" data-ancre="partipris">Pourquoi 3 boutons</a></li>
       <li><a data-vue="propos">À propos de nous</a></li>
       <li><a data-vue="partis" data-ancre="ia-francaise">Notre IA française</a></li>
@@ -3085,7 +3086,6 @@ const pseudo = () => moi?.pseudo || '';
 const ident = () => ({ pseudo: moi?.pseudo, jeton: moi?.jeton, secret: moi?.secret });
 function majMoi() {
   moiTxt.innerHTML = moi ? `${avatar(moi.pseudo)} <b>${esc(moi.pseudo)}</b> <small style="color:var(--mute)">${esc(moi.groupe)}</small>` : '';
-  rejoindreBtn.classList.toggle('hide', !!moi);
   majTokens(); majSupport();
 }
 // menu compte en haut à droite, comme un site classique : « Se connecter » tant que personne ne l'est, sinon avatar + menu
@@ -3150,7 +3150,6 @@ function ouvrirConnexion(o = 'co', m = entree) {
   onglet = o; entree = m; rjMsg.textContent = ''; rjPseudoCode.required = false; rjPseudoCode.value = '';
   majConnexion(); if (!dlgRejoindre.open) dlgRejoindre.showModal();
 }
-rejoindreBtn.onclick = () => ouvrirConnexion('co');
 animConnBtn.onclick = () => ouvrirConnexion('co');
 rjOnglets.onclick = e => { const o = e.target.closest('[data-onglet]')?.dataset.onglet; if (o) ouvrirConnexion(o); };
 rjModes.onclick = e => { const m = e.target.closest('[data-mode]')?.dataset.mode; if (m) ouvrirConnexion(onglet, m); };
@@ -3436,7 +3435,7 @@ const ligneRang = (n, pos, detail, max, val) => `<div class="rang"><span class="
 async function rafraichir() {
   let c;
   try { c = await api('api/communaute' + (moi ? '?pseudo=' + encodeURIComponent(moi.pseudo) : '')); if (!EN_LIGNE) { EN_LIGNE = true; majTokens(); majSupport(); } }
-  catch { EN_LIGNE = false; [vAnim, moiBox, accVoirDefi, accBlagueDefi, accDefiPc.parentNode, accDefiBarre.parentNode].forEach(e => e.classList.add('hide')); if (vue === 'anim') afficher('accueil'); return; }   // serveur injoignable (Render endormi, fichier) : la Communauté reste, vide
+  catch { EN_LIGNE = false; [moiBox, accVoirDefi, accBlagueDefi, accDefiPc.parentNode, accDefiBarre.parentNode].forEach(e => e.classList.add('hide')); if (vue === 'anim') afficher('accueil'); return; }   // serveur injoignable (Render endormi, fichier) : la Communauté reste, vide
   enLigne = c.niveaux; modeAtelier(c.atelier);
   const ageC = c.age === 'guide' ? 'libre' : c.age;      // l'ancien « guidé » n'existe plus : c'est le libre (avec « Aide-moi »)
   if (!session && ageC && ageC !== mode) setMode(ageC);   // enfant d'un groupe : la tranche d'âge choisie par son animateur, il ne peut pas la changer
@@ -4324,7 +4323,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   let port = null, lecteur = null, attente = null, versionVue = null, errEnCours = null, statVue = null, versionNum = 0;
   const pause = ms => new Promise(r => setTimeout(r, ms));
   const dire = (t, ok, brancher) => {
-    scEtat.innerHTML = ok === undefined ? esc(t) : `<span style="color:var(--${ok ? 'ok' : 'ko'})">${esc(t)}</span>`;
+    scMsg.innerHTML = !t ? '' : ok === undefined ? esc(t) : `<span style="color:var(--${ok ? 'ok' : 'ko'})">${esc(t)}</span>`;
     if (ok === false && !document.querySelector('dialog[open]:not(#dlgAlerte)')) { dlgAlerteTxt.textContent = t; dlgAlerteCo.classList.toggle('hide', !brancher); if (!dlgAlerte.open) dlgAlerte.showModal(); }   // les avertissements s'affichent aussi au centre (sauf si une autre fenêtre est déjà ouverte)
   };
   const journal = l => { journal.l = [...(journal.l || []), l].slice(-8); scJournal.textContent = journal.l.join('\n'); scJournal.classList.remove('hide'); };
@@ -4354,10 +4353,10 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     }
   }
   async function ecrire(octets) { const w = port.writable.getWriter(); try { await w.write(octets); } finally { w.releaseLock(); } }
-  async function fermer() { const p = port; port = null; try { await lecteur?.cancel(); } catch {} try { await p?.close(); } catch {} dire('Console pas connectée.'); brancheTxt(false); }
+  async function fermer() { const p = port; port = null; try { await lecteur?.cancel(); } catch {} try { await p?.close(); } catch {} dire(''); brancheTxt(false); }
   // deux prises : écartées = pas connectée, emboîtées = connectée
   const prises = ok => `<svg class="prises" viewBox="0 0 48 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 10h5"/><rect x="6" y="4" width="9" height="12" rx="2"/><path d="M15 7h${ok ? 7 : 4}M15 13h${ok ? 7 : 4}"/><rect x="${ok ? 22 : 29}" y="4" width="9" height="12" rx="2"/><path d="M${ok ? 31 : 38} 10h${ok ? 16 : 9}"/></g></svg>`;
-  const brancheTxt = ok => { scBrancher.innerHTML = prises(ok); scBrancher.title = scBrancher.ariaLabel = ok ? 'Console connectée' : 'Connecter ma console'; scBrancher.classList.toggle('connecte', ok); };   // le bouton laisse place à l'état
+  const brancheTxt = ok => { scBrancher.innerHTML = prises(ok); scBrancher.title = scBrancher.ariaLabel = ok ? 'Console connectée' : 'Connecter ma console'; scBrancher.classList.toggle('connecte', ok); scEtat.textContent = ok ? 'Console connectée' : 'Console déconnectée'; scEtat.classList.toggle('ok', ok); };   // le bouton laisse place à l'état
   async function relier(p) {                             // ouvre le port, demande la version ; true = console avec le moteur de jeu
     occupe('🔌 Je cherche ta console…');
     try { return await relier0(p); } finally { occupe(); }
@@ -4365,7 +4364,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   async function relier0(p) {
     port = p; await port.open({ baudRate: 115200 }); ecouter();
     const v = await new Promise(ok => { versionVue = ok; setTimeout(() => ok(''), 1500); ecrire(new TextEncoder().encode('VERSION\n')); }); versionVue = null;
-    if (v.startsWith('BERRY')) { versionNum = +(v.match(/b(\d+)/) || [])[1] || 0; brancheTxt(true); dire('✓ Console connectée (' + v.replace('BERRY VERSION ', 'moteur ') + ').', true); return true; }
+    if (v.startsWith('BERRY')) { versionNum = +(v.match(/b(\d+)/) || [])[1] || 0; brancheTxt(true); dire(''); return true; }
     dire('Ta console n\'a pas encore le moteur de jeu : installe-le avec le bouton « Installer ».', false); return false;
   }
   async function auto() {                                // une console déjà autorisée sur ce site (choisie avant, ou mise à jour ici) : reliée sans clic
@@ -4417,7 +4416,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   async function mesurer() {                             // 4,5 s de mesures "STAT" : la fluidité est donnée à l'IA à la prochaine demande (une erreur pendant ce temps arrive par finErreur)
     const vus = []; statVue = l => vus.push(l); dire('⏱ Je mesure la fluidité du jeu…'); occupe('⏱ Je vérifie que ton jeu tourne bien…', 'quelques secondes');
     try { await ecrire(new TextEncoder().encode('STAT 1\n')); await pause(4500); await ecrire(new TextEncoder().encode('STAT 0\n')); } catch {}
-    statVue = null; dire('✓ Console connectée.', true);
+    statVue = null; dire('');
     const m = vus.slice(1).map(l => l.match(/STAT (\d+) img\/s\s+script (\d+) us.*?pire (\d+) ms.*?appels (\d+)/)).filter(Boolean);   // la 1re seconde compte le chargement
     if (etat.erreur || !m.length) return;
     const pire = m.reduce((a, b) => +b[1] < +a[1] ? b : a), ips = +pire[1], e = etat.essais.at(-1);
@@ -4903,14 +4902,14 @@ function afficher(v) {
   commu.classList.toggle('hide', v !== 'commu'); anim.classList.toggle('hide', v !== 'anim'); boutique.classList.toggle('hide', v !== 'boutique'); vuePanier.classList.toggle('hide', v !== 'panier'); vPanier.classList.toggle('on', v === 'panier'); support.classList.toggle('hide', v !== 'support');
   monCompte.classList.toggle('hide', v !== 'moncompte'); if (v === 'moncompte') rendreCompte();
   vueScript.classList.toggle('hide', v !== 'creer');   // créer = le mode script ; l'ancien générateur #atelier reste caché (ponytail: à retirer quand le mode script aura sa communauté)
-  vCommu.classList.toggle('on', v === 'commu'); vCreer.classList.toggle('on', v === 'creer'); vBoutique.classList.toggle('on', v === 'boutique'); vAnim.classList.toggle('on', v === 'anim'); vSupport.classList.toggle('on', v === 'support');
+  vCommu.classList.toggle('on', v === 'commu'); vCreer.classList.toggle('on', v === 'creer'); vBoutique.classList.toggle('on', v === 'boutique'); vSupport.classList.toggle('on', v === 'support');
   if (v === 'anim') rendreAnim();
   const m = document.querySelector("main[data-version]:not(.hide)"); sectionVersion.textContent = m ? " · section v" + m.dataset.version : "";   // numéro de la grande section affichée, à monter à la main dans sa balise <main>
   history.replaceState(null, '', urlVue(v) + location.search);   // la vue reste après actualisation
   scrollTo(0, 0);
 }
 vAccueil.onclick = () => afficher('accueil');
-vCommu.onclick = () => afficher('commu'); vCreer.onclick = ctaCreer.onclick = () => afficher('creer'); vAnim.onclick = () => afficher('anim'); vBoutique.onclick = () => afficher('boutique'); vSupport.onclick = () => afficher('support'); vPanier.onclick = () => afficher('panier');
+vCommu.onclick = () => afficher('commu'); vCreer.onclick = ctaCreer.onclick = () => afficher('creer'); vBoutique.onclick = () => afficher('boutique'); vSupport.onclick = () => afficher('support'); vPanier.onclick = () => afficher('panier');
 vApropos.onclick = () => afficher('propos');
 accueil.addEventListener('click', e => {               // liens « en savoir plus » des chapitres : vers la page Partis pris ou une autre vue
   const a = e.target.closest('a[data-partis],a[data-vue-lien]'); if (!a) return; e.preventDefault();
@@ -4937,7 +4936,7 @@ ctaCommun.onclick = accCommun.onclick = jcJouer.onclick = async () => {   // le 
 accAjouter.onclick = voirNiveaux;
 document.querySelector('.pied').onclick = e => {      // pied de page : mêmes vues que le menu
   const a = e.target.closest('a[data-vue],a[data-clic]'); if (!a) return; e.preventDefault();
-  if (a.dataset.clic) return document.getElementById(a.dataset.clic).click();
+  if (a.dataset.clic) return ouvrirConnexion('co');
   afficher(a.dataset.vue); if (a.dataset.ancre) document.getElementById(a.dataset.ancre).scrollIntoView();
 };
 piedSite.textContent = location.host;

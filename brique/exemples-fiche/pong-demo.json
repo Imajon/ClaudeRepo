@@ -1,0 +1,1 @@
+{"modele":"pong","rows":[],"heros":{"boutons":{"G":"monter","D":"descendre","P3":"rien"},"vitesse":11,"taille":3},"balle":{"vitesse":9,"acceleration":0.05},"adversaire":{"vitesse":7,"taille":3},"regles":[],"but":{"points":5}}

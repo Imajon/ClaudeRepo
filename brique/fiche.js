@@ -417,6 +417,82 @@ F.DEPARTS_FNAF = { modele: 'fnaf', rows: ['..A..', 'BCDEF'], salles: { A: { nom:
   peluches: { Biscotte: { forme: 'ours', couleur: 'marron', depart: 'A', porte: 'droite' }, Pixel: { forme: 'lapin', couleur: 'bleu', depart: 'E', porte: 'gauche' }, Foxie: { forme: 'renard', couleur: 'orange', depart: 'A', porte: 'gauche', agressivite: 4, timide: 1 } },
   regles: [{ quand: { temps: 45 }, alors: { message: 'Il est 3 AM' } }], but: 'aube' };
 
+// ---------- les jeux d'arcade en fiche : pong, flappy, rythme (modeles du meme nom) : une table de reglages, pas de grille ----------
+// joues par moteur-arcade.be (regles, but, fin) + moteur-pong.be / moteur-flappy.be / moteur-rythme.be. reglages : [groupe, cle, min, max, defaut, entier, phrase(valeur)] ; l'IA lit le format genere depuis cette table.
+const ARC_ALORS = ['gagne', 'perd', 'message', 'vitesse'], ARC_ALORS_ARG = ['message', 'vitesse'], ARC_QUAND = ['temps', 'points'];
+const ARC = {
+  pong: { descr: 'Un PONG : ta raquette (a gauche) contre celle de la console (a droite), la balle rebondit ; "points" = tes points. Pas de grille (rows ne sert a rien).', titre: '🎮 Un pong : ta raquette contre celle de la console.',
+    boutons: { rien: 'rien ne se passe', monter: 'la raquette monte', descendre: 'la raquette descend' }, def: { G: 'monter', D: 'descendre', P3: 'rien' }, vit: 'la balle va', buts: ['points', 'regles'], butDef: { points: 5 }, butMax: 21,
+    reglages: [['heros', 'vitesse', 1, 30, 11, 0, v => `🏓 Ta raquette avance de ${v} cases par seconde.`], ['heros', 'taille', 1, 8, 3, 1, v => `🏓 Elle fait ${v} case${s(v)} de haut.`],
+      ['balle', 'vitesse', 3, 25, 9, 0, v => `⚪ La balle va à ${v} cases par seconde.`], ['balle', 'acceleration', 0, .5, .05, 0, v => v >= .01 ? `⚪ Elle accélère de ${Math.round(v * 100)} % à chaque renvoi.` : '⚪ Elle ne change pas de vitesse.'],
+      ['adversaire', 'vitesse', 0, 30, 7, 0, v => `🤖 La console suit la balle à ${v} cases par seconde.`], ['adversaire', 'taille', 1, 8, 3, 1, v => `🤖 Sa raquette fait ${v} case${s(v)} de haut.`]],
+    manque: a => !a.includes('monter') && !a.includes('descendre') ? ['La raquette ne peut pas bouger : mets « monter » et « descendre » sur des boutons.'] : !a.includes('monter') || !a.includes('descendre') ? ['La raquette ne va que dans un sens : il manque un bouton.'] : [],
+    but: (b, v) => b === 'points' ? `être le premier à ${v} point${s(v)}.` : 'ce que disent les règles.' },
+  flappy: { descr: 'Un FLAPPY : un oiseau qui bat des ailes pour passer entre des tuyaux qui avancent ; "points" = tuyaux passes. Pas de grille (rows ne sert a rien).', titre: '🎮 Un flappy : un oiseau entre des tuyaux.',
+    boutons: { rien: 'rien ne se passe', battre: 'il bat des ailes' }, def: { G: 'rien', D: 'rien', P3: 'battre' }, vit: 'les tuyaux vont', buts: ['points', 'regles'], butDef: { points: 10 }, butMax: 99,
+    reglages: [['heros', 'saut', 3, 16, 13, 0, v => `🐦 Chaque battement d'ailes le lance vers le haut à ${v} cases par seconde.`], ['heros', 'gravite', 10, 80, 44, 0, v => `🌍 Il retombe avec une gravité de ${v}.`], ['heros', 'vies', 1, 5, 1, 1, v => `❤️ ${v} vie${s(v)}.`],
+      ['tuyaux', 'ecart', 3, 9, 6, 0, v => `🚧 Le trou entre les tuyaux fait ${v} cases de haut.`], ['tuyaux', 'vitesse', 3, 15, 5.6, 0, v => `➡️ Les tuyaux avancent de ${v} cases par seconde.`],
+      ['tuyaux', 'acceleration', 0, 1, .12, 0, v => v >= .01 ? `⏩ Ils vont plus vite de ${v} case par seconde à chaque tuyau passé.` : '⏩ Ils gardent toujours la même vitesse.']],
+    manque: a => a.includes('battre') ? [] : ['Aucun bouton ne fait battre des ailes : l\'oiseau tombe tout de suite.'],
+    but: (b, v) => b === 'points' ? `passer ${v} tuyau${v > 1 ? 'x' : ''}.` : 'ce que disent les règles.' },
+  rythme: { descr: 'Un jeu de RYTHME (type guitar hero) : des notes tombent dans 3 couloirs, on appuie quand elles passent sur la ligne ; "points" = ton score.', titre: '🎮 Un jeu de rythme : des notes tombent, appuie au bon moment.',
+    boutons: { rien: 'rien ne se passe', couloir_1: 'il joue le couloir de gauche', couloir_2: 'il joue le couloir du milieu', couloir_3: 'il joue le couloir de droite' }, def: { G: 'couloir_1', D: 'couloir_3', P3: 'couloir_2' }, vit: 'les notes tombent', buts: ['duree', 'points', 'regles'], butDef: 'duree', butMax: 999,
+    reglages: [['notes', 'vitesse', 3, 20, 9.4, 0, v => `🎵 Les notes tombent de ${v} cases par seconde.`], ['notes', 'rythme', .5, 6, 2.2, 0, v => `🎶 Il en arrive ${v} par seconde.`],
+      ['notes', 'marge', .5, 3, 1.5, 0, v => `🎯 On peut appuyer à ${v} case${v > 1 ? 's' : ''} de la ligne.`], ['notes', 'duree', 10, 120, 40, 1, v => `⏱️ La musique dure ${v} secondes.`]],
+    manque: a => [1, 2, 3].filter(n => !a.includes('couloir_' + n)).map(n => `Aucun bouton ne joue le couloir ${n} : ses notes seront ratées.`),
+    but: (b, v) => b === 'duree' ? 'aller jusqu\'au bout de la musique.' : b === 'points' ? `faire ${v} point${s(v)}.` : 'ce que disent les règles.' },
+};
+const arcGroupes = A => [...new Set(['heros', ...A.reglages.map(r => r[0])])];
+function nettoyerArc(f) {
+  const A = ARC[f.modele], refus = [], o = { modele: f.modele, rows: [] }, groupes = arcGroupes(A);
+  const sait = (obj, cles, ou) => { if (obj && typeof obj === 'object') for (const k of Object.keys(obj)) if (!cles.includes(k)) refus.push(`${ou} : je ne connais pas « ${k} »`); };
+  sait(f, ['modele', 'rows', ...groupes, 'regles', 'but'], 'fiche');
+  for (const g of groupes) { const v = f[g] && typeof f[g] === 'object' ? f[g] : {}; sait(v, [...(g === 'heros' ? ['boutons'] : []), ...A.reglages.filter(r => r[0] === g).map(r => r[1])], g); o[g] = {}; }
+  const b = f.heros?.boutons && typeof f.heros.boutons === 'object' ? f.heros.boutons : {}; sait(b, ['G', 'D', 'P3'], 'boutons (seulement G, D et P3)');
+  o.heros.boutons = {};
+  for (const k of ['G', 'D', 'P3']) { o.heros.boutons[k] = has(A.boutons, b[k]) ? b[k] : (b[k] === undefined ? A.def[k] : 'rien'); if (b[k] !== undefined && !has(A.boutons, b[k])) refus.push(`bouton ${k} : je ne connais pas « ${b[k]} »`); }
+  for (const [g, k, a, z, d, ent] of A.reglages) { const n = num(f[g]?.[k], a, z) ?? d; o[g][k] = ent ? Math.round(n) : Math.round(n * 100) / 100; }
+  o.regles = [];
+  const rg = Array.isArray(f.regles) ? f.regles : [];
+  if (rg.length > 8) refus.push('8 règles au plus');
+  for (const r of rg.slice(0, 8)) {
+    const q = motArg(r?.quand, ARC_QUAND), a = motArg(r?.alors, ARC_ALORS);
+    if (!q || !a) { refus.push('une règle dit « quand » et « alors », avec des mots que je connais'); continue; }
+    let [qm, qv] = q, [am, av] = a;
+    qv = Math.round(num(+qv, 1, 600) ?? 10);
+    if (!ARC_ALORS_ARG.includes(am)) av = undefined;
+    if (am === 'message') { av = ascii(av).slice(0, 20); if (!av) { refus.push('règle « message » : quel texte ?'); continue; } }
+    if (am === 'vitesse') av = num(+av, .1, 3) ?? 1;
+    o.regles.push({ quand: { [qm]: qv }, alors: av === undefined ? am : { [am]: av } });
+  }
+  const bt = motArg(f.but, A.buts) || motArg(A.butDef, A.buts);
+  if (f.but !== undefined && !motArg(f.but, A.buts)) refus.push(`but : je ne connais pas « ${JSON.stringify(f.but)} »`);
+  o.but = bt[0] === 'points' ? { points: Math.round(num(+bt[1], 1, A.butMax) ?? A.butDef.points ?? 10) } : bt[0];
+  return { fiche: o, refus };
+}
+function lireArc(f) {
+  const A = ARC[f.modele], B = f.heros.boutons, phrases = [A.titre], bloquants = [];
+  for (const k of ['G', 'D', 'P3']) if (B[k] !== 'rien') phrases.push(`🔘 Quand j'appuie sur ${k} : ${A.boutons[B[k]]}.`);
+  for (const r of A.reglages) phrases.push(r[6](f[r[0]][r[1]]));
+  const manques = A.manque(Object.values(B));
+  for (const r of f.regles) {
+    const [q, qv] = motArg(r.quand, ARC_QUAND), [a, av] = motArg(r.alors, ARC_ALORS);
+    phrases.push(`📜 ${q === 'temps' ? `Au bout de ${qv} s` : `À ${qv} point${s(qv)}`}, ${{ gagne: 'on gagne', perd: 'on perd', message: `le message « ${av} » s'affiche`, vitesse: `${A.vit} ${av} fois plus vite` }[a]}.`);
+  }
+  const [but, bv] = motArg(f.but, A.buts);
+  phrases.push('🏁 Pour gagner : ' + A.but(but, bv));
+  if (but === 'regles' && !f.regles.some(r => (motArg(r.alors, ARC_ALORS) || [])[0] === 'gagne')) manques.push('Aucune règle ne fait gagner.');
+  return { phrases, manques, bloquants };
+}
+{ const net = F.nettoyer, lir = F.lire;
+  F.nettoyer = f => f && has(ARC, f.modele) ? nettoyerArc(f) : net(f);
+  F.lire = f => has(ARC, f.modele) ? lireArc(f) : lir(f); }
+F.ARC = Object.keys(ARC);
+F.FORMAT_ARC = Object.fromEntries(Object.entries(ARC).map(([m, A]) => [m, `Unites : cases (16 pixels) et secondes. ${A.descr}\nCles de la fiche (rien d'autre n'existe) :\n modele : ${m} (ne change pas).\n heros : {boutons {G, D, P3} chacun parmi ${Object.keys(A.boutons).join(', ')}${A.reglages.filter(r => r[0] === 'heros').map(r => `, ${r[1]} ${r[2]}-${r[3]} (${r[4]})`).join('')}}\n`
+  + arcGroupes(A).filter(g => g !== 'heros').map(g => ` ${g} : {${A.reglages.filter(r => r[0] === g).map(r => `${r[1]} ${r[2]}-${r[3]} (${r[4]})`).join(', ')}}\n`).join('')
+  + ` regles (8 au plus) : [{"quand": {"temps":s} | {"points":n}, "alors": "gagne" | "perd" | {"message":"texte court"} | {"vitesse":0.1-3 : ${A.vit} n fois plus vite}}]\n but : ${A.buts.map(b => b === 'points' ? `{"points":1-${A.butMax}}` : b).join(' | ')} (${typeof A.butDef === 'string' ? A.butDef : 'points ' + A.butDef.points} par defaut)`]));
+F.DEPARTS_ARC = Object.fromEntries(Object.entries(ARC).map(([m, A]) => [m, nettoyerArc({ modele: m, heros: { boutons: A.def }, regles: [], but: A.butDef }).fiche]));
+
 // ---------- les points de départ ----------
 const STD = { G: 'aller_gauche', D: 'aller_droite', P3: 'sauter' };
 F.DEPARTS = {

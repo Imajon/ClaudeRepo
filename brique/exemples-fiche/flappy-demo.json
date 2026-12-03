@@ -1,0 +1,1 @@
+{"modele":"flappy","rows":[],"heros":{"boutons":{"G":"rien","D":"rien","P3":"battre"},"saut":13,"gravite":44,"vies":1},"tuyaux":{"ecart":6,"vitesse":5.6,"acceleration":0.12},"regles":[],"but":{"points":10}}

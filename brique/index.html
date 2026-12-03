@@ -368,6 +368,8 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .sc-actions .sec{flex:1}
 .sc-menu{position:relative;margin:0;width:auto;max-width:none;flex:none}.sc-menu summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:16px;line-height:1.2;color:var(--txt);background:var(--panel);user-select:none}.sc-menu summary::-webkit-details-marker{display:none}
 .sc-menu>div{position:absolute;left:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;gap:6px;min-width:220px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}.sc-menu>div .sec{margin:0;text-align:left;white-space:nowrap}
+#dlgNouveau{border-radius:28px;padding:24px}#dlgNouveau button,#dlgNouveau select,#dlgNouveau input{border-radius:999px}
+.sc-menu>div .sec,.compte-menu a{transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}.sc-menu>div .sec:hover{transform:translateX(4px);border-color:var(--acc);background:var(--chipon);box-shadow:0 0 12px rgba(0,0,0,.25)}.compte-menu a:hover{transform:translateX(4px)}
 #scZero{color:var(--mute)}#scZero:hover{color:var(--ko);border-color:var(--ko)}
 #scPartage .partage{margin-top:10px}
 .sc-apercu{display:flex;align-items:center;gap:8px;margin:8px 0}.sc-apercu img{height:48px;border-radius:6px}.sc-apercu button.x{padding:2px 8px}
@@ -1864,7 +1866,7 @@ body{overflow-x:clip}                                           /* la bande 100v
   <form method="dialog">
     <label class="champ" style="margin-top:0">Le nom de ton nouveau jeu ?<input id="scNomNouveau" class="pseudo" maxlength="30"></label>
     <select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="pong">🏓 Pong</option><option value="flappy">🐦 Flappy</option><option value="rythme">🎸 Rythme</option><option value="">⬜ Vide</option></select>
-    <div class="actions"><button class="sec" value="non" formnovalidate>Annuler</button><button value="ok" autofocus>＋ Nouveau jeu</button></div>
+    <div class="actions"><button class="sec" value="non" formnovalidate>Annuler</button><button value="ok" autofocus>Créer</button></div>
   </form>
 </dialog>
 
@@ -4118,7 +4120,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     scNomNouveau.value = ''; dlgNouveau.returnValue = ''; dlgNouveau.showModal();
     await new Promise(r => dlgNouveau.addEventListener('close', r, { once: true })); if (dlgNouveau.returnValue !== 'ok') return;
     const t = scNomNouveau.value;
-    let script = ''; if (scDepart.value) try { script = (await api('api/fiche-berry', { depart: scDepart.value })).script || ''; } catch { alert('Le jeu de départ est introuvable (serveur injoignable) : ton jeu démarre vide.'); }
+    let script = ''; if (scDepart.value) try { script = (await api('api/fiche-berry', { depart: scDepart.value })).script || ''; } catch (e) { alert('Le jeu de départ n'a pas pu être chargé (' + (e.message || 'serveur injoignable') + ') : ton jeu démarre vide.'); }
     nouveau(t, { ...vide(), script });
   };
   scRenommer.onclick = () => { const t = prompt('Le nouveau nom de ce jeu ?', etat.nom); if (t !== null) { etat.nom = unique(t, etat); sauver(); majJeux(); } };

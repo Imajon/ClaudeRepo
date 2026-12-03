@@ -264,7 +264,7 @@ function render(t){
   // 3 power on
   const e3=ease(seg(U,17.4,18.3)), on=seg(U,18.3,18.8)*(1-seg(u,27.8,28.2));
   const wr=ease(seg(U,17.5,18.5)); $('win').setAttribute('transform',`translate(${20-440*(1-wr)} 40)`);
-  $('win').style.opacity=1-seg(u,32.5,33.5);
+  $('win').style.opacity=wr>0?1-seg(u,32.5,33.5):0;   // invisible tant qu'elle n'est pas en route (sinon un liseré reste visible au bord gauche)
   const ex=440*wr, ey=392;   // the cable already points at the computer: its end is dragged in as the window arrives
   $('cpath').setAttribute('d',`M620 346C620 410 ${ex+90} ${ey+30} ${ex} ${ey}`);
   $('cend').setAttribute('x',ex-6);$('cend').setAttribute('y',ey-8);

@@ -57,6 +57,7 @@ header .mode{margin-left:0}
 .mode{margin-left:auto;display:flex;background:var(--panel);border-radius:999px;padding:4px;box-shadow:var(--glow)}
 .mode button{border:0;background:none;color:var(--mute);padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer}
 .mode button.on{background:var(--acc);color:var(--onacc);font-weight:700}
+.mode button:not(.on):not(:disabled):hover{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}   /* survol en couleur sur les boutons du menu */
 main{display:grid;grid-template-columns:340px 1fr 320px;gap:16px;padding:16px;align-items:start}
 @media (max-width:1100px){main{grid-template-columns:minmax(0,1fr)}}
 #accueil{display:block}                                         /* accueil : titre, photo, puis le reste, l'un sous l'autre (pas les 3 colonnes de Créer) */
@@ -344,7 +345,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){#scBulles .bZone.fondu .bulles .bulle{animation:none}}
 #scBulles.attend .bulles,#scBulles.attend .libre{pointer-events:none}#scBulles.attend .libre{opacity:.4}
 #vueScript.petits #scIA,#vueScript.petits .agent>p.aide,#vueScript.petits .hist .vide,#vueScript.petits .compris:empty{display:none}
-#vueScript.petits .agent-ligne textarea,#vueScript.petits #scAide,#vueScript.petits #scMicro,#vueScript.petits #scVoirCode{display:none}#vueScript.petits .agent-btns{width:auto}#vueScript.petits .agent-btns .big{padding:14px 24px;font-size:20px}
+#vueScript.petits .agent-ligne textarea,#vueScript.petits #scAide,#vueScript.petits #scMicro,#vueScript.petits #scVoirCode{display:none}#vueScript.petits .agent-btns{width:auto}
 .sc-jeux{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-right:auto}.sc-jeux select{margin:0;width:auto;max-width:260px;padding:5px 8px;font-size:15px}
 #vueScript .agent>.theme{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:16px}
 #vueScript .agent>.niveau-coin{position:absolute;top:8px;right:50px;display:flex;align-items:center;gap:6px;color:var(--mute)}   /* le degré de liberté : dans le coin du cadre IA, à côté du mode sombre ; un seul mot « Mode » à droite du double bouton */
@@ -353,13 +354,13 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .agent-ligne{display:flex;gap:10px;align-items:stretch}.agent-ligne textarea{flex:1;min-width:0;margin:0}
 .agent-btns{display:flex;flex-direction:column;gap:8px;width:190px;flex:none}
 .agent-suite{display:none}   /* petits : « Fabriquer » ➜ « Envoyer sur la console », deux boutons de même taille sur une seule ligne (même sur téléphone) */
-#vueScript.petits .agent-suite{display:contents}#vueScript.petits .agent-ligne{flex-direction:row;align-items:center}
+#vueScript.petits .agent-suite{display:contents}#vueScript.petits .agent-ligne{flex-direction:row;align-items:stretch}#vueScript.petits .agent-btns .big,#vueScript.petits .agent-suite .big,#vueScript.petits .agent-suite .sec{height:100%;padding:14px 8px;font-size:20px;line-height:1.2}   /* les trois boutons : même taille, même hauteur, quel que soit le navigateur */
 #vueScript.petits .agent-btns,#vueScript.petits .agent-suite .big{flex:1 1 0;min-width:0;width:auto;box-sizing:border-box}
-.agent-suite i{font-style:normal;font-size:34px;line-height:1;color:var(--acc);flex:none}
+.agent-suite i{align-self:center;font-style:normal;font-size:34px;line-height:1;color:var(--acc);flex:none}
 .agent-suite .big{margin:0;padding:14px 0;font-size:20px;border-radius:10px;background:linear-gradient(90deg,#4fbf83,#38a56b);box-shadow:0 2px 8px rgba(11,122,65,.2)}
 .agent-suite .big:disabled,#scCommun:disabled,#scPublier:disabled,#scPublier2:disabled{opacity:.45;cursor:default;filter:grayscale(1)}
 #vueScript.petits #scMettre,#vueScript.petits #scPublier{display:none}#vueScript.petits .agent-suite .sec{flex:1 1 0;min-width:0;box-sizing:border-box;margin:0;padding:14px 0;font-size:20px;border-radius:10px}   /* petits : l'envoi se fait à côté de « Fabriquer » */
-@media (max-width:600px){#vueScript.petits .agent-btns .big,.agent-suite .big,#vueScript.petits .agent-suite .sec{padding:12px 0;font-size:16px}}
+@media (max-width:600px){#vueScript.petits .agent-btns .big,.agent-suite .big,#vueScript.petits .agent-suite .big,#vueScript.petits .agent-suite .sec{padding:12px 4px;font-size:16px}}
 .agent-btns .big{width:100%;margin:0;padding:9px 10px;font-size:14px;border-radius:10px;background:linear-gradient(90deg,#4fbf83,#38a56b);box-shadow:0 2px 8px rgba(11,122,65,.2)}
 .agent-btns .big.pret{background:#8a8f98;box-shadow:none;opacity:.75;cursor:default}   /* le jeu est fabriqué : le bouton passe en gris */
 @media (max-width:600px){.agent-ligne{flex-direction:column}.agent-btns{width:auto}}

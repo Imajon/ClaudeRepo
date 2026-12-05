@@ -55,7 +55,7 @@ header .logo span{color:var(--acc)}
 header .pseudo{margin-left:auto}
 header .mode{margin-left:0}
 .mode{margin-left:auto;display:flex;background:var(--panel);border-radius:999px;padding:4px;box-shadow:var(--glow)}
-.mode button{border:0;background:none;color:var(--mute);padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer}
+.mode button{border:0;background:none;color:var(--mute);padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer;transition:background-color .25s ease,color .25s ease,transform .15s,filter .15s}   /* survol en fondu */
 .mode button.on{background:var(--acc);color:var(--onacc);font-weight:700}
 .mode button:not(.on):not(:disabled):hover{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}   /* survol en couleur sur les boutons du menu */
 main{display:grid;grid-template-columns:340px 1fr 320px;gap:16px;padding:16px;align-items:start}

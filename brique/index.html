@@ -368,6 +368,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .sc-actions .sec{flex:1}
 .sc-menu{position:relative;margin:0;width:auto;max-width:none;flex:none}.sc-menu summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:16px;line-height:1.2;color:var(--txt);background:var(--panel);user-select:none}.sc-menu summary::-webkit-details-marker{display:none}
 .sc-menu>div{position:absolute;left:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;gap:6px;min-width:220px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}.sc-menu>div .sec{margin:0;text-align:left;white-space:nowrap}
+button{transition:transform .15s,filter .15s,border-color .15s,box-shadow .15s}button:not(:disabled):hover{filter:brightness(1.15);transform:translateY(-1px)}button:not(:disabled):active{transform:none}
 #dlgNouveau{border-radius:28px;padding:24px}#dlgNouveau button,#dlgNouveau select,#dlgNouveau input{border-radius:999px}
 .sc-menu>div .sec,.compte-menu a{transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}.sc-menu>div .sec:hover{transform:translateX(4px);border-color:var(--acc);background:var(--chipon);box-shadow:0 0 12px rgba(0,0,0,.25)}.compte-menu a:hover{transform:translateX(4px)}
 #scZero{color:var(--mute)}#scZero:hover{color:var(--ko);border-color:var(--ko)}
@@ -4120,7 +4121,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     scNomNouveau.value = ''; dlgNouveau.returnValue = ''; dlgNouveau.showModal();
     await new Promise(r => dlgNouveau.addEventListener('close', r, { once: true })); if (dlgNouveau.returnValue !== 'ok') return;
     const t = scNomNouveau.value;
-    let script = ''; if (scDepart.value) try { script = (await api('api/fiche-berry', { depart: scDepart.value })).script || ''; } catch (e) { alert('Le jeu de départ n'a pas pu être chargé (' + (e.message || 'serveur injoignable') + ') : ton jeu démarre vide.'); }
+    let script = ''; if (scDepart.value) try { script = (await api('api/fiche-berry', { depart: scDepart.value })).script || ''; } catch (e) { alert("Le jeu de départ n'a pas pu être chargé (" + (e.message || 'serveur injoignable') + ') : ton jeu démarre vide.'); }
     nouveau(t, { ...vide(), script });
   };
   scRenommer.onclick = () => { const t = prompt('Le nouveau nom de ce jeu ?', etat.nom); if (t !== null) { etat.nom = unique(t, etat); sauver(); majJeux(); } };

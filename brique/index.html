@@ -416,6 +416,7 @@ button{transition:transform .15s,filter .15s,border-color .15s,box-shadow .15s}b
 #scHist .q.auto{background:none;color:var(--mute);font-size:13px;padding:0}
 #scHist .it{max-width:92%;margin-right:auto;cursor:default}#scHist .it>*{display:block!important}#scHist .it .n::before{content:none}   /* la réponse de l'IA : bulle à gauche, jamais condensée */
 #scHist .vide{margin:auto;text-align:center}
+#scHist.cache{flex:none;margin:0}   /* masqué : ne garde pas de place vide sous le bouton */
 #scHist.cache>:not(.code-carte){display:none}   /* historique masqué par défaut (bouton « Voir l'historique ») ; le code reste affichable */
 .code-carte{background:var(--panel2);border-radius:12px;padding:8px;border-left:4px solid var(--acc)}
 .code-tete{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px}.code-tete .sec{padding:2px 8px}

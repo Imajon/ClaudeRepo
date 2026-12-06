@@ -3580,7 +3580,6 @@ async function rendreAnim(donnees) {
   const enAttente = [...(d.aModerer || []), ...d.groupes.flatMap(g => g.niveaux)].filter(n => n.attente);
   for (const el of animGroupes.querySelectorAll('[data-apercu]')) {
     const n = enAttente.find(n => n.id === el.dataset.apercu); imgApercus(el, n?.images, true);
-    if (n?.apercu) { const i = new Image(); i.src = n.apercu; i.className = 'apercu-mod'; el.prepend(i); }   // l'image d'aperçu choisie par l'enfant
   }
 }
 grCreer.onclick = async () => { try { rendreAnim(await api('api/animateur/groupe', { nom: grNom.value }, session)); grNom.value = ''; } catch (e) { alert(e.message); } };
@@ -3620,6 +3619,7 @@ animGroupes.onclick = async e => {
     rafraichir();
   } catch (err) { alert(err.message); }
 };
+animVerifs.onclick = animGroupes.onclick;      // les cartes « à valider » sont au-dessus des groupes, mêmes boutons
 animCmdListe.onclick = async e => { const id = e.target.dataset.expedier; if (id) try { rendreAnim(await api('api/animateur/expedier', { id }, session)); } catch (err) { alert(err.message); } };
 animSortir.onclick = async e => { e.preventDefault(); try { await api('api/animateur/deconnexion', {}, session); } catch {} session = null; ecrire('brique-session', null); rendreAnim(); };
 async function connexionParLien() {                     // arrivée depuis le lien du mail : ?confirmer=… (compte créé), ?reinit=… (nouveau mot de passe) ou ?connexion=… (acheteur)

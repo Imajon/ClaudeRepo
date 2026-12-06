@@ -66,7 +66,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
       <text x="86" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Space Grotesk,sans-serif" id="wgo"></text>
       <text id="think" x="170" y="154" font-size="13" fill="#5b7266" font-family="Space Grotesk,sans-serif"></text>
       </g>
-      <g id="bub" opacity="0"><text id="bt" x="16" y="56" font-size="14" font-weight="700" fill="#13241a" font-family="Space Grotesk,sans-serif"></text><g id="dots"><circle cx="190" cy="318" r="5"/><circle cx="210" cy="318" r="5"/><circle cx="230" cy="318" r="5"/></g><circle id="tap" r="9" fill="#c99a3c" stroke="#fff" stroke-width="2" opacity="0"/></g>
+      <g id="bub" opacity="0"><g id="dots"><circle cx="190" cy="318" r="5"/><circle cx="210" cy="318" r="5"/><circle cx="230" cy="318" r="5"/></g><circle id="tap" r="9" fill="#c99a3c" stroke="#fff" stroke-width="2" opacity="0"/></g>
       <g id="tag" opacity="0"><rect id="tagr" x="236" y="40" width="168" height="20" rx="10" stroke-width="1.5"/><text id="tagt" x="320" y="54" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Space Grotesk,sans-serif"></text></g>
       <g id="code"><rect x="16" y="176" width="388" height="150" rx="6" fill="#101a14"/><g id="lines" font-family="JetBrains Mono,monospace" font-size="12.5" fill="#bfe7cc" style="white-space:pre"></g></g>
       <text id="status" x="16" y="350" font-size="13" font-weight="700" fill="#0b7a41" font-family="Space Grotesk,sans-serif"></text>
@@ -111,7 +111,7 @@ fr:{h1:'De la pochette de pièces à ton propre jeu',note:"Le code affiché à l
  pause:'Pause',play:'Lecture',desc:'Décris ton jeu',go:"Créer avec l'IA",wait:"en attente d'un jeu",recv:'RÉCEPTION',
  think:"L'IA écrit",tested:'✓ Jeu testé',sending:p=>`Envoi vers la console… ${p} %`,sent:'✓ Envoyé',
  pr:['Une grenouille bleue saute sur la lave','et ramasse les étoiles.'],tags:['Par bulles suggérée','Par prompt encadré'],
- q:['Qui est ton héros ?','Où saute-t-il ?','Que faut-il ramasser ?'],n:['Grenouille','Robot','Chat','Lave','Forêt','Espace','Étoile','Pièce','Fruit'],
+ q:['🐱 Qui joues-tu ?','🎨 De quelle couleur ?','🌍 Où es-tu ?'],n:['🐸 Je joue une grenouille','🐱 Je joue un chat','🤖 Je joue un robot','🔵 Bleu','🔴 Rouge','🟢 Vert','🌋 La lave','🌌 L’espace','🌊 Sous l’eau'],
  ch:[['Assemblage',"La carte en forme d'hexagones reçoit son écran, deux petits boutons et un gros bouton rouge. Le module ESP32 se place au dos."],
   ['Soudure',"Quatre soudures sur le premier bouton, puis un seul coup de fer suffit pour le deuxième bouton, le gros et l'écran : leurs autres pastilles suivent."],
   ['Allumage',"On branche l'USB-C sur l'ESP32. L'écran s'allume et la console dit bonjour."],
@@ -124,7 +124,7 @@ en:{h1:'From a bag of parts to your own game',note:'The code shown on screen is 
  pause:'Pause',play:'Play',desc:'Describe your game',go:'Create with AI',wait:'waiting for a game',recv:'RECEIVING',
  think:'AI is writing',tested:'✓ Game tested',sending:p=>`Sending to console… ${p}%`,sent:'✓ Sent',
  pr:['A blue frog jumps over lava','and collects the stars.'],tags:['Suggested bubbles','Framed prompt'],
- q:['Who is your hero?','Where does he jump?','What to collect?'],n:['Frog','Robot','Cat','Lava','Forest','Space','Star','Coin','Fruit'],
+ q:['🐱 Who do you play?','🎨 Which colour?','🌍 Where are you?'],n:['🐸 I play a frog','🐱 I play a cat','🤖 I play a robot','🔵 Blue','🔴 Red','🟢 Green','🌋 Lava','🌌 Space','🌊 Underwater'],
  ch:[['Assemble','The hexagon-shaped board gets its screen, two small buttons and one big red button. The ESP32 module goes on the back.'],
   ['Solder','Four joints on the first button, then a single touch of the iron is enough for the second button, the big one and the screen: their other pads follow.'],
   ['Power on','Plug USB-C into the ESP32. The screen lights up and the console says hello.'],
@@ -228,8 +228,16 @@ const FROG='<rect x="-14" y="-6" width="28" height="22" rx="4" fill="#4aa8ff"/><
 const PIC=[FROG,ROBOT,CAT,LAVA,FOREST,SPACE,STAR,COIN,FRUIT];
 const STEPS=[0,1,2].map(k=>[TR.q[k],[0,1,2].map(i=>[TR.n[3*k+i],PIC[3*k+i]])]);
 const BX=[84,210,336], BY=165, BT=18.6, BD=1.8;      // bubbles: 3 steps of 1.8 s (U clock), the first bubble is tapped each time
-const stepG=STEPS.map(([,items])=>{const g=el('g',{opacity:0},$('bub'));items.forEach(([name,pic],i)=>{const b=el('g',{},g);
-  b.innerHTML=`<circle r="46" fill="#fff" stroke="#b9c7bf" stroke-width="2"/><g transform="scale(1.35)">${pic}</g><text y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#13241a" font-family="Space Grotesk,sans-serif">${name}</text>`});return g});
+// bubbles drawn like the interface ones (index.html #scBulles): framed zone, filled question pill, tinted choice pills, one hue per step
+const HUE=[28,330,150], FONT='system-ui,Segoe UI,Segoe UI Emoji,sans-serif', BP=[];
+const pill=(g,txt,h,fs,fill,w0)=>{const t=el('text',{'font-size':fs,'font-family':FONT,'text-anchor':'middle',y:fs*.35},g);t.textContent=txt;const w=t.getComputedTextLength()+(w0||24);
+  const r=el('rect',{x:-w/2,y:-15,width:w,height:30,rx:15,fill:fill?`hsl(${h},60%,44%)`:`hsla(${h},70%,50%,.2)`,stroke:`hsl(${h},60%,44%)`,'stroke-width':2.5},g);g.insertBefore(r,t);return w};
+const stepG=STEPS.map(([q,items],k)=>{const h=HUE[k],g=el('g',{opacity:0},$('bub')),fr=el('rect',{x:16,y:78,width:388,rx:16,fill:`hsla(${h},70%,50%,.08)`,stroke:`hsl(${h},60%,44%)`,'stroke-width':3},g);
+  const qg=el('g',{},g),qt=el('text',{'font-size':15,'font-family':FONT,'text-anchor':'middle',fill:'#fff',y:5},qg);qt.textContent=q;const qw=qt.getComputedTextLength()+30;
+  qg.insertBefore(el('rect',{x:-qw/2,y:-16,width:qw,height:32,rx:16,fill:`hsl(${h},60%,44%)`},qg),qt);qg.setAttribute('transform',`translate(${30+qw/2} 112)`);
+  let x=30,y=160;BP[k]=[];
+  items.forEach(([name],i)=>{const b=el('g',{},g),w=pill(b,name,h,14.5,false);if(x>30&&x+w>392){x=30;y+=40}BP[k][i]=[x+w/2,y];x+=w+10});
+  fr.setAttribute('height',y+30-78);return g});
 const packets=[...Array(8)].map(()=>el('rect',{width:7,height:7,rx:1.5,fill:'#c99a3c'},$('packets')));
 const tabs=CH.map(([s,n],i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<small>0${i+1}</small>${n}`;b.onclick=()=>{t=s+.02;play=true;sync()};$('tabs').appendChild(b);return b});
 
@@ -274,15 +282,15 @@ function render(t){
   $('sBoot').style.opacity=on; $('wait').style.opacity=.5+.5*Math.sin(u*5);
   // 3b bubbles (U clock), then the framed prompt fades in
   const bo=seg(U,BT-.1,BT+.3)*(1-seg(U,BT+3*BD-.3,BT+3*BD+.2)), kk=clamp(Math.floor((U-BT)/BD),0,2);
-  $('bub').style.opacity=bo; $('bt').textContent=STEPS[kk][0];
+  $('bub').style.opacity=bo;
   STEPS.forEach((_,k)=>{const t0=BT+k*BD, g=stepG[k], sel=U>=t0+1, tapp=Math.sin(Math.PI*seg(U,t0+1,t0+1.3));
     g.setAttribute('opacity',seg(U,t0,t0+.3)*(1-seg(U,t0+BD-.25,t0+BD)));
-    [...g.children].forEach((b,i)=>{const pop=ease(seg(U,t0+.05*i,t0+.35+.05*i)), pk=i==0&&sel;
-      b.setAttribute('transform',`translate(${BX[i]} ${BY}) scale(${(.6+.4*pop)*(pk?1+.12*tapp:1)})`);
+    [...g.children].slice(2).forEach((b,i)=>{const pop=ease(seg(U,t0+.05*i,t0+.35+.05*i)), pk=i==0&&sel;
+      b.setAttribute('transform',`translate(${BP[k][i]}) scale(${(.6+.4*pop)*(pk?1+.12*tapp:1)})`);
       b.setAttribute('opacity',sel&&!pk?lerp(1,.25,seg(U,t0+1,t0+1.3)):pop);
-      b.firstChild.setAttribute('stroke',pk?'#0b7a41':'#b9c7bf');b.firstChild.setAttribute('stroke-width',pk?5:2)});
+      b.firstChild.setAttribute('fill',pk?`hsl(${HUE[k]},60%,44%)`:`hsla(${HUE[k]},70%,50%,.2)`);b.lastChild.setAttribute('fill',pk?'#fff':'#13241a')});
     $('dots').children[k].setAttribute('fill',sel?'#0b7a41':'#cfdad3');
-    if(kk==k){const e=ease(seg(U,t0+.45,t0+1));$('tap').setAttribute('cx',lerp(250,98,e));$('tap').setAttribute('cy',lerp(290,182,e));
+    if(kk==k){const e=ease(seg(U,t0+.45,t0+1));$('tap').setAttribute('cx',lerp(250,BP[k][0][0],e));$('tap').setAttribute('cy',lerp(290,BP[k][0][1]+6,e));
       $('tap').setAttribute('r',9*(1-.35*tapp));$('tap').style.opacity=seg(U,t0+.4,t0+.6)*(1-seg(U,t0+1.4,t0+1.6))}});
   $('pro').style.opacity=seg(U,BT+3*BD-.3,BT+3*BD+.2);
   const byBubbles=U<BT+3*BD;$('tag').style.opacity=seg(U,BT-.1,BT+.3);

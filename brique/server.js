@@ -1443,6 +1443,10 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       if (b.apercu) n.apercu = b.apercu; else delete n.apercu;
       sauver(); return repondre(res, 200, { ok: true });
     }
+    if (url === '/api/animateur/renommer') {          // l'admin (ou l'animateur du groupe) corrige le nom d'un jeu avant de le valider
+      const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
+      n.titre = String(b.titre || '').replace(/[<>]/g, '').trim().slice(0, 30) || n.titre; sauver(); return repondre(res, 200, espaceAnimateur(email));
+    }
     if (url === '/api/animateur/valider') {           // jeu en attente (images perso ou signale) : vu par un humain, il part dans la communaute
       const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
       delete n.attente; delete n.raison; n.signale = []; n.valide = Date.now(); sauver(); return repondre(res, 200, espaceAnimateur(email));

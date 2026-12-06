@@ -362,7 +362,9 @@ function statsQuestion(id) {
   const rs = db.reponses.filter(r => r.qid === id);
   return { reponses: rs.length, justes: rs.filter(r => r.ok).length };
 }
-const aVerifier = n => ({ id: n.id, titre: n.titre, pseudo: n.pseudo, cree: n.cree, attente: n.attente, raison: n.raison || '', signale: (n.signale || []).length, images: n.niv.images || [], apercu: n.apercu || '' });
+const aVerifier = n => ({ id: n.id, titre: n.titre, pseudo: n.pseudo, cree: n.cree, attente: n.attente, raison: n.raison || '', signale: (n.signale || []).length, images: n.niv.images || [], apercu: n.apercu || '', commun: !!n.commun,
+  // de quoi juger sans rien deviner : le programme Berry en entier, ou la grille du niveau (sans les questions du groupe) + le message affiche sur la console
+  script: n.niv.script || '', niv: n.niv.script ? null : { rows: n.niv.rows, fiche: n.niv.fiche, params: n.niv.params }, message: n.niv.params?.message || '' });
 // admin : tokens IA par mail enregistre (l'animateur lui-meme + ses groupes, qui comptent deja leurs joueurs), puis le reste
 function quotasParMail() {
   const c = k => { const x = db.conso?.[k]; return { t: x?.t || 0, j: x?.jour === aujourdhui() ? x.j : 0 }; }, som = l => l.reduce((s, x) => ({ t: s.t + x.t, j: s.j + x.j }), { t: 0, j: 0 });

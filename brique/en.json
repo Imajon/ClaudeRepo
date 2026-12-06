@@ -1797,5 +1797,14 @@
   "Ennemis": "Enemies",
   "Bonus": "Bonuses",
   "Objectif": "Goal",
-  "Personnage": "Character"
+  "Personnage": "Character",
+  "Que veux-tu préciser dans ton décor ?": "What do you want to specify in your scenery?",
+  "Choisis encore, ou appuie sur « Fabriquer mon jeu » quand tu as fini.": "Pick more, or press “Make my game” when you are done.",
+  "🌿 Le sol": "🌿 The ground",
+  "🧱 Les plateformes": "🧱 The platforms",
+  "🦸 Le personnage": "🦸 The character",
+  "🖼 Le fond": "🖼 The background",
+  "Retenu": "Chosen",
+  "Enlever": "Remove",
+  "Précise": "Specify"
 }

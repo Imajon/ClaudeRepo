@@ -4710,6 +4710,13 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     afficher('creer'); scMettre.scrollIntoView({ behavior: 'smooth', block: 'center' });
     dire('🧱 Le jeu commun entier est prêt : appuie sur « 📟 Envoyer sur la console ».', true);
   };
+  majCommun = async script => {                          // depuis la Communauté : le jeu commun part direct sur la console (sans passer par Créer) ; pas de console reliée = la fenêtre de choix s'ouvre
+    const i = chantiers.liste.findIndex(c => c.nom === 'Jeu commun');
+    if (i < 0) nouveau('Jeu commun', { ...vide(), script }); else { chantiers.liste[i].script = script; choisir(i); }
+    etat.surConsole = -1;
+    await scMettre.onclick();
+    return etat.surConsole === etat.essais.length && !etat.erreur;
+  };
   scMettre2.onclick = () => scMettre.click();
   scMettre.onclick = async () => {                     // envoie le programme affiché (de l'IA ou modifié à la main) ; pas encore de console : ce clic ouvre le choix du port
     if (!port && !(await auto())) {
@@ -4815,7 +4822,14 @@ vProfs.onclick = () => afficher('profs'); profsAnim.onclick = () => afficher('an
 accVoirCommu.onclick = () => afficher('commu');
 accVoirDefi.onclick = accBlagueDefi.onclick = () => { afficher('commu'); document.querySelector('.c-defi').scrollIntoView(); };
 const voirNiveaux = () => { afficher('commu'); rendreCommun(); communSec.scrollIntoView({ behavior: 'smooth' }); };   // la liste des niveaux, sans quitter la page
-ctaCommun.onclick = accCommun.onclick = jcJouer.onclick = async () => {   // le jeu entier, niveau après niveau, prêt à partir sur la console
+jcJouer.onclick = async () => {                          // « Mettre le jeu entier à jour sur ma console » : direct, console reliée ou à relier
+  jcMsg.innerHTML = '<span style="color:var(--mute)">Branche ta console en USB : si elle n\'est pas encore reliée, choisis-la dans la fenêtre qui s\'ouvre.</span>';
+  try {
+    const script = await jcEntier();
+    jcMsg.innerHTML = (await majCommun(script)) ? `<span style="color:var(--ok)">✓ Le jeu commun est à jour sur ta console : ${jcNiveaux().filter(jcJouable).length} niveaux.</span>` : '';   // un échec s'affiche déjà au centre (alerte)
+  } catch { jcMsg.innerHTML = '<span style="color:var(--ko)">Le jeu commun ne se charge pas (serveur Bricode éteint ?).</span>'; }
+};
+ctaCommun.onclick = accCommun.onclick = async () => {   // le jeu entier, niveau après niveau, prêt à partir sur la console
   try { jouerCommun(await jcEntier()); } catch { voirNiveaux(); jcMsg.innerHTML = '<span style="color:var(--ko)">Le jeu commun ne se charge pas (serveur Bricode éteint ?).</span>'; }
 };
 accAjouter.onclick = voirNiveaux;

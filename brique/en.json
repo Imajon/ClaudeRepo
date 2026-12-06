@@ -261,6 +261,8 @@
   "🧱 Le jeu commun": "🧱 The shared game",
   "Un seul grand jeu de plateforme, déjà dans ta console : on grimpe jusqu'au drapeau, puis le niveau suivant, jusqu'au dernier. Chacun y ajoute un niveau signé de son pseudo : prends un niveau, change-le à ta façon et ajoute-le à la suite. Une personne de Bricode le regarde avant qu'il rejoigne le jeu.": "One big platform game, already in your console: you climb to the flag, then the next level, all the way to the last. Everyone adds a level signed with their nickname: take a level, change it your way and add it to the end. Someone from Bricode checks it before it joins the game.",
   "🎮 Mettre le jeu entier à jour sur ma console": "🎮 Update the whole game on my console",
+  "{1}Branche ta console en USB : si elle n\\'est pas encore reliée, choisis-la dans la fenêtre qui s\\'ouvre.</span>": "{1}Plug your console in by USB: if it isn’t linked yet, pick it in the window that opens.</span>",
+  "{1}✓ Le jeu commun est à jour sur ta console : {2} niveaux.</span>": "{1}✓ The shared game is up to date on your console: {2} levels.</span>",
   "🧩 Les jeux de Bricode": "🧩 Bricode games",
   "Des jeux complets écrits par l'équipe Bricode. Prends-en un : il arrive dans Créer, tu peux l'envoyer sur ta console ou le changer à ta façon.": "Complete games written by the Bricode team. Take one: it lands in Create, where you can send it to your console or change it your way.",
   "🎯 Le défi : explorer toute la console": "🎯 The challenge: explore the whole console",

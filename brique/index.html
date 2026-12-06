@@ -276,8 +276,9 @@ dialog{background:var(--panel);color:var(--txt);border:0;border-radius:14px;padd
 dialog::backdrop{background:rgba(5,2,15,.7)}
 .champ{display:flex;flex-direction:column;gap:4px;margin:10px 0}
 .champ input{width:100%}
-.anim{max-width:1400px;margin:0 auto;padding:16px;display:flex;flex-direction:column;align-items:stretch;gap:16px}.anim>*{min-width:0}
-#animEspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}#animEspace>section.verifs{grid-column:1/-1}@media (max-width:900px){#animEspace{grid-template-columns:minmax(0,1fr)}}   /* main{align-items:start} : sans stretch, l'espace prenait la largeur de son plus long texte et dépassait de l'écran */
+.anim{max-width:1000px;margin:0 auto;padding:16px;display:flex;flex-direction:column;align-items:stretch;gap:16px}.anim>*{min-width:0}
+#animEspace{display:flex;flex-direction:column;gap:16px}.ongHors{display:none!important}
+#animOnglets{display:flex;flex-wrap:wrap;gap:6px}   /* main{align-items:start} : sans stretch, l'espace prenait la largeur de son plus long texte et dépassait de l'écran */
 .code{white-space:nowrap;font:800 22px/1 ui-monospace,monospace;letter-spacing:2px;color:var(--acc2);text-shadow:var(--brille)}
 .masque{opacity:.45}
 .partage{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(34,211,238,.08);box-shadow:var(--glow);text-align:left}
@@ -1809,7 +1810,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== ESPACE ANIMATEUR ===== -->
-<main id="anim" class="anim hide" data-version="1.5">
+<main id="anim" class="anim hide" data-version="1.6">
   <section id="animConnexion">
     <h2>Espace animateur</h2>
     <p class="aide" style="margin-top:0">L'espace animateur, c'est ton compte : connecte-toi avec ton e-mail et ton mot de passe (ou crée-le). Tu crées ensuite des groupes et un code par enfant : les enfants n'ont besoin ni d'e-mail ni de mot de passe.</p>
@@ -1817,6 +1818,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <div id="animMsg" class="envoi"></div>
   </section>
   <div id="animEspace" class="hide">
+    <div id="animOnglets" class="chips"></div>
     <div id="animVerifs" style="display:contents"></div>
     <section>
       <h2>Mes groupes</h2>
@@ -3575,12 +3577,22 @@ async function rendreAnim(donnees) {
       <small>${depuis(n.cree)} · ${n.parties} partie${n.parties > 1 ? 's' : ''}${n.masque ? ' · masqué' : ''}</small></div>
       ${validerBtn(n)}<button class="jouer" data-masquer="${n.id}" data-etat="${n.masque ? 0 : 1}">${n.masque ? '👁 Remontrer' : '🚫 Masquer'}</button></div>`).join('') || '<span class="vide">Aucun niveau pour l\'instant.</span>'}</div>
   </section>`).join('') || support + notes + quotas;
+  ongletsAnim();
   const enAttente = [...(d.aModerer || []), ...d.groupes.flatMap(g => g.niveaux)].filter(n => n.attente);
   for (const el of animGroupes.querySelectorAll('[data-apercu]')) {
     const n = enAttente.find(n => n.id === el.dataset.apercu); imgApercus(el, n?.images, true);
   }
 }
 grCreer.onclick = async () => { try { rendreAnim(await api('api/animateur/groupe', { nom: grNom.value }, session)); grNom.value = ''; } catch (e) { alert(e.message); } };
+let animOnglet = 0;
+function ongletsAnim() {                                 // une section du compte = un onglet (étiquette = son titre) ; un seul visible à la fois
+  const secs = [...animEspace.querySelectorAll(':scope > section, :scope > div > section')].filter(s => !s.classList.contains('hide'));
+  animOnglet = Math.min(animOnglet, secs.length - 1);
+  const nom = s => s.querySelector('h2').textContent.replace(/\s+—[^\d]*/, ' ').trim();
+  animOnglets.innerHTML = secs.map((s, i) => `<button class="chip ${i === animOnglet ? 'on' : ''}" data-onglet="${i}">${esc(nom(s))}</button>`).join('');
+  secs.forEach((s, i) => s.classList.toggle('ongHors', i !== animOnglet));
+}
+animOnglets.onclick = e => { const i = e.target.dataset.onglet; if (i != null) { animOnglet = +i; ongletsAnim(); } };
 let animDonnees = null;
 async function questionsDe(code, f) {                    // modifie la liste des questions d'un groupe, puis la renvoie au serveur
   const g = animDonnees.groupes.find(g => g.code === code), qs = g.questions.map(({ id, q, r, b }) => ({ id, q, r, b }));

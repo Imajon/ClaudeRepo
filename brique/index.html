@@ -1978,9 +1978,9 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.35">
+<main id="vueScript" class="hide" data-version="1.36">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
-    <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
+    <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
   </div>
   <section class="agent">                        <!-- l'agent IA, comme un agent classique : l'historique monte, le champ reste en bas -->
@@ -3939,6 +3939,12 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     let script = ''; if (scDepart.value) try { script = (await api('api/fiche-berry', { depart: scDepart.value })).script || ''; } catch (e) { alert("Le jeu de départ n'a pas pu être chargé (" + (e.message || 'serveur injoignable') + ') : ton jeu démarre vide.'); }
     nouveau(t, { ...vide(), script });
   };
+  scNiveauCommun.onclick = async () => {                // base = le dernier niveau jouable du jeu commun (le plus récent) ; on le change, puis « Ajouter au jeu commun »
+    try {
+      const der = jcNiveaux().filter(jcJouable).at(-1), script = jcScript(await jcMoteur, [der]);
+      nouveau('Niveau ' + (jcNiveaux().length + 1), { ...vide(), script, essais: [{ demande: `Nouveau niveau du jeu commun, parti de « ${der.titre} » de ${der.pseudo}`, console: '', date: Date.now() }] });
+    } catch { alert('Le jeu commun ne se charge pas (serveur Bricode éteint ?).'); }
+  };
   scRenommer.onclick = () => { const t = prompt('Le nouveau nom de ce jeu ?', etat.nom); if (t !== null) { etat.nom = unique(t, etat); sauver(); majJeux(); } };
   const MOTS = 'def|end|if|elif|else|while|for|in|return|import|var|class|break|continue|true|false|nil|and|or|not|do|static|try|except|raise';
   const JETONS = new RegExp(`(#.*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\\b(${MOTS})\\b|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([a-zA-Z_]\\w*)(?=\\()`, 'g');
@@ -4102,7 +4108,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   scImgs.onclick = e => { const i = e.target.dataset.suppr; if (i !== undefined) { sources.delete(etat.images[i]); etat.images.splice(i, 1); imagesChangees(); } };
   rendreImages();
   function majMettre() {                                 // grisé : pas de programme ou l'IA écrit (renvoyer le même reste possible : console redémarrée, plantée ou changée)
-    scJeux.disabled = scNouveau.disabled = scRenommer.disabled = scZero.disabled = iaEnCours;   // l'IA écrit dans ce jeu : on n'en change pas
+    scJeux.disabled = scNouveau.disabled = scNiveauCommun.disabled = scRenommer.disabled = scZero.disabled = iaEnCours;   // l'IA écrit dans ce jeu : on n'en change pas
     const deja = !iaEnCours && !!etat.script && etat.surConsole === etat.essais.length && scCode.value === etat.script;   // cette version tourne déjà sur la console
     scMettre.disabled = scMettre2.disabled = iaEnCours || !scCode.value.trim() || deja;
     scMettre.textContent = scMettre2.textContent = deja ? '✅ Déjà sur la console' : '📟 Envoyer sur la console';

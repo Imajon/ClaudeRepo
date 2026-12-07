@@ -68,7 +68,7 @@
   "Créer et gérer mes jeux": "Create and manage my games",
   "Menu des jeux": "Games menu",
   "Mode :": "Mode:",
-  "Mode sombre / mode clair":"Dark mode / light mode",
+  "Mode sombre / mode clair": "Dark mode / light mode",
   "Cacher le code": "Hide the code",
   "Pas encore de programme : demande quelque chose à l'IA.": "No program yet: ask the AI for something.",
   "Qu'est-ce que tu veux créer ?": "What do you want to create?",
@@ -1810,5 +1810,11 @@
   "Précise": "Specify",
   "Changer le nom du jeu (Entrée ou clic ailleurs pour enregistrer)": "Change the game’s name (Enter or click elsewhere to save)",
   "Ton animateur doit d'abord regarder ton jeu : il apparaîtra dans la communauté dès qu'il l'aura validé.": "Your host must look at your game first: it will appear in the community as soon as they approve it.",
-  "Une personne de Bricode doit d'abord regarder ton jeu : il apparaîtra dans la communauté dès qu'elle l'aura validé.": "Someone at Bricode must look at your game first: it will appear in the community as soon as they approve it."
+  "Une personne de Bricode doit d'abord regarder ton jeu : il apparaîtra dans la communauté dès qu'elle l'aura validé.": "Someone at Bricode must look at your game first: it will appear in the community as soon as they approve it.",
+  "📧 Me prévenir par e-mail quand un de mes jeux est publié": "📧 Email me when one of my games is published",
+  "<small>vu {1} · 7 jours : {2} connexion{3}, {4} génération{5}</small>": "<small>seen {1} · 7 days: {2} sign-in{3}, {4} generation{5}</small>",
+  "<small>Connexions : {1}<br>Générations : {2}</small>": "<small>Sign-ins: {1}<br>Generations: {2}</small>",
+  "{1}Personne pour le moment.</span>": "{1}Nobody yet.</span>",
+  "Il faut un compte avec e-mail.": "You need an account with an email address.",
+  "Il faut un compte avec e-mail pour recevoir une notification.": "You need an account with an email address to get a notification."
 }

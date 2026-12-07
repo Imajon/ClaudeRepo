@@ -1772,7 +1772,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== MON COMPTE : infos perso, mes jeux, chat avec le support ===== -->
-<main id="monCompte" class="anim hide" data-version="1.4" style="max-width:1200px">
+<main id="monCompte" class="anim hide" data-version="1.5" style="max-width:1200px">
   <section id="mcSans" class="hide">
     <h2>Mon compte</h2>
     <p class="aide" style="margin-top:0">Connecte-toi pour retrouver tes infos et tes jeux, et écrire à l'équipe Bricode.</p>
@@ -1788,6 +1788,7 @@ body{overflow-x:clip}                                           /* la bande 100v
         <label class="champ">Confirme le nouveau<input id="mcMdpN2" class="pseudo" type="password" autocomplete="new-password"></label>
         <div class="actions" style="justify-content:flex-start"><button id="mcMdpOk" class="sec">Changer</button></div>
       </details>
+      <label class="chip" style="margin-top:10px"><input type="checkbox" id="mcNotif"> 📧 Me prévenir par e-mail quand un de mes jeux est publié</label> <small id="mcNotifAide" class="aide"></small>
       <div class="actions" style="justify-content:flex-start;margin-top:10px"><button id="mcSuppr" class="sec" style="color:var(--ko)">🗑 Supprimer mon compte</button></div>
     </section>
     <section>
@@ -3550,8 +3551,14 @@ async function rendreAnim(donnees) {
   const support = d.support ? `<section><h2>💬 Support (${d.support.filter(f => f.aRepondre).length} à répondre)</h2><div class="liste">${d.support.map(f => `<div class="rang" style="flex-direction:column;align-items:stretch"><b>${esc(f.pseudo)}${f.aRepondre ? ' <span style="color:var(--ko)">● à répondre</span>' : ''}</b>
     <div class="chatfil">${f.messages.map(m => `<div class="m ${m.de === 'equipe' ? 'moi' : 'eux'}"><small>${m.de === 'equipe' ? 'Équipe' : esc(f.pseudo)} · ${depuis(m.t)}</small>${esc(m.texte)}</div>`).join('')}</div>
     <div class="icRow"><input class="pseudo" maxlength="1000" placeholder="Ta réponse" data-supptxt><button class="sec" data-supprep="${esc(f.pseudo)}">Répondre</button></div></div>`).join('') || '<span class="vide">Aucun message.</span>'}</div></section>` : '';
+  const hm = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const actifs = d.actifs ? `<section><h2>👥 Utilisateurs actifs (${d.actifs.filter(a => Date.now() - a.vu < 864e5).length} en 24 h)</h2>
+    <p class="aide" style="margin-top:0">Une connexion = la première visite après 30 minutes sans rien faire. Une génération = une demande à l'IA.</p>
+    <div class="liste">${d.actifs.map(a => `<div class="rang"><div class="qui"><div><b>${esc(a.nom)}</b> <small>${a.type === 'animateur' ? 'animateur' : esc(a.groupe || 'sans groupe')}</small>${Date.now() - a.vu < 6e5 ? ' <span class="badge">● en ligne</span>' : ''}</div>
+      <small>vu ${depuis(a.vu)} · 7 jours : ${a.nco} connexion${a.nco > 1 ? 's' : ''}, ${a.ngen} génération${a.ngen > 1 ? 's' : ''}</small>
+      <details><summary>Horaires</summary><small>Connexions : ${a.co.slice().reverse().map(hm).join(' · ') || '—'}<br>Générations : ${a.gen.slice().reverse().map(hm).join(' · ') || '—'}</small></details></div></div>`).join('') || '<span class="vide">Personne pour le moment.</span>'}</div></section>` : '';
   animVerifs.innerHTML = aModerer;   // tout en haut : c'est ce qui attend l'admin
-  animGroupes.innerHTML = support + notes + quotas + d.groupes.map(g => `<section>
+  animGroupes.innerHTML = support + notes + actifs + quotas + d.groupes.map(g => `<section>
     <h2><b>${esc(g.nom)}</b></h2>
     ${g.niveaux.some(n => n.attente && !n.masque) ? `<div class="verifs plein"><h3>⏳ À valider (${g.niveaux.filter(n => n.attente && !n.masque).length})</h3>${g.niveaux.filter(n => n.attente && !n.masque).sort((a, b) => b.cree - a.cree).map(carteVerif).join('')}</div>` : ''}
     <h3>🔑 Codes des enfants (${g.codes.length})</h3>
@@ -3580,7 +3587,7 @@ async function rendreAnim(donnees) {
     <div class="liste">${g.niveaux.filter(n => !n.attente || n.masque).sort((a, b) => b.cree - a.cree).map(n => `<div class="rang ${n.masque ? 'masque' : ''}"><div class="qui"><div><b>${esc(n.titre)}</b> <small>par ${esc(n.pseudo)}</small></div>
       <small>${depuis(n.cree)} · ${n.parties} partie${n.parties > 1 ? 's' : ''}${n.masque ? ' · masqué' : ''}</small></div>
       ${validerBtn(n)}<button class="jouer" data-masquer="${n.id}" data-etat="${n.masque ? 0 : 1}">${n.masque ? '👁 Remontrer' : '🚫 Masquer'}</button></div>`).join('') || '<span class="vide">Aucun niveau pour l\'instant.</span>'}</div>
-  </section>`).join('') || support + notes + quotas;
+  </section>`).join('') || support + notes + actifs + quotas;
   ongletsAnim();
   const enAttente = [...(d.aModerer || []), ...d.groupes.flatMap(g => g.niveaux)].filter(n => n.attente);
   for (const el of animGroupes.querySelectorAll('[data-apercu]')) {
@@ -3683,6 +3690,7 @@ async function rendreCompte() {
     mcInfos.innerHTML = [['Pseudo', `<b>${esc(c.pseudo)}</b>`], ['Connexion', c.email ? `e-mail ${esc(c.email)}` : c.code ? `code <span class="code">${esc(c.code)}</span>` : 'pseudo + mot de passe (ancien compte)'],
       ['Groupe', esc(c.groupe || 'aucun')], ['Compte créé le', new Date(c.cree).toLocaleDateString('fr-FR')]].map(([k, v]) => `<div class="rang"><div class="qui"><small>${k}</small><div>${v}</div></div></div>`).join('');
     mcMdpBox.classList.toggle('hide', !c.mdp);
+    mcNotif.checked = c.notifPublie; mcNotif.disabled = !c.email; mcNotifAide.textContent = c.email ? '' : 'Il faut un compte avec e-mail.';
     mcPublies.innerHTML = mj.jeux.map(n => `<div class="rang"><div class="qui"><div><b>${esc(n.titre)}</b> <small>code ${esc(n.code)}</small></div>
       <small>${new Date(n.cree).toLocaleDateString('fr-FR')} · ${n.parties} partie${n.parties > 1 ? 's' : ''}${n.commun ? ' · jeu commun' : ''}${n.attente ? ' · ⏳ en attente de validation' : ''}${n.masque ? ' · masqué' : ''}${n.rouvrable ? '' : ' · ancien format'}</small></div>
       ${n.rouvrable ? `<button class="jouer" data-rouvrir="${esc(n.id)}">↩ Rouvrir</button>` : ''}</div>`).join('') || '<span class="vide">Tu n\'as pas encore publié de jeu.</span>';
@@ -3691,6 +3699,7 @@ async function rendreCompte() {
   } catch (e) { mcDire(e.message); }
 }
 mcConnexion.onclick = () => ouvrirConnexion('co');
+mcNotif.onchange = async () => { try { await api('api/compte/notif', { ...ident(), actif: mcNotif.checked }); mcDire(''); } catch (err) { mcNotif.checked = !mcNotif.checked; mcDire(err.message); } };
 mcChantiers.onclick = e => { const i = e.target.dataset.chantier; if (i != null) window.chantiersBrique.ouvrir(+i); };
 mcPublies.onclick = async e => {
   const id = e.target.dataset.rouvrir; if (!id) return;

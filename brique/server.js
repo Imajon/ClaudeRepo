@@ -190,9 +190,32 @@ const aleatoire = n => crypto.randomBytes(n).toString('hex');
 const empreinte = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const JOUR = 864e5;
 const joueurNomme = p => db.joueurs.find(j => j.pseudo.toLowerCase() === String(p || '').toLowerCase());
+// activite : db.activite[cle] = { nom, vu, co: [visites], gen: [demandes a l'IA] } ; une visite = la 1re requete apres 30 min de silence
+// ponytail: 40 horaires gardes par compte, pas de purge des comptes qui ne reviennent plus (ils sont deja dans db.joueurs)
+function activite(cle, nom, gen) {
+  const a = ((db.activite ||= {})[cle] ||= { nom, vu: 0, co: [], gen: [] }), t = Date.now();
+  if (t - a.vu > 30 * 60000) { a.co = [...a.co, t].slice(-40); sauver(); }
+  if (gen) { a.gen = [...a.gen, t].slice(-40); sauver(); }
+  a.vu = t; a.nom = nom;
+}
+const quiActif = email => { const j = db.joueurs.find(j => j.email === email); return j ? ['j:' + j.pseudo.toLowerCase(), j.pseudo] : ['a:' + email, email]; };   // un compte e-mail joueur + animateur = une seule ligne
+function listeActifs() {
+  const il7 = Date.now() - 7 * JOUR, n7 = l => l.filter(t => t > il7).length;
+  return Object.entries(db.activite || {}).map(([k, a]) => { const j = k[0] === 'j' && joueurNomme(a.nom);
+    return { nom: a.nom, type: k[0] === 'j' ? 'joueur' : 'animateur', groupe: j ? db.groupes.find(g => g.code === j.groupe)?.nom || '' : '', vu: a.vu, co: a.co.slice(-6), gen: a.gen.slice(-6), nco: n7(a.co), ngen: n7(a.gen) };
+  }).sort((x, y) => y.vu - x.vu).slice(0, 100);
+}
+// un mail par jeu qui attend un humain (l'admin du site, ou l'animateur du groupe), une seule fois par jeu ; a appeler avant sauver()
+function prevenirAttente() {
+  for (const n of db.niveaux) if (n.attente && !n.masque && !n.prevenu) {
+    n.prevenu = true;
+    const dest = n.attente === 'admin' ? ADMINS : [db.groupes.find(g => g.code === n.groupe)?.email].filter(Boolean);
+    for (const m of dest) envoyerMail(m, 'Bricode : un jeu à valider', `<p>« ${propre(n.titre, 30)} » (${propre(n.pseudo, 12)}) attend ta validation : ${propre(n.raison || 'à vérifier', 200)}.</p><p><a href="${PUBLIC_URL}/#anim">Ouvrir l'espace animateur</a></p>`).catch(e => console.error('mail validation :', e.message));
+  }
+}
 function joueurDe(b) {                                   // l'enfant connecté : jeton de session (reçu à la connexion), ou ancien code secret (navigateurs d'avant)
   const s = b.jeton && db.sessions[empreinte(b.jeton)];
-  if (s?.pseudo) return s.exp > Date.now() && joueurNomme(s.pseudo) || null;
+  if (s?.pseudo) { const j = s.exp > Date.now() && joueurNomme(s.pseudo) || null; if (j) activite('j:' + j.pseudo.toLowerCase(), j.pseudo); return j; }
   return motDePasseOk(joueurNomme(b.pseudo), b.secret);
 }
 // mot de passe choisi par l'enfant : scrypt salé (j.mdp = "sel:empreinte") ; comptes d'avant : code secret généré (j.secret, sha256, casse libre)
@@ -213,7 +236,8 @@ function ouvrirSession(j) {                              // 90 jours ; le mot de
 const fermerSessions = pseudo => { for (const [k, s] of Object.entries(db.sessions)) if (s.pseudo === pseudo) delete db.sessions[k]; };
 function animateurDe(req) {
   const s = db.sessions[empreinte(req.headers['x-session'] || '')];
-  return s && s.exp > Date.now() ? s.email : null;
+  if (!(s && s.exp > Date.now())) return null;
+  activite(...quiActif(s.email)); return s.email;
 }
 // mot de passe provisoire donné par l'animateur (ex. TIGRE-4821), et code individuel d'un enfant (même forme, unique dans tous les groupes)
 const codeSecret = () => ['LUNE', 'ROBOT', 'PIXEL', 'FUSEE', 'DRAGON', 'COMETE', 'NINJA', 'VOLCAN', 'GLACE', 'TIGRE', 'ORAGE', 'CASTOR', 'HIBOU', 'PANDA', 'REQUIN', 'ZEBRE'][crypto.randomInt(16)] + '-' + crypto.randomInt(1000, 10000);
@@ -380,7 +404,7 @@ function quotasParMail() {
 }
 function espaceAnimateur(email) {
   const test = (process.env.STRIPE_SECRET_KEY || '').startsWith('sk_test') ? 'test/' : '';
-  return { email, quotas: ADMINS.includes(email) ? quotasParMail() : undefined, usage: ADMINS.includes(email) ? statsUsage() : undefined, notes: ADMINS.includes(email) ? (db.notes || []).slice().reverse() : undefined, aModerer: ADMINS.includes(email) ? db.niveaux.filter(n => n.attente === 'admin' && !n.masque).map(aVerifier) : undefined,   // createurs hors groupe : l'admin du site verifie
+  return { email, quotas: ADMINS.includes(email) ? quotasParMail() : undefined, usage: ADMINS.includes(email) ? statsUsage() : undefined, notes: ADMINS.includes(email) ? (db.notes || []).slice().reverse() : undefined, actifs: ADMINS.includes(email) ? listeActifs() : undefined, aModerer: ADMINS.includes(email) ? db.niveaux.filter(n => n.attente === 'admin' && !n.masque).map(aVerifier) : undefined,   // createurs hors groupe : l'admin du site verifie
     support: ADMINS.includes(email) ? Object.values(db.support || {}).filter(f => f.messages.length).map(f => ({ pseudo: f.pseudo, messages: f.messages.slice(-30), aRepondre: f.messages.at(-1).de === 'moi', t: f.messages.at(-1).t }))
       .sort((a, b) => b.aRepondre - a.aRepondre || b.t - a.t).slice(0, 50) : undefined,   // chat du support : celles qui attendent une reponse d'abord
     commandes: ADMINS.includes(email) ? db.commandes.filter(c => c.statut !== 'attente').sort((a, b) => b.cree - a.cree)   // admin boutique
@@ -483,6 +507,7 @@ function etatQuota(req, b) {                             // ce que la page affic
 }
 function quotaIA(req, b) {                               // -> null si ok, sinon le message a afficher
   const { j, a, cles } = clesQuota(req, b);
+  if (j) activite('j:' + j.pseudo.toLowerCase(), j.pseudo, true); else if (a) activite(...quiActif(a), true);   // horaires de generation, lus par l'admin
   if (!QUOTAS_ACTIFS) { CONSO.enterWith(cles.map(([k]) => k)); return null; }   // ponytail: quotas coupés pour le moment (on compte quand même)
   if (j && (Date.now() > finForfait(j) || conso(cles[0][0]).t >= FORFAIT.tokens)) return 'Le forfait IA de ta console est terminé : demande à un adulte de le renouveler.';
   if (cles.some(([k, max]) => conso(k).j >= max))
@@ -1451,7 +1476,10 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     }
     if (url === '/api/animateur/valider') {           // jeu en attente (images perso ou signale) : vu par un humain, il part dans la communaute
       const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
-      delete n.attente; delete n.raison; n.signale = []; n.valide = Date.now(); sauver(); return repondre(res, 200, espaceAnimateur(email));
+      const etait = n.attente; delete n.attente; delete n.raison; delete n.prevenu; n.signale = []; n.valide = Date.now(); sauver();
+      const c = etait && db.joueurs.find(x => x.pseudo === n.pseudo);   // le createur a coche « me prevenir quand mon jeu est publie » (compte e-mail)
+      if (c?.notifPublie && c.email) envoyerMail(c.email, 'Bricode : ton jeu est publié', `<p>Bonjour ${propre(c.pseudo, 12)},</p><p>Ton jeu « ${propre(n.titre, 30)} » est publié dans la communauté (code ${n.code}).</p><p><a href="${PUBLIC_URL}">Aller sur Bricode</a></p>`).catch(e => console.error('mail jeu publie :', e.message));
+      return repondre(res, 200, espaceAnimateur(email));
     }
     if (url === '/api/animateur/note' && ADMINS.includes(email)) {   // l'admin efface une note traitée
       db.notes = (db.notes || []).filter(n => n.id !== b.id); sauver(); return repondre(res, 200, espaceAnimateur(email));
@@ -1626,8 +1654,12 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
   // ----- page Mon compte : infos perso, jeux publies, chat avec le support -----
   if (url === '/api/compte') {
     const f = db.support?.[j.pseudo.toLowerCase()];
-    return repondre(res, 200, { pseudo: j.pseudo, email: j.email || '', code: j.code || '', mdp: !!(j.mdp || j.secret), cree: j.cree, groupe: db.groupes.find(g => g.code === j.groupe)?.nom || '',
+    return repondre(res, 200, { pseudo: j.pseudo, email: j.email || '', code: j.code || '', mdp: !!(j.mdp || j.secret), cree: j.cree, notifPublie: !!j.notifPublie, groupe: db.groupes.find(g => g.code === j.groupe)?.nom || '',
       nonLus: f ? f.messages.filter(m => m.de === 'equipe' && m.t > (f.lu || 0)).length : 0 });
+  }
+  if (url === '/api/compte/notif') {                   // mail quand un de mes jeux en attente est valide (compte avec e-mail seulement)
+    if (!j.email) return repondre(res, 400, { erreur: 'Il faut un compte avec e-mail pour recevoir une notification.' });
+    j.notifPublie = !!b.actif; sauver(); return repondre(res, 200, { notifPublie: j.notifPublie });
   }
   if (url === '/api/chantiers') {                      // les jeux en chantier du compte (copie de ceux du navigateur) : envoyés à chaque modif, rendus à la connexion
     if (b.chantiers) {
@@ -1660,6 +1692,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     db.joueurs = db.joueurs.filter(x => x !== j); db.animateurs = db.animateurs.filter(a => a.email !== j.email);
     db.niveaux = db.niveaux.filter(n => n.pseudo !== j.pseudo); db.parties = db.parties.filter(p => p.pseudo !== j.pseudo); db.courses = db.courses.filter(c => c.pseudo !== j.pseudo);
     db.notes = (db.notes || []).filter(n => n.qui !== j.pseudo); if (db.support) delete db.support[j.pseudo.toLowerCase()];
+    if (db.activite) delete db.activite['j:' + j.pseudo.toLowerCase()];
     sauver(); return repondre(res, 200, { ok: true });
   }
   if (url === '/api/support') {                        // chat avec l'equipe : le fil du compte ; texte = un message de plus ; ouvert = les reponses sont lues
@@ -1683,7 +1716,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const ex = !b.commun && b.maj ? db.niveaux.find(x => x.id === b.maj && x.pseudo === j.pseudo && x.niv.script) : null;   // mise à jour d'un jeu rouvert : même id, même code, mêmes parties
       const niv = { format: 'berry', script: b.script, ...(images.length ? { images } : {}) };
       const n = ex || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code: codeJeu(), pseudo: j.pseudo, groupe: j.groupe, prive: !!g?.prive, titre, commun: !!b.commun, cree: Date.now(), niv };
-      if (ex) { ex.titre = titre; ex.niv = niv; ex.maj = Date.now(); delete ex.attente; delete ex.raison; delete ex.signale; if (apercu) ex.apercu = apercu; else delete ex.apercu; }   // le contenu a changé : on le fait revérifier
+      if (ex) { ex.titre = titre; ex.niv = niv; ex.maj = Date.now(); delete ex.attente; delete ex.raison; delete ex.signale; delete ex.prevenu; if (apercu) ex.apercu = apercu; else delete ex.apercu; }   // le contenu a changé : on le fait revérifier
       else if (apercu) n.apercu = apercu;
       // images perso : groupe en mode atelier -> en ligne dans le groupe (l'animateur peut masquer) ; groupe ouvert -> l'animateur valide d'abord ;
       // hors groupe -> l'IA regarde les images, et au moindre doute l'admin du site valide
@@ -1691,7 +1724,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       if (perso && g && !g.prive) { n.attente = 'animateur'; n.raison = 'images perso'; }
       if (perso && !g) { const m = await modererImages(images, apercu); if (!m.ok) { n.attente = 'admin'; n.raison = m.raison; } }
       if (n.commun) attenteCommun(n); else aVerifierAvant(n, 'nouveau jeu');
-      if (!ex) db.niveaux.push(n); sauver();
+      if (!ex) db.niveaux.push(n); prevenirAttente(); sauver();
       return repondre(res, 200, { id: n.id, code: n.code, maj: !!ex, attente: n.commun ? MSG_COMMUN : n.attente ? MSG_VERIF[n.attente] : '' });
     }
     if (!nivValide(b.niv)) return repondre(res, 400, { erreur: 'niveau invalide' });
@@ -1702,13 +1735,13 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     if (JSON.stringify(n.niv.params).length > 1000) n.niv.params = {};
     if (n.niv.params.message) n.niv.params.message = filtreTexte(n.niv.params.message);   // le message part sur toutes les consoles qui recuperent le jeu
     if (n.commun) attenteCommun(n); else aVerifierAvant(n, 'nouveau jeu');
-    db.niveaux.push(n); sauver(); return repondre(res, 200, { id: n.id, code: n.code, attente: n.commun ? MSG_COMMUN : MSG_VERIF[n.attente] });
+    db.niveaux.push(n); prevenirAttente(); sauver(); return repondre(res, 200, { id: n.id, code: n.code, attente: n.commun ? MSG_COMMUN : MSG_VERIF[n.attente] });
   }
   if (url === '/api/signaler') {                      // un joueur signale un jeu ; 2 joueurs differents -> masque jusqu'a ce qu'un humain le regarde
     const n = db.niveaux.find(n => n.id === b.id); if (!n) return repondre(res, 404, { erreur: 'jeu introuvable' });
     n.signale = [...new Set([...(n.signale || []), j.pseudo])].slice(0, 50);
     if (n.signale.length >= 2 && !n.attente) { n.attente = n.groupe ? 'animateur' : 'admin'; n.raison = 'signalé par des joueurs'; }
-    sauver(); return repondre(res, 200, { ok: true });
+    prevenirAttente(); sauver(); return repondre(res, 200, { ok: true });
   }
   if (url === '/api/idee') {                          // proposer une idee (texte) ou voter "moi aussi" (id)
     const s = b.id ? db.souhaits.find(s => s.id === b.id) : ajouterIdee(b.texte || '', j.pseudo, 'joueur');

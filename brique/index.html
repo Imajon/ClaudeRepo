@@ -1864,7 +1864,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </dialog>
 
 <dialog id="dlgAlerte" style="text-align:center">
-  <h2>⚠️</h2>
+  <h2 id="dlgAlerteIco">⚠️</h2>
   <p id="dlgAlerteTxt" style="font-size:1.15em;line-height:1.4"></p>
   <form method="dialog" class="actions" style="justify-content:center"><button type="button" id="dlgAlerteCo" class="big hide">🔌 Connecter ma console</button><button class="sec" style="border-color:var(--acc)" autofocus>J'ai compris</button></form>
 </dialog>
@@ -3188,6 +3188,10 @@ async function api(url, corps, session) {
   if (r.status === 401 && moi && corps?.jeton === moi.jeton && corps?.pseudo) { moi = null; ecrire('brique-moi', null); majMoi(); ouvrirConnexion('co'); }   // session perdue côté serveur : la page ne fait plus semblant d'être connectée
   if (!r.ok) throw Object.assign(new Error(j.erreur), { code: r.status }); return j;
 }
+function avertirVerif(msg) {                          // jeu retenu pour vérification : fenêtre au centre, avec le message du serveur
+  if (!msg) return; dlgAlerteIco.textContent = '⏳'; dlgAlerteTxt.textContent = msg; dlgAlerteCo.classList.add('hide');
+  dlgAlerte.addEventListener('close', () => dlgAlerteIco.textContent = '⚠️', { once: true }); if (!dlgAlerte.open) dlgAlerte.showModal();
+}
 async function publier(commun) {
   if (!jeu) return dire('Crée un jeu d\'abord !');
   if (!EN_LIGNE) return dire('Hors ligne : lance le serveur (node server.js) et ouvre http://localhost:8080');
@@ -3195,12 +3199,12 @@ async function publier(commun) {
   // ponytail: vérifié dans la page seulement (la console n'est pas authentifiée) ; suffit pour l'atelier
   if (!jeu.niv.fini) return dire('Termine ton jeu au moins une fois sur la console avant de le partager : on ne publie que des jeux faisables !');
   try {
-    const { id, code } = await api('api/niveaux', { ...ident(), titre: titreIn.value, commun, niv: jeu.niv });
+    const { id, code, attente } = await api('api/niveaux', { ...ident(), titre: titreIn.value, commun, niv: jeu.niv });
     Object.assign(jeu.niv, { id, code, titre: jeu.niv.titre || titreIn.value });
     envoi.innerHTML = `<span style="color:var(--ok)">✓ ${commun ? 'Ton niveau est envoyé au jeu commun : il y entrera dès qu\'une personne de Bricode l\'aura validé' : 'Ton jeu est publié, signé ' + esc(pseudo())} !</span>
       <div class="partage">Code de ton jeu : <span class="code">${code}</span><br>
       <small>Donne-le à tes copains : ils le récupèrent sur Bricode et vous jouez ensemble dans « Mes jeux ». <b>Renvoie-le sur ta console</b> pour qu'elle connaisse ce code.</small></div>`;
-    rafraichir();
+    rafraichir(); avertirVerif(attente);
   } catch (e) { dire(e.message); }
 }
 publierBtn.onclick = () => publier(false);
@@ -4715,7 +4719,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     const titre = prompt(commun ? 'Le nom de ton niveau ?' : 'Le nom de ton jeu ?', etat.titre || etat.nom || ''); if (titre === null) return;
     try {
       const { id, code, attente, maj } = await api('api/niveaux', { ...ident(), titre, commun, maj: commun ? undefined : etat.publie, script: etat.script, apercu: etat.apercu, images: (etat.images || []).map(({ nom, l, h, n, pal, px }) => ({ nom, l, h, n, pal, px })) });
-      etat.titre = titre; if (!commun) etat.publie = id; sauver(); partage(`✓ « ${esc(titre || 'Sans titre')} » ${commun ? 'est envoyé au jeu commun' : maj ? 'est mis à jour (même code)' : 'est publié'}, signé ${esc(pseudo())}${attente ? `<br>⏳ ${esc(attente)}` : ''}`, code); rafraichir();
+      etat.titre = titre; if (!commun) etat.publie = id; sauver(); partage(`✓ « ${esc(titre || 'Sans titre')} » ${commun ? 'est envoyé au jeu commun' : maj ? 'est mis à jour (même code)' : 'est publié'}, signé ${esc(pseudo())}${attente ? `<br>⏳ ${esc(attente)}` : ''}`, code); rafraichir(); avertirVerif(attente);
     } catch (e) { dire(e.message, false); }
   };
   remOk.onclick = async () => {   // 💬 Remarque (menu du haut) : même rangement que la note de Créer, la vue ouverte en guise de « jeu »

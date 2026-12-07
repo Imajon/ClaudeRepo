@@ -179,6 +179,8 @@ async function modererImages(images, apercu) {           // { ok, raison } ; san
   } catch (e) { console.error('moderation images :', e.message); return { ok: false, raison: 'verification automatique indisponible' }; }
 }
 // le jeu commun est un seul jeu, de base dans toutes les consoles : chaque niveau ajouté est regardé par un humain avant d'y entrer
+const MSG_VERIF = { animateur: 'Ton animateur doit d\'abord regarder ton jeu : il apparaîtra dans la communauté dès qu\'il l\'aura validé.', admin: 'Une personne de Bricode doit d\'abord regarder ton jeu : il apparaîtra dans la communauté dès qu\'elle l\'aura validé.' };
+const aVerifierAvant = (n, raison) => { if (!n.attente) { n.attente = n.groupe ? 'animateur' : 'admin'; n.raison = raison; } };   // tout jeu publié est vu par un humain avant d'etre en ligne
 const attenteCommun = n => { n.attente = n.groupe ? 'animateur' : 'admin'; n.raison = (n.raison ? n.raison + ' · ' : '') + 'niveau du jeu commun'; };
 const MSG_COMMUN = 'Ton niveau est envoyé. Une personne de Bricode (ou ton animateur) le regarde d\'abord : il rejoindra le jeu commun dès qu\'il sera validé.';
 const enLigne = n => !n.masque && !n.attente;           // visible par les autres (pas masque, pas en attente de validation)
@@ -1688,9 +1690,9 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const perso = images.length || apercu;               // l'image d'apercu est une photo possible : meme verification que les images perso
       if (perso && g && !g.prive) { n.attente = 'animateur'; n.raison = 'images perso'; }
       if (perso && !g) { const m = await modererImages(images, apercu); if (!m.ok) { n.attente = 'admin'; n.raison = m.raison; } }
-      if (n.commun) attenteCommun(n);
+      if (n.commun) attenteCommun(n); else aVerifierAvant(n, 'nouveau jeu');
       if (!ex) db.niveaux.push(n); sauver();
-      return repondre(res, 200, { id: n.id, code: n.code, maj: !!ex, attente: n.commun ? MSG_COMMUN : n.attente ? (n.attente === 'animateur' ? 'Ton animateur doit d\'abord regarder tes images : ton jeu apparaîtra dans la communauté dès qu\'il l\'aura validé.' : 'Une personne de Bricode doit d\'abord regarder tes images : ton jeu apparaîtra dans la communauté dès qu\'elle l\'aura validé.') : '' });
+      return repondre(res, 200, { id: n.id, code: n.code, maj: !!ex, attente: n.commun ? MSG_COMMUN : n.attente ? MSG_VERIF[n.attente] : '' });
     }
     if (!nivValide(b.niv)) return repondre(res, 400, { erreur: 'niveau invalide' });
     const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code: codeJeu(), pseudo: j.pseudo, groupe: j.groupe, prive: !!db.groupes.find(g => g.code === j.groupe)?.prive, titre, commun: !!b.commun,
@@ -1699,8 +1701,8 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
                        questions: (db.groupes.find(g => g.code === j.groupe)?.questions || []).map(({ id, q, r, b }) => ({ id, q, r, b })) } };   // les questions du groupe voyagent avec le jeu
     if (JSON.stringify(n.niv.params).length > 1000) n.niv.params = {};
     if (n.niv.params.message) n.niv.params.message = filtreTexte(n.niv.params.message);   // le message part sur toutes les consoles qui recuperent le jeu
-    if (n.commun) attenteCommun(n);
-    db.niveaux.push(n); sauver(); return repondre(res, 200, { id: n.id, code: n.code, attente: n.commun ? MSG_COMMUN : '' });
+    if (n.commun) attenteCommun(n); else aVerifierAvant(n, 'nouveau jeu');
+    db.niveaux.push(n); sauver(); return repondre(res, 200, { id: n.id, code: n.code, attente: n.commun ? MSG_COMMUN : MSG_VERIF[n.attente] });
   }
   if (url === '/api/signaler') {                      // un joueur signale un jeu ; 2 joueurs differents -> masque jusqu'a ce qu'un humain le regarde
     const n = db.niveaux.find(n => n.id === b.id); if (!n) return repondre(res, 404, { erreur: 'jeu introuvable' });

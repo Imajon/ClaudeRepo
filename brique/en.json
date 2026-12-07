@@ -1807,5 +1807,7 @@
   "Retenu": "Chosen",
   "Enlever": "Remove",
   "Précise": "Specify",
-  "Changer le nom du jeu (Entrée ou clic ailleurs pour enregistrer)": "Change the game’s name (Enter or click elsewhere to save)"
+  "Changer le nom du jeu (Entrée ou clic ailleurs pour enregistrer)": "Change the game’s name (Enter or click elsewhere to save)",
+  "Ton animateur doit d'abord regarder ton jeu : il apparaîtra dans la communauté dès qu'il l'aura validé.": "Your host must look at your game first: it will appear in the community as soon as they approve it.",
+  "Une personne de Bricode doit d'abord regarder ton jeu : il apparaîtra dans la communauté dès qu'elle l'aura validé.": "Someone at Bricode must look at your game first: it will appear in the community as soon as they approve it."
 }

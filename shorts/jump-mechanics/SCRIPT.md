@@ -1,20 +1,26 @@
-# Short 15 s: how jump changes game design (Bricode)
+# Short 15 s, v2: "Une règle change. Le niveau doit suivre."
+Source: campagne-mecaniques/BRIEF.md (branche origin/claude/quirky-maxwell-xmnw53, commit ad30c32).
 
-## Facts (source: brique/FICHE-JEU.md, "saut" and "mur" sections)
-- Jump height is a number in tiles; default hero = 4.5 tiles (450 px/s).
-- `en_l_air` = 0, 1 or 2 extra air jumps.
-- `saut_mural` = wall jump on/off.
-- A kid can say "jump twice as high" and only that number changes.
+## Contraintes tirées du brief
+- Cible: l'acheteur (parent, animateur), pas l'enfant. Message: "voilà ce que votre enfant va faire".
+- Vertical 9:16, SANS voix ni son, sous-titres à l'écran (brief §2; remplace la voix off de la v1 et la règle "pas de texte" du skill).
+- Changement lisible dans les 2 premières secondes.
+- Format "1 clé, 1 jeu, 1 code" (brief §0): une règle, un mini-niveau, un code de partage en fin.
+- Principe (brief §4): double saut = grotte (pensée 1 saut) trop facile à 2 sauts; îles (pensées 2 sauts) impossibles à 1 saut.
+- Pas de promesse "il apprend à coder": une action ludique.
 
-## Voice-over (English, one steady tone, ~48 words, ~13 s + pauses)
-1. HOOK: Change one number, and your whole game changes.
-2. Jump four tiles? Every gap is a puzzle.
-3. Jump nine? The puzzle vanishes.
-4. Add a double jump, and levels can climb forever.
-5. Add wall jumps, and walls become stairs.
-6. TWIST: The jump isn't a setting. It's the level design.
-7. CALLBACK: Bricode. Build yours.
+## Plan (15 s, sous-titres FR)
+| Temps | Image | Sous-titre |
+|---|---|---|
+| 0-2 s | Compteur de sauts "1" qui bascule sur "2", écran qui claque | Un seul chiffre change. |
+| 2-6 s | Grotte, 1 saut: le héros attend la scie, s'engage au décollage | 1 saut : chaque saut est un pari. |
+| 6-9 s | Même grotte, 2 sauts: il flotte par-dessus, la scie ne sert plus | 2 sauts : trop facile. |
+| 9-12 s | Îles, 2 sauts: il rebondit de chauve-souris en chauve-souris | Alors le niveau change aussi. |
+| 12-15 s | 3 s de vraie console + code K7P2QX | Un réglage. Un jeu. Un code. |
 
-## Visual idea (one bean hero, one gap, same camera language as the bridge short)
-2: hero stops at a gap, clearly too wide. 3: hero leaps over it, gap shrinks to a crack.
-4: hero hops up a tall tower. 5: hero zigzags up two walls. 7: hero lands on the Bricode console.
+## Variante de fin (test A/B, brief §8)
+A: "Un réglage. Un jeu. Un code."  B: "Il ne joue plus au jeu. Il le fait."
+
+## Faits
+- Source: brique/FICHE-JEU.md: `saut.hauteur` (cases), `saut.en_l_air` = 0, 1 ou 2.
+- Trajectoires et temps écrits à la main (brief §8): à valider avec `moteur-fiche.be` avant de prétendre "voilà exactement ce qui se passe".

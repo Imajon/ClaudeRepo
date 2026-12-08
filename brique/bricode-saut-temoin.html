@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bricode – animation témoin : le saut</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Animation témoin 9:16 (Reels / TikTok), 19 s : même niveau, un seul chiffre change (le saut). Même habillage que bricode-animation.html. */
+:root{
+  --bg:#0d1511; --panel:#14201a; --line:#26382d; --fg:#e8f3ec; --muted:#93ab9b; --gold:#c99a3c;
+  --display:'Space Grotesk',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--display);padding:20px 16px 32px}
+main{max-width:520px;margin:0 auto;display:grid;gap:14px}
+.stage{width:min(100%,calc(80vh*9/16));aspect-ratio:9/16;margin:0 auto;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0a110d}
+svg{display:block;width:100%;height:100%}
+.bar{display:flex;gap:12px;align-items:center}
+button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-width:84px;font-weight:700}
+button:hover{border-color:var(--gold)} button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
+#clock{font:500 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);margin:0}
+/* Mode capture (?capture) : la scène remplit la fenêtre, sans commandes, pour exporter les images. */
+body.cap{padding:0;overflow:hidden}
+body.cap main{max-width:none;gap:0}
+body.cap .stage{width:100vw;border:0;border-radius:0}
+body.cap .bar,body.cap .note{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage">
+  <svg id="svg" viewBox="0 0 540 960" role="img" aria-label="Animation : un même niveau joué deux fois. Avec un saut de 3 cases le héros tombe dans la lave, avec 5 cases il passe. L'enfant règle le chiffre, rejoue et réussit.">
+    <defs>
+      <linearGradient id="lavag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a45"/><stop offset="1" stop-color="#d63b1a"/></linearGradient>
+      <clipPath id="pc"><rect width="500" height="310" rx="14"/></clipPath>
+    </defs>
+    <rect width="540" height="960" fill="#0d1511"/>
+
+    <!-- Titre (3 phrases qui se relaient) -->
+    <g id="titles" font-family="Space Grotesk,sans-serif" text-anchor="middle"></g>
+
+    <!-- Deux panneaux : haut = saut 3 puis 5, bas = saut 5 (construits en JS) -->
+    <g id="panels"></g>
+
+    <!-- Pastille entre les deux panneaux -->
+    <g id="chip"><rect x="190" y="433" width="160" height="24" rx="12" fill="#14201a" stroke="#c99a3c"/>
+      <text x="270" y="449" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800" fill="#c99a3c" letter-spacing="1.5">MÊME NIVEAU</text></g>
+
+    <!-- Zone basse : phrase parent, puis curseur de réglage -->
+    <g id="cap" font-family="Space Grotesk,sans-serif" font-size="26" font-weight="700" fill="#e8f3ec" text-anchor="middle">
+      <text x="270" y="830">Votre enfant n’a jamais choisi</text><text x="270" y="866">la hauteur d’un saut.</text></g>
+    <g id="sl" opacity="0">
+      <text x="70" y="800" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800" fill="#93ab9b" letter-spacing="1.5">RÉGLAGE · SAUT DU HÉROS</text>
+      <line x1="70" y1="850" x2="470" y2="850" stroke="#26382d" stroke-width="10" stroke-linecap="round"/>
+      <line id="slf" x1="70" y1="850" x2="70" y2="850" stroke="#c99a3c" stroke-width="10" stroke-linecap="round"/>
+      <g id="ticks" fill="#0d1511"></g>
+      <circle id="thumb" cy="850" r="17" fill="#e8f3ec" stroke="#c99a3c" stroke-width="4"/>
+      <text id="bub" y="818" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="15" font-weight="800" fill="#c99a3c"></text>
+    </g>
+    <g id="cur" opacity="0"><circle r="17" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.5"/></g>
+
+    <!-- Signature discrète -->
+    <text id="sig" x="270" y="944" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800" fill="#c99a3c" letter-spacing="3" opacity=".7">BRICODE</text>
+
+    <!-- Carte de fin -->
+    <g id="end" opacity="0">
+      <rect id="endbg" width="540" height="960" fill="#0d1511" opacity="0"/>
+      <g id="e0" opacity="0"><text x="270" y="360" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" font-weight="800" fill="#c99a3c" letter-spacing="4">BRICODE</text></g>
+      <g id="e1" opacity="0"><text x="270" y="450" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="36" font-weight="700" fill="#e8f3ec">Il ne joue plus au jeu.</text></g>
+      <g id="e2" opacity="0"><text x="270" y="520" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="52" font-weight="700" fill="#c99a3c">Il le fait.</text></g>
+      <g id="e3" opacity="0"><text x="270" y="610" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" font-weight="800" fill="#7dffb0">bricode.fr</text></g>
+    </g>
+  </svg>
+  </div>
+
+  <div class="bar">
+    <button id="play" type="button">Pause</button>
+    <input id="seek" type="range" min="0" max="19" step="0.01" value="0" aria-label="Timeline">
+    <span id="clock">0:00 / 0:19</span>
+  </div>
+  <p class="note">Les deux héros suivent la même physique : seul le chiffre du saut change. Les trajectoires sont calculées, pas dessinées à la main. Export image par image : <code>?capture</code> + <code>setT(t)</code>.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2, lerp=(a,b,p)=>a+(b-a)*p;
+const T=19;
+
+/* ---------- Physique du niveau (en cases) : même niveau pour les deux panneaux ---------- */
+const CELL=40, G=14, V=3, X0=.6, GS=4, GAP=4.5, FLAG=11, DEATH=-1.6;   // gravité, vitesse, départ, début du trou, largeur du trou, drapeau, profondeur de mort
+// Calcule l'état du héros au temps tl (s) depuis le départ de l'essai, pour un saut de h cases.
+function sim(h,tl){
+  const v0=Math.sqrt(2*G*h), air=2*v0/G, tw=(GS-X0)/V, clears=V*air>=GAP;     // clears : le saut franchit le trou
+  const ud=(v0+Math.sqrt(v0*v0-2*G*DEATH))/G, tWin=tw+(FLAG-GS)/V;
+  const r={v0,air,clears,u:0,since:-1,vy:0};
+  if(tl<=0) return Object.assign(r,{x:X0,y:0,st:'idle'});
+  if(tl<tw) return Object.assign(r,{x:X0+V*tl,y:0,st:'walk'});
+  const u=tl-tw; r.u=u; r.ud=ud;
+  if(!clears && u>=ud) return Object.assign(r,{x:Math.min(GS+V*ud,GS+GAP-.4),y:DEATH,st:'dead',since:u-ud});
+  const inAir=u<air;
+  r.x=Math.min(FLAG,GS+V*u);
+  r.y=(clears&&!inAir)?0:v0*u-.5*G*u*u;
+  r.vy=v0-G*u;
+  if(!clears && r.y<0) r.x=Math.min(r.x,GS+GAP-.4);                        // il tape le bord du trou et glisse dedans
+  if(r.x>=FLAG){r.st='win';r.since=tl-tWin;r.y=0}
+  else r.st=(inAir||!clears)?'air':'walk';
+  return r;
+}
+
+/* ---------- Panneaux ---------- */
+const PN=[];
+function panelHTML(n){
+  let wave='M170 284 q11 -7 22 0'+' t22 0'.repeat(7)+' L350 284 V310 H170Z';
+  let burst='',splash='';
+  for(let i=0;i<10;i++) burst+='<circle r="3.5" fill="#c99a3c" opacity="0"/>';
+  for(let i=0;i<5;i++) splash+='<circle r="4" fill="#ff9a45" opacity="0"/>';
+  return `<g transform="translate(20 ${n?450:130})">
+  <rect width="500" height="310" rx="14" fill="#0a110d" stroke="#26382d"/>
+  <g clip-path="url(#pc)">
+    <rect x="0" y="250" width="170" height="60" fill="#1b2c22"/><rect x="0" y="250" width="170" height="6" fill="#4fb36b"/>
+    <rect x="350" y="250" width="150" height="60" fill="#1b2c22"/><rect x="350" y="250" width="150" height="6" fill="#4fb36b"/>
+    <line x1="450" y1="250" x2="450" y2="190" stroke="#e8f3ec" stroke-width="3"/>
+    <path class="flag" d="M450 190 L482 200 L450 210Z" fill="#c99a3c"/>
+    <path class="trail" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 9"/>
+    <g class="guide" opacity="0"><line stroke="#c99a3c" stroke-width="2" stroke-dasharray="5 5"/>
+      <text font-size="13" font-weight="800" fill="#c99a3c" font-family="JetBrains Mono,monospace"></text></g>
+    <g class="burst">${burst}</g>
+    <g class="hero">
+      <rect x="-14" y="-28" width="28" height="28" rx="7" fill="#7dffb0"/>
+      <circle cx="-5" cy="-17" r="4.5" fill="#fff"/><circle cx="5" cy="-17" r="4.5" fill="#fff"/>
+      <circle cx="-4" cy="-16" r="2.2" fill="#0d1511"/><circle cx="6" cy="-16" r="2.2" fill="#0d1511"/>
+    </g>
+    <path d="${wave}" fill="url(#lavag)"/>
+    <g class="splash">${splash}</g>
+  </g>
+  <text x="16" y="28" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800" fill="#93ab9b" letter-spacing="1.5">SAUT</text>
+  <text x="16" y="68" font-family="Space Grotesk,sans-serif" font-weight="700"><tspan class="num" font-size="44" fill="#c99a3c">3</tspan><tspan font-size="16" fill="#93ab9b" dx="6">cases</tspan></text>
+  <g class="ban" opacity="0"><rect x="330" y="14" width="160" height="36" rx="18"/>
+    <text x="410" y="38" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="17" font-weight="700" fill="#0d1511"></text></g>
+</g>`;
+}
+$('panels').innerHTML=panelHTML(0)+panelHTML(1);
+[...$('panels').children].forEach(g=>{
+  const q=s=>g.querySelector(s);
+  PN.push({hero:q('.hero'),trail:q('.trail'),guide:q('.guide'),flag:q('.flag'),num:q('.num'),ban:q('.ban'),
+    burst:[...q('.burst').children],splash:[...q('.splash').children]});
+});
+const X=c=>10+c*CELL, Y=c=>250-c*CELL;
+
+// Dessine un panneau : héros, trajectoire, repère de hauteur, bandeau de résultat, confettis.
+function drawPanel(n,tl,h,val){
+  const P=PN[n], s=sim(h,tl);
+  let sx=1,sy=1; if(s.st==='air'&&s.clears){sy=1+.16*Math.abs(s.vy)/s.v0;sx=1/sy}   // le héros s'étire en l'air
+  P.hero.setAttribute('transform',`translate(${X(s.x)} ${Y(s.y)}) scale(${sx} ${sy})`);
+  // trajectoire en pointillés, du décollage à la position actuelle
+  let d='';
+  if(s.u>0){
+    const end=Math.min(s.u,s.clears?s.air:s.ud);
+    for(let i=0;i<=30;i++){const w=end*i/30; d+=(i?'L':'M')+X(Math.min(GS+V*w,s.clears?99:GS+GAP-.4)).toFixed(1)+' '+Y(s.v0*w-.5*G*w*w).toFixed(1)}
+  }
+  P.trail.setAttribute('d',d);
+  // repère : la hauteur du saut en cases
+  const gl=P.guide.firstElementChild, gt=P.guide.lastElementChild;
+  P.guide.setAttribute('opacity',s.u>0?1:0);
+  gl.setAttribute('x1',X(GS)); gl.setAttribute('x2',X(GS+V*s.air)); gl.setAttribute('y1',Y(h)); gl.setAttribute('y2',Y(h));
+  gt.setAttribute('x',X(GS)+6); gt.setAttribute('y',Y(h)-7); gt.textContent=h+' cases';
+  // drapeau, bandeau, confettis, éclaboussures
+  P.flag.setAttribute('fill',s.st==='win'?'#7dffb0':'#c99a3c');
+  const fail=s.st==='dead'&&s.since>.25, ok=s.st==='win';
+  P.ban.setAttribute('opacity',fail||ok?1:0);
+  P.ban.firstElementChild.setAttribute('fill',ok?'#7dffb0':'#ff7a5a');
+  P.ban.lastElementChild.textContent=ok?'✓ Passé':'✕ Trop court';
+  const bp=s.st==='win'?seg(s.since,0,1.1):1;
+  P.burst.forEach((c,i)=>{const a=i/10*Math.PI*2, r=70*(1-Math.pow(1-bp,3));
+    c.setAttribute('cx',450+Math.cos(a)*r); c.setAttribute('cy',190+Math.sin(a)*r); c.setAttribute('opacity',s.st==='win'&&bp<1?1-bp:0)});
+  const sp=s.st==='dead'?seg(s.since,0,.7):1;
+  P.splash.forEach((c,i)=>{c.setAttribute('cx',X(s.x)+(i-2)*9*sp); c.setAttribute('cy',284-(26+8*i)*Math.sin(sp*Math.PI)); c.setAttribute('opacity',s.st==='dead'&&sp<1?1-sp:0)});
+  P.num.textContent=Math.round(val);
+}
+
+/* ---------- Titres, curseur, carte de fin ---------- */
+const TI=[{a:0,b:7.9,l1:'Même jeu.',l2:'Un seul chiffre change.'},
+          {a:7.9,b:10.4,l1:'Il teste.',l2:'Trop court ? Il règle.'},
+          {a:10.4,b:14.7,l1:'Il corrige.',l2:'Et ça passe.'}];
+TI.forEach(s=>{
+  const g=document.createElementNS(NS,'g'); g.setAttribute('opacity',0);
+  g.innerHTML=`<text x="270" y="60" font-size="42" font-weight="700" fill="#e8f3ec">${s.l1}</text><text x="270" y="98" font-size="23" font-weight="500" fill="#c99a3c">${s.l2}</text>`;
+  $('titles').appendChild(g); s.g=g;
+});
+const SL0=70, SL1=470, thumbX=v=>SL0+(v-1)/7*(SL1-SL0);                      // curseur : de 1 à 8 cases
+for(let v=1;v<=8;v++){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',thumbX(v));c.setAttribute('cy',850);c.setAttribute('r',3);$('ticks').appendChild(c)}
+
+function render(t){
+  // titres
+  TI.forEach(s=>s.g.setAttribute('opacity',Math.min(seg(t,s.a,s.a+.3),1-seg(t,s.b-.3,s.b))));
+  // valeur affichée en haut : 3, puis l'enfant la monte à 5
+  const val=lerp(3,5,ease(seg(t,8.6,10.0)));
+  // haut : essai 1 (saut 3), pause pendant le réglage, essai 2 (saut 5) ; bas : saut 5 tout du long
+  if(t<7.9) drawPanel(0,t-0.6,3,3);
+  else if(t<10.4) drawPanel(0,0,3,val);
+  else drawPanel(0,t-10.4,5,5);
+  drawPanel(1,t-0.6,5,5);
+  // pastille et phrase parent (0,3 – 7,6 s)
+  const o1=Math.min(seg(t,.3,.7),1-seg(t,7.2,7.6));
+  $('cap').setAttribute('opacity',o1); $('chip').setAttribute('opacity',Math.min(seg(t,.2,.6),1-seg(t,7.2,7.6)));
+  // curseur de réglage (7,6 – 14,6 s)
+  const so=Math.min(seg(t,7.6,8.0),1-seg(t,14.2,14.6));
+  $('sl').setAttribute('opacity',so);
+  const tx=thumbX(val);
+  $('thumb').setAttribute('cx',tx); $('slf').setAttribute('x2',tx);
+  $('bub').setAttribute('x',tx); $('bub').textContent=Math.round(val)+' cases';
+  // doigt : arrive sous le curseur, le tire de 3 à 5, repart
+  const ca=ease(seg(t,8.0,8.6)), cx=lerp(thumbX(3)+90,thumbX(val)+6,ca), cy=lerp(930,872,ca);
+  $('cur').setAttribute('transform',`translate(${cx} ${cy}) scale(${t>8.6&&t<10.1?1.25:1})`);
+  $('cur').setAttribute('opacity',seg(t,8.0,8.3)*(1-seg(t,10.2,10.6)));
+  // carte de fin (dès 14,7 s)
+  const eo=ease(seg(t,14.7,15.5));
+  $('end').setAttribute('opacity',eo>0?1:0); $('endbg').setAttribute('opacity',eo*.97);
+  [['e0',15.0],['e1',15.4],['e2',16.1],['e3',16.9]].forEach(([id,a])=>{
+    const p=ease(seg(t,a,a+.5)); $(id).setAttribute('opacity',p); $(id).setAttribute('transform',`translate(0 ${(1-p)*14})`)});
+  $('sig').setAttribute('opacity',.7*(1-eo));
+}
+
+/* ---------- Lecture ---------- */
+const q=new URLSearchParams(location.search), CAP=q.has('capture');
+let t=0, play=!CAP && !q.has('t'), last=performance.now();
+if(q.has('t')) t=clamp(+q.get('t'),0,T);
+if(CAP) document.body.classList.add('cap');
+const fmt=s=>`0:${String(Math.floor(s)).padStart(2,'0')}`;
+function sync(){render(t);$('seek').value=t;$('clock').textContent=`${fmt(t)} / ${fmt(T)}`;$('play').textContent=play?'Pause':'Lecture'}
+$('play').onclick=()=>{play=!play};
+$('seek').oninput=e=>{t=+e.target.value;play=false};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();play=!play}});
+window.setT=v=>{t=v;render(t)};                                              // pour l'export image par image
+function tick(now){const dt=(now-last)/1000;last=now;if(play){t+=Math.min(dt,.1);if(t>=T)t=0}sync();requestAnimationFrame(tick)}
+if(CAP) render(t); else requestAnimationFrame(tick);
+</script>
+</body>
+</html>

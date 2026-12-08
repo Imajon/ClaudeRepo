@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Un personnage, trois vues (v1)</title>
+<style>html,body{margin:0;background:#0d1511}svg{display:block;width:1920px;height:1080px}</style></head>
+<body><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,Arial,sans-serif"></svg>
+<script>
+/* Vidéo « un personnage, trois vues » : le robot du bestiaire vu de côté, de dessus, en isométrique.
+   window.draw(t) dessine l'image à l'instant t (secondes) ; le rendu appelle draw image par image. */
+const C = {a:'#9aa8c0', b:'#ff6060', c:'#6f7d96', w:'#ffffff', k:'#151a22', gold:'#c99a3c', ink:'#e8f3ec', mut:'#93ab9b'};
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,u)=>a+(b-a)*u, ease=u=>u*u*(3-2*u);
+const T = {intro:[0,2], side:[2,6.5], top:[6.5,11], iso:[11,15.5], outro:[15.5,19]};   // plan de la vidéo
+const DUR = 19;
+
+/* ---------- le robot de profil (grille 16x16, comme le bestiaire) ---------- */
+function robotSide(x, y, s, ph, jump, face=1){
+  const r=(cx,cy,w,h,col)=>`<rect x="${x+(face>0?cx:16-cx-w)*s}" y="${y+cy*s}" width="${w*s}" height="${h*s}" fill="${col}"/>`;
+  const lift = jump? 1.5 : 0, l1=jump?lift:Math.max(0,Math.sin(ph))*1.6, l2=jump?lift:Math.max(0,-Math.sin(ph))*1.6;
+  const px = face>0?6:4;   // les pupilles regardent devant
+  return r(7,0,2,3,C.b)+`<circle cx="${x+8*s}" cy="${y}" r="${s}" fill="${C.b}"/>`+r(2,3,12,9,C.a)+r(3,4,10,5,C.c)+r(4,5,3,3,C.w)+r(9,5,3,3,C.w)
+   +r(px,6,1,1,C.k)+r(px+5,6,1,1,C.k)+r(5,10,6,1,C.k)+r(3,12,4,3-l1,C.c)+r(9,12,4,3-l2,C.c);
+}
+
+/* ---------- scène 1 : vue de côté (boîte locale 1280x720) ---------- */
+function sceneSide(t){
+  const sc=t*220, blocks=[761,1113], g=560;   // défilement, obstacles, sol
+  let o=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3552"/><stop offset="1" stop-color="#4a7a96"/></linearGradient></defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>`;
+  for(let i=0;i<6;i++){const hx=((i*420-sc*0.35)%2100+2100)%2100-300; o+=`<path d="M${hx} ${g} Q${hx+160} ${g-190} ${hx+340} ${g} Z" fill="#2a5a56" opacity=".7"/>`;}   // collines
+  for(let i=0;i<5;i++){const cx=((i*380-sc*0.15)%1900+1900)%1900-250; o+=`<ellipse cx="${cx}" cy="${120+(i%3)*50}" rx="80" ry="26" fill="#fff" opacity=".18"/>`;}   // nuages
+  o+=`<rect y="${g}" width="1280" height="160" fill="#4a3320"/><rect y="${g}" width="1280" height="16" fill="#58b05a"/>`;
+  for(let i=0;i<12;i++){const dx=((i*130-sc)%1560+1560)%1560-140; o+=`<rect x="${dx}" y="${g+60}" width="40" height="8" fill="#3a2816"/>`;}   // détails du sol
+  const jumps=[[1.2,1.9],[2.8,3.5]]; let jy=0, inJ=false;
+  for(const [a,b] of jumps) if(t>=a&&t<=b){jy=150*Math.sin(Math.PI*(t-a)/(b-a)); inJ=true;}
+  for(const wx of blocks){const bx=wx-sc-40; o+=`<rect x="${bx}" y="${g-80}" width="80" height="80" fill="#d9a441" stroke="#8a6420" stroke-width="4"/><rect x="${bx+8}" y="${g-72}" width="64" height="8" fill="#f0c870"/>`;
+    for(let k=-1;k<=1;k++){const u=k/1, cy=g-80-70-60*(1-u*u); o+=`<circle cx="${bx+40+k*55}" cy="${cy}" r="12" fill="#ffd040" stroke="#b8860b" stroke-width="3"/>`;}}   // pièces en arc
+  o+=`<ellipse cx="420" cy="${g+4}" rx="${60-jy/5}" ry="9" fill="#000" opacity=".3"/>`+robotSide(420-64, g-120-jy, 8, t*14, inJ);
+  return o;
+}
+
+/* ---------- scène 2 : vue de dessus (labyrinthe) ---------- */
+const MAZE=["########","#....#.#","#.##.#.#","#.#....#","########"], CELL=120, MX=160, MY=60;
+const PATH=[[1,1],[4,1],[4,3],[6,3],[6,1]].map(([x,y])=>[MX+(x+.5)*CELL, MY+(y+.5)*CELL]);
+function pathAt(s){   // position le long du trajet + cap lissé (regarde un peu en avant)
+  let acc=0; const segs=[]; for(let i=0;i<PATH.length-1;i++){const [x0,y0]=PATH[i],[x1,y1]=PATH[i+1],L=Math.hypot(x1-x0,y1-y0); segs.push({x0,y0,x1,y1,L,s0:acc}); acc+=L;}
+  const at=q=>{q=clamp(q,0,acc-0.01); const sg=segs.find(z=>q>=z.s0&&q<z.s0+z.L)||segs[segs.length-1], u=(q-sg.s0)/sg.L; return {x:lerp(sg.x0,sg.x1,u),y:lerp(sg.y0,sg.y1,u),dx:(sg.x1-sg.x0)/sg.L,dy:(sg.y1-sg.y0)/sg.L};};
+  const p=at(s), n=at(s+55); const hx=p.dx+n.dx, hy=p.dy+n.dy; return {x:p.x,y:p.y,ang:Math.atan2(hy,hx)*180/Math.PI+90, total:acc};   // +90 : le sprite regarde vers le haut
+}
+function robotTop(u){   // robot vu du ciel, regarde vers le haut (y négatif)
+  const R=(x,y,w,h,col,rx=0)=>`<rect x="${x*u}" y="${y*u}" width="${w*u}" height="${h*u}" rx="${rx*u}" fill="${col}"/>`;
+  return R(-5,5,4,3,C.c,.6)+R(1,5,4,3,C.c,.6)+R(-8,-6,16,12,C.a,1.5)+R(-5.5,-5.5,11,11,C.c,1.5)+R(-4.2,-5,8.4,3,C.w,.8)+R(-2.6,-4.3,1.4,1.4,C.k)+R(1.2,-4.3,1.4,1.4,C.k)+`<circle cx="0" cy="${1.5*u}" r="${1.7*u}" fill="${C.b}"/>`;
+}
+function sceneTop(t){
+  let o=`<defs><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="1280" height="720" fill="#0e1712"/>`;
+  for(let y=0;y<5;y++)for(let x=0;x<8;x++){const w=MAZE[y][x]=='#', X=MX+x*CELL, Y=MY+y*CELL;
+    o+=w?`<rect x="${X}" y="${Y}" width="${CELL}" height="${CELL}" fill="#3a5446" stroke="#1d2e25" stroke-width="3"/><rect x="${X+8}" y="${Y+8}" width="${CELL-16}" height="${CELL-16}" fill="#46634f"/>`
+        :`<rect x="${X}" y="${Y}" width="${CELL}" height="${CELL}" fill="${(x+y)%2?'#1b2a22':'#203228'}"/>`;}
+  const gx=PATH[4][0], gy=PATH[4][1], pulse=1+0.12*Math.sin(t*6);   // la sortie
+  o+=`<circle cx="${gx}" cy="${gy}" r="${34*pulse}" fill="#ffd040" opacity=".25"/><polygon points="${gx},${gy-24} ${gx+8},${gy-8} ${gx+24},${gy-6} ${gx+12},${gy+6} ${gx+15},${gy+22} ${gx},${gy+14} ${gx-15},${gy+22} ${gx-12},${gy+6} ${gx-24},${gy-6} ${gx-8},${gy-8}" fill="#ffd040"/>`;
+  const p=pathAt(Math.max(0,t-0.3)*270);
+  o+=`<g transform="translate(${p.x} ${p.y}) rotate(${p.ang})"><polygon points="0,-30 -90,-300 90,-300" fill="url(#beam)"/>${robotTop(5.2)}</g>`;
+  return o;
+}
+
+/* ---------- scène 3 : vue isométrique ---------- */
+const TW=150, TH=75, BH=70, ICX=640, ICY=110;
+const iso=(x,y,z)=>[ICX+(x-y)*TW/2, ICY+(x+y)*TH/2-z*BH];
+const P3=[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[4,2],[5,2],[5,3],[5,4]], BLK={'1,2':.6,'2,3':.6,'4,4':.6,'1,4':.6,'0,3':.6,'3,2':.6,'4,2':.6}, Hh=(x,y)=>BLK[x+','+y]||0;
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+function box(x0,y0,x1,y1,z0,z1,top,left,right){   // un pavé : dessus, face « y+ » (gauche), face « x+ » (droite)
+  return `<polygon points="${pts([iso(x0,y0,z1),iso(x1,y0,z1),iso(x1,y1,z1),iso(x0,y1,z1)])}" fill="${top}"/>`
+   +`<polygon points="${pts([iso(x0,y1,z1),iso(x1,y1,z1),iso(x1,y1,z0),iso(x0,y1,z0)])}" fill="${left}"/>`
+   +`<polygon points="${pts([iso(x1,y0,z1),iso(x1,y1,z1),iso(x1,y1,z0),iso(x1,y0,z0)])}" fill="${right}"/>`;
+}
+function robotIso(cx,cy,z,dir){   // robot en pavés : pattes, corps, antenne, yeux sur la face où il regarde
+  const h=.25, x0=cx-h, x1=cx+h, y0=cy-h, y1=cy+h; let o='';
+  o+=box(x0+.03,y0+.03,x0+.18,y0+.18,z,z+.15,C.c,'#566379','#4a566b')+box(x1-.18,y1-.18,x1-.03,y1-.03,z,z+.15,C.c,'#566379','#4a566b');
+  o+=box(x0,y0,x1,y1,z+.15,z+.65,'#b8c4d8',C.a,'#7d8ba4');
+  o+=box(cx-.03,cy-.03,cx+.03,cy+.03,z+.65,z+.85,C.b,'#c04040','#a03030');
+  const ez0=z+.4, ez1=z+.55;   // yeux
+  if(dir=='x'){for(const [a,b] of [[y0+.07,y0+.2],[y1-.2,y1-.07]]) o+=`<polygon points="${pts([iso(x1,a,ez1),iso(x1,b,ez1),iso(x1,b,ez0),iso(x1,a,ez0)])}" fill="${C.k}"/>`;}
+  else{for(const [a,b] of [[x0+.07,x0+.2],[x1-.2,x1-.07]]) o+=`<polygon points="${pts([iso(a,y1,ez1),iso(b,y1,ez1),iso(b,y1,ez0),iso(a,y1,ez0)])}" fill="${C.k}"/>`;}
+  return o;
+}
+function sceneIso(t){
+  let o=`<rect width="1280" height="720" fill="#0e1712"/>`;
+  const q=clamp((t-0.3)/0.38,0,P3.length-1.0001), i=Math.floor(q), u=q-i, e=ease(u), A=P3[i], B=P3[i+1];
+  const rx=lerp(A[0],B[0],e)+.5, ry=lerp(A[1],B[1],e)+.5, rz=lerp(Hh(...A),Hh(...B),e)+.3*Math.sin(Math.PI*u);
+  const dir=B[0]!=A[0]?'x':'y', rk=(u<.5?A[0]+A[1]:B[0]+B[1])+.5, items=[];   // ordre de dessin = x+y
+  for(let y=0;y<6;y++)for(let x=0;x<6;x++){const h=Hh(x,y), chk=(x+y)%2;
+    items.push({k:x+y, s:box(x,y,x+1,y+1,-.25,0,chk?'#2f5440':'#2a4a38','#1b3326','#17291f')+(h?box(x,y,x+1,y+1,0,h,'#e0ae4c','#a77c2c','#8a6420'):'')});}
+  items.push({k:rk, s:`<polygon points="${pts([iso(rx-.3,ry,Hh(Math.round(rx-.5),Math.round(ry-.5))),iso(rx,ry-.3,Hh(Math.round(rx-.5),Math.round(ry-.5))),iso(rx+.3,ry,Hh(Math.round(rx-.5),Math.round(ry-.5))),iso(rx,ry+.3,Hh(Math.round(rx-.5),Math.round(ry-.5)))])}" fill="#000" opacity=".3"/>`+robotIso(rx,ry,rz,dir)});
+  items.push({k:5+4+.4, s:(()=>{const [fx,fy]=iso(5.5,4.5,0), p=1+.1*Math.sin(t*6); return `<polygon points="${fx},${fy-34*p} ${fx+30},${fy-6} ${fx},${fy+6} ${fx-30},${fy-6}" fill="#ffd040" opacity=".85"/>`;})()});   // la sortie
+  items.sort((a,b)=>a.k-b.k); return o+items.map(z=>z.s).join('');
+}
+
+/* ---------- mise en page : titres, fondus, intro, finale ---------- */
+const INFO={side:['1 / 3','Vue de côté','Comme dans Mario : on voit le robot de profil.','Il marche, il saute.'],
+            top:['2 / 3','Vue de dessus','Comme un labyrinthe regardé du ciel.','Il tourne et il avance.'],
+            iso:['3 / 3','Vue isométrique','En 3D oblique : le dessus et deux côtés.','Il saute de case en case.']};
+function frame(content,[n,title,l1,l2]){   // cadre 1920x1080 autour d'une scène locale 1280x720 (x1.5)
+  return `<g transform="translate(0 0) scale(1.5)"><svg width="1280" height="720" viewBox="0 0 1280 720" overflow="hidden">${content}</svg></g>
+  <rect width="1920" height="1080" fill="none"/><rect x="60" y="48" width="560" height="170" rx="18" fill="#0d1511" opacity=".82"/>
+  <text x="90" y="92" font-size="26" font-weight="800" fill="${C.gold}" letter-spacing="3">VUE ${n}</text>
+  <text x="90" y="148" font-size="56" font-weight="700" fill="${C.ink}">${title}</text>
+  <text x="90" y="182" font-size="24" fill="${C.mut}">${l1}</text><text x="90" y="208" font-size="24" fill="${C.mut}">${l2}</text>`;
+}
+function fade(t,[a,b]){return Math.min(clamp((t-a)/0.4),clamp((b-t)/0.4));}
+function dots(active){return [0,1,2].map(i=>`<circle cx="${910+i*50}" cy="1030" r="9" fill="${i==active?C.gold:'#33463a'}"/>`).join('');}
+function intro(t){
+  const bob=Math.sin(t*5)*8, k=ease(clamp(t/0.6));
+  let o=`<rect width="1920" height="1080" fill="#0d1511"/>${robotSide(960-192, 300+bob, 24, 0, false)}`;
+  o+=`<text x="960" y="780" font-size="84" font-weight="700" fill="${C.ink}" text-anchor="middle" opacity="${k}">Un personnage, trois vues</text>`;
+  [['De côté',0.9],['De dessus',1.2],['Isométrique',1.5]].forEach(([s,a],i)=>{o+=`<g opacity="${clamp((t-a)/0.3)}"><rect x="${430+i*370}" y="850" width="330" height="70" rx="35" fill="#1b2c22" stroke="${C.gold}" stroke-width="2"/><text x="${595+i*370}" y="896" font-size="32" fill="${C.ink}" text-anchor="middle">${s}</text></g>`;});
+  return o;
+}
+function outro(t){
+  const lt=(t-T.outro[0]), k=ease(clamp(lt/0.5));
+  let o=`<rect width="1920" height="1080" fill="#0d1511"/><text x="960" y="170" font-size="64" font-weight="700" fill="${C.ink}" text-anchor="middle">Le même robot, trois façons de le voir</text>`;
+  const scenes=[[sceneSide,'De côté',lt%4],[sceneTop,'De dessus',lt%4.2],[sceneIso,'Isométrique',lt%3.7]];   // chaque scène tourne en boucle
+  scenes.forEach(([f,name,tl],i)=>{const x=60+i*620, y=330;
+    o+=`<g opacity="${clamp(k*3-i*0.6)}"><svg x="${x}" y="${y}" width="580" height="326" viewBox="0 0 1280 720" overflow="hidden">${f(tl)}</svg><rect x="${x}" y="${y}" width="580" height="326" fill="none" stroke="${C.gold}" stroke-width="3"/>
+    <text x="${x+290}" y="${y+390}" font-size="40" font-weight="700" fill="${C.ink}" text-anchor="middle">${name}</text></g>`;});
+  o+=`<text x="960" y="900" font-size="34" fill="${C.mut}" text-anchor="middle" opacity="${clamp((lt-1.5)/0.5)}">Décris ton jeu, choisis ta vue, joue sur la console.</text><text x="960" y="960" font-size="42" font-weight="800" fill="${C.gold}" text-anchor="middle" opacity="${clamp((lt-2)/0.5)}">bricode.fr</text>`;
+  return o;
+}
+window.DUR=DUR;
+window.draw=function(t){
+  let o='';
+  if(t<T.side[0]) o=intro(t);
+  else if(t<T.top[0]) o=`<rect width="1920" height="1080" fill="#0d1511"/><g opacity="${fade(t,T.side)}">${frame(sceneSide(t-T.side[0]),INFO.side)}${dots(0)}</g>`;
+  else if(t<T.iso[0]) o=`<rect width="1920" height="1080" fill="#0d1511"/><g opacity="${fade(t,T.top)}">${frame(sceneTop(t-T.top[0]),INFO.top)}${dots(1)}</g>`;
+  else if(t<T.outro[0]) o=`<rect width="1920" height="1080" fill="#0d1511"/><g opacity="${fade(t,T.iso)}">${frame(sceneIso(t-T.iso[0]),INFO.iso)}${dots(2)}</g>`;
+  else o=outro(t);
+  document.getElementById('svg').innerHTML=o;
+};
+draw(+new URLSearchParams(location.search).get('t')||0);
+</script></body></html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bricode – animation cartoon : 2 niveaux, 2 règles de saut</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Animation cartoon 9:16, 29 s : 2 niveaux (grotte A, îles B) x 2 règles (1 saut / 2 sauts) = 4 jeux. Même habillage que bricode-animation.html. */
+:root{
+  --bg:#0d1511; --panel:#14201a; --line:#26382d; --fg:#e8f3ec; --muted:#93ab9b; --gold:#c99a3c;
+  --display:'Space Grotesk',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--display);padding:20px 16px 32px}
+main{max-width:520px;margin:0 auto;display:grid;gap:14px}
+.stage{width:min(100%,calc(80vh*9/16));aspect-ratio:9/16;margin:0 auto;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0a110d}
+svg{display:block;width:100%;height:100%}
+.bar{display:flex;gap:12px;align-items:center}
+button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-width:84px;font-weight:700}
+button:hover{border-color:var(--gold)} button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
+#clock{font:500 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);margin:0}
+/* Mode capture (?capture) : la scène remplit la fenêtre, sans commandes, pour exporter les images. */
+body.cap{padding:0;overflow:hidden}
+body.cap main{max-width:none;gap:0}
+body.cap .stage{width:100vw;border:0;border-radius:0}
+body.cap .bar,body.cap .note{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage">
+  <svg id="svg" viewBox="0 0 540 960" role="img" aria-label="Animation cartoon : une grotte de précision jouée avec un saut puis avec deux sauts, puis des îles du ciel jouées avec un saut puis avec deux sauts. Un tableau résume les quatre jeux obtenus.">
+    <defs>
+      <clipPath id="vp"><rect width="500" height="440" rx="16"/></clipPath>
+      <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a6b"/><stop offset="1" stop-color="#150e2b"/></linearGradient>
+      <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bbcff"/><stop offset="1" stop-color="#e3f7ff"/></linearGradient>
+    </defs>
+    <rect width="540" height="960" fill="#0d1511"/>
+    <g id="titles" font-family="Space Grotesk,sans-serif" text-anchor="middle"></g>
+
+    <!-- Fenêtre de jeu 500 x 440 -->
+    <g transform="translate(20 120)">
+      <g clip-path="url(#vp)">
+        <g id="wA"><rect width="500" height="440" fill="url(#gA)"/><g id="bgA"></g><g id="fgA"></g></g>
+        <g id="wB"><rect width="500" height="440" fill="url(#gB)"/><g id="bgB"></g><g id="fgB"></g></g>
+        <rect id="wipe" width="500" height="440" fill="#1b1230" opacity="0"/>
+      </g>
+      <rect width="500" height="440" rx="16" fill="none" stroke="#26382d" stroke-width="2"/>
+      <g id="chip"><rect x="12" y="12" width="104" height="32" rx="16" fill="#1b1230" stroke="#c99a3c" stroke-width="2"/>
+        <text id="chipt" x="64" y="33" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" font-weight="800" fill="#c99a3c" letter-spacing="1"></text></g>
+    </g>
+
+    <!-- Tableau : 2 niveaux x 2 règles (construit en JS) -->
+    <g id="matrix"></g>
+
+    <text id="sig" x="270" y="944" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800" fill="#c99a3c" letter-spacing="3" opacity=".7">BRICODE</text>
+
+    <!-- Carte de fin -->
+    <g id="end" opacity="0">
+      <rect id="endbg" width="540" height="960" fill="#0d1511" opacity="0"/>
+      <g id="e0" opacity="0"><text x="270" y="320" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" font-weight="800" fill="#c99a3c" letter-spacing="4">BRICODE</text></g>
+      <g id="e1" opacity="0"><text x="270" y="410" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="38" font-weight="700" fill="#e8f3ec">Une règle change.</text></g>
+      <g id="e2" opacity="0"><text x="270" y="464" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="38" font-weight="700" fill="#c99a3c">Le niveau doit suivre.</text></g>
+      <g id="e3" opacity="0"><text x="270" y="560" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="28" font-weight="500" fill="#e8f3ec">Il ne joue plus au jeu.</text>
+        <text x="270" y="618" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="48" font-weight="700" fill="#c99a3c">Il le fait.</text></g>
+      <g id="e4" opacity="0"><text x="270" y="700" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" font-weight="800" fill="#7dffb0">bricode.fr</text></g>
+    </g>
+  </svg>
+  </div>
+
+  <div class="bar">
+    <button id="play" type="button">Pause</button>
+    <input id="seek" type="range" min="0" max="29" step="0.01" value="0" aria-label="Timeline">
+    <span id="clock">0:00 / 0:29</span>
+  </div>
+  <p class="note">Les trajectoires sont écrites à la main pour chaque règle (1 saut ≈ 100 px de haut et 150 px de long ; le 2ᵉ saut repart du sommet du 1ᵉʳ). Export image par image : <code>?capture</code> + <code>setT(t)</code>.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2, lerp=(a,b,p)=>a+(b-a)*p;
+const T=29, OL='#1b1230', J=100;                                  // OL : couleur des contours cartoon ; J : hauteur d'un saut (px)
+
+/* ---------- Trajectoires (px, y vers le bas) ----------
+   WALK/JUMP : arc de parabole de (x0,y0) à (x1,y1), ap = hauteur d'arc au-dessus de la droite ; UP : montée freinée (1ᵉʳ saut) ;
+   FALL : chute accélérée. Le 2ᵉ saut = un JUMP qui commence où finit le UP (le sommet). pop : le héros réapparaît (essai suivant). */
+const WALK=(a,b,x0,y0,x1,y1)=>({a,b,x0,y0,x1,y1,ap:0,k:'jump'});
+const JUMP=(a,b,x0,y0,x1,y1,ap)=>({a,b,x0,y0,x1,y1,ap:ap===undefined?J-(y0-y1)/2:ap,k:'jump'});
+const UP=(a,b,x0,y0,x1,y1)=>({a,b,x0,y0,x1,y1,ap:0,k:'up'});
+const FALL=(a,b,x0,y0,x1,y1)=>({a,b,x0,y0,x1,y1,ap:0,k:'fall'});
+function pos(P,tl){
+  let x=P.start.x,y=P.start.y;
+  if(tl<=0) return {x,y};
+  for(const g of P.segs){
+    if(tl<g.a) break;
+    const s=clamp((tl-g.a)/(g.b-g.a));
+    x=lerp(g.x0,g.x1,s);
+    y=g.k==='up'?g.y0+(g.y1-g.y0)*(1-Math.pow(1-s,2)):g.k==='fall'?g.y0+(g.y1-g.y0)*s*s:lerp(g.y0,g.y1,s)-4*g.ap*s*(1-s);
+    if(tl<g.b) break;
+  }
+  return {x,y};
+}
+
+// Niveau A (grotte, pensé pour 1 saut). A1 : 1 saut, il attend les scies. A2 : 2 sauts, il passe sans attendre et se rattrape en l'air.
+const A1={start:{x:150,y:360},end:5.5,segs:[
+  WALK(0,.6,150,360,240,360), JUMP(.6,1.3,240,360,392,310), WALK(1.3,1.6,392,310,442,310),
+  JUMP(2.0,2.7,442,310,592,260), WALK(2.7,3.0,592,260,642,260),
+  JUMP(3.3,4.0,642,260,792,210), WALK(4.0,4.3,792,210,842,210),
+  JUMP(4.4,5.1,842,210,992,210,100), WALK(5.1,5.5,992,210,1040,210)]};
+const A2={start:{x:150,y:360},end:4.1,segs:[
+  WALK(0,.4,190,360,240,360),
+  UP(.4,.7,240,360,290,260), FALL(.7,.9,290,260,335,330), JUMP(.9,1.35,335,330,400,310,90),        // trop court : le 2ᵉ saut le sauve
+  UP(1.4,1.7,400,310,455,215), JUMP(1.7,2.15,455,215,595,260,122),
+  UP(2.2,2.5,595,260,655,165), JUMP(2.5,2.95,655,165,795,210,122),
+  UP(3.0,3.3,795,210,860,120), JUMP(3.3,3.75,860,120,990,210,110), WALK(3.75,4.1,990,210,1040,210)],
+  rings:[{t:.9,x:335,y:330},{t:1.7,x:455,y:215},{t:2.5,x:655,y:165},{t:3.3,x:860,y:120}],stomps:[]};
+// Niveau B (îles, pensé pour 2 sauts). B1 : 1 saut, il tombe. B2 : 2 sauts, il rebondit sur les chauves-souris.
+const B1={start:{x:90,y:330},fail:3.7,segs:[
+  WALK(0,.6,90,330,190,330), JUMP(.6,1.4,190,330,335,330,100), FALL(1.4,1.9,335,330,350,520),
+  Object.assign(WALK(2.1,2.6,90,330,190,330),{pop:1}), JUMP(2.6,3.4,190,330,335,330,100), FALL(3.4,3.9,335,330,350,520)]};
+const B2={start:{x:90,y:330},end:5.4,segs:[
+  WALK(0,.5,90,330,190,330),
+  UP(.5,.8,190,330,250,230), JUMP(.8,1.35,250,230,340,160,65), JUMP(1.35,1.95,340,160,485,300,150),
+  UP(2.05,2.35,485,300,545,200), JUMP(2.35,2.9,545,200,705,150,75), JUMP(2.9,3.5,705,150,850,270,140),
+  UP(3.6,3.9,850,270,910,170), JUMP(3.9,4.45,910,170,1065,120,75), JUMP(4.45,5.05,1065,120,1210,240,140),
+  WALK(5.05,5.4,1210,240,1270,240)],
+  rings:[{t:.8,x:250,y:230},{t:2.35,x:545,y:200},{t:3.9,x:910,y:170}],
+  stomps:[{t:1.35,x:340,y:160},{t:2.9,x:705,y:150},{t:4.45,x:1065,y:120}]};
+const BATS=[{x:340,y:172},{x:705,y:162},{x:1065,y:132}];
+const STARS=[1.1,1.65,2.65,3.2,4.2,4.75].map(t=>Object.assign({t},pos(B2,t)));              // étoiles posées sur la trajectoire à 2 sauts
+const SAWS=[{x:515,t0:2.35},{x:715,t0:3.65}];                                                // scies : bas de course à t0 (niveau A, essai à 1 saut)
+const sawY=(S,tl)=>235+85*Math.cos(2*Math.PI*(tl-S.t0)/2.4);
+
+/* ---------- Dessin des mondes ---------- */
+const star=(s=1)=>`<path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3Z" transform="scale(${s})" fill="#ffd34d" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const tooth=(r1,r2,n)=>{let d='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n,r=i%2?r2:r1;d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}return d+'Z'};
+const slab=(x,y,w,h=42)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#6d5fa8" stroke="${OL}" stroke-width="3.5"/><rect x="${x+4}" y="${y+4}" width="${w-8}" height="8" rx="4" fill="#a898e8"/>`;
+const HERO=`<g class="hero"><g class="hs">
+  <ellipse cx="0" cy="-15" rx="17" ry="15" fill="#7dffb0" stroke="${OL}" stroke-width="3"/>
+  <ellipse cx="0" cy="-9" rx="10" ry="7" fill="#c8ffe0"/>
+  <circle cx="-8" cy="-27" r="7.5" fill="#fff" stroke="${OL}" stroke-width="2.5"/><circle cx="8" cy="-27" r="7.5" fill="#fff" stroke="${OL}" stroke-width="2.5"/>
+  <circle class="pl" cx="-6" cy="-27" r="3.3" fill="${OL}"/><circle class="pr" cx="10" cy="-27" r="3.3" fill="${OL}"/>
+  <path d="M-6 -12 q6 5 12 0" fill="none" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>
+</g></g>`;
+const RINGS=[0,1,2,3].map(()=>`<g class="ring" opacity="0"><circle r="10" fill="none" stroke="${OL}" stroke-width="7"/><circle r="10" fill="none" stroke="#ffd34d" stroke-width="3.5"/></g>`).join('');
+const PARTS=Array.from({length:24},()=>`<circle class="pt" r="4.5" fill="#ffd34d" stroke="${OL}" stroke-width="2" opacity="0"/>`).join('');   // éclats : 3 écrasements x 8, ou confettis du but
+const bat=(i)=>`<g class="bat"><g class="wl"><path d="M-6 0 Q-24 -16 -34 -2 Q-24 2 -20 10 Q-14 4 -6 8Z" fill="#7a58d6" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/></g>
+  <g class="wr"><path d="M6 0 Q24 -16 34 -2 Q24 2 20 10 Q14 4 6 8Z" fill="#7a58d6" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/></g>
+  <ellipse cx="0" cy="3" rx="13" ry="12" fill="#8d6ae8" stroke="${OL}" stroke-width="3"/>
+  <path d="M-9 -7 l-2 -9 l7 5Z M9 -7 l2 -9 l-7 5Z" fill="#8d6ae8" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="-4.5" cy="1" r="3.4" fill="#fff"/><circle cx="4.5" cy="1" r="3.4" fill="#fff"/><circle cx="-4" cy="1.5" r="1.5" fill="${OL}"/><circle cx="5" cy="1.5" r="1.5" fill="${OL}"/></g>`;
+
+// Monde A : la grotte (stalactites en fond, dalles, pointes, scies sur rails, porte)
+let bgA='<rect y="0" width="900" height="34" fill="#271a4d" stroke="'+OL+'" stroke-width="3"/>';
+for(let i=0;i<14;i++){const x=i*70+10,h=38+((i*37)%46);bgA+=`<path d="M${x} 32 L${x+30} 32 L${x+15} ${32+h}Z" fill="#33235f" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`}
+for(let i=0;i<7;i++) bgA+=`<circle cx="${60+i*130}" cy="${250+((i*53)%120)}" r="${6+(i%3)*3}" fill="#7dffb0" opacity=".18"/>`;
+let fgA=`<path d="M-60 360 H250 V470 H-60Z" fill="#4b3f80" stroke="${OL}" stroke-width="3.5"/><rect x="-60" y="360" width="310" height="9" fill="#8b7bd0"/>`;
+fgA+=slab(380,310,70)+slab(570,260,70)+slab(780,210,70);
+fgA+=`<path d="M980 210 H1120 V470 H980Z" fill="#4b3f80" stroke="${OL}" stroke-width="3.5"/><rect x="980" y="210" width="140" height="9" fill="#8b7bd0"/>`;
+let sp='M250 440';for(let x=250;x<980;x+=26)sp+=` L${x+13} 392 L${x+26} 440`;
+fgA+=`<path d="${sp} V470 H250Z" fill="#c4c9d6" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`;
+SAWS.forEach(S=>{fgA+=`<line x1="${S.x}" y1="100" x2="${S.x}" y2="345" stroke="${OL}" stroke-width="5" stroke-linecap="round" opacity=".55"/>`});
+fgA+=`<g transform="translate(1040 210)"><path d="M-22 0 V-40 a22 22 0 0 1 44 0 V0Z" fill="#c99a3c" stroke="${OL}" stroke-width="3.5"/><circle cx="11" cy="-20" r="3.5" fill="${OL}"/></g>`;
+fgA+=`<g id="sawsA">${SAWS.map(()=>`<g class="saw"><path d="${tooth(25,18,10)}" fill="#d9deea" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/><circle r="6" fill="#8892a6" stroke="${OL}" stroke-width="2.5"/></g>`).join('')}</g>`;
+fgA+=`<g class="rings">${RINGS}</g><g class="parts">${PARTS}</g>${HERO}`;
+$('bgA').innerHTML=bgA; $('fgA').innerHTML=fgA;
+
+// Monde B : les îles du ciel (soleil et nuages en fond, îles, drapeau, chauves-souris, étoiles)
+let bgB=`<circle cx="400" cy="80" r="40" fill="#ffe27a" stroke="${OL}" stroke-width="3.5"/>`;
+[[40,300,1],[260,360,.8],[480,320,1.1],[700,380,.9],[160,120,.7],[560,150,.8]].forEach(([x,y,s])=>{
+  bgB+=`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"><path d="M-46 0 a20 20 0 0 1 12 -18 a26 26 0 0 1 48 -4 a20 20 0 0 1 36 14 a14 14 0 0 1 0 8Z"/></g>`});
+const isle=(x0,x1,top)=>{const m=(x0+x1)/2,w=x1-x0;
+  return `<path d="M${x0} ${top+8} H${x1} L${x1-w*.18} ${top+60} L${m} ${top+116} L${x0+w*.18} ${top+60}Z" fill="#a8744d" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/><rect x="${x0-4}" y="${top}" width="${w+8}" height="16" rx="8" fill="#5fcf6e" stroke="${OL}" stroke-width="3.5"/>`};
+let fgB=isle(-60,220,330)+isle(450,560,300)+isle(800,920,270)+isle(1160,1330,240);
+fgB+=`<line x1="1270" y1="240" x2="1270" y2="180" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><path class="flag" d="M1270 180 l34 12 l-34 12Z" fill="#ff6b4a" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`;
+fgB+=`<g id="starsB">${STARS.map(()=>`<g class="st">${star(1)}</g>`).join('')}</g><g id="batsB">${BATS.map((b,i)=>bat(i)).join('')}</g>`;
+fgB+=`<g class="rings">${RINGS}</g><g class="parts">${PARTS}</g>${HERO}`;
+$('bgB').innerHTML=bgB; $('fgB').innerHTML=fgB;
+
+// Références dynamiques de chaque monde
+const grab=(id,W)=>{const g=$(id),q=s=>g.querySelector(s),qa=s=>[...g.querySelectorAll(s)];
+  return {g,bg:$(id==='wA'?'bgA':'bgB'),fg:$(id==='wA'?'fgA':'fgB'),W,hero:q('.hero'),hs:q('.hs'),pl:q('.pl'),pr:q('.pr'),rings:qa('.ring'),parts:qa('.pt'),
+    saws:qa('.saw'),bats:qa('.bat'),stars:qa('.st'),flag:q('.flag')}};
+const WA=grab('wA',1180), WB=grab('wB',1400);
+
+// Pose, étirement et regard du héros pour la trajectoire P au temps tl.
+function heroDraw(E,P,tl,camX){
+  const p=pos(P,tl), a=pos(P,tl-.03), b=pos(P,tl+.03);
+  let vx=(b.x-a.x)/.06, vy=(b.y-a.y)/.06; if(Math.abs(vx)>900||Math.abs(vy)>900){vx=0;vy=0}
+  let sx=1,sy=1;
+  const st=Math.min(1,Math.hypot(vx*.3,vy)/320); sy=1+.22*st; sx=1/sy;                                // étiré en vol
+  P.segs.forEach(g=>{if(g.k!=='up'&&tl>=g.b&&tl<g.b+.12&&g.k!=='fall'){const s=1-(tl-g.b)/.12; sy*=1-.22*s; sx*=1+.22*s}});   // écrasé à l'atterrissage
+  if(Math.abs(vx)<5&&Math.abs(vy)<5) sy*=1+.03*Math.sin(tl*9);                                          // respiration à l'arrêt
+  let pop=1; P.segs.forEach(g=>{if(g.pop&&tl>=g.a&&tl<g.a+.2) pop=ease(seg(tl,g.a,g.a+.2))});
+  E.hero.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${pop})`);
+  E.hs.setAttribute('transform',`scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
+  const dx=clamp(vx/200,-1,1)*2.6, dy=clamp(vy/300,-1,1)*2.6;
+  E.pl.setAttribute('cx',-6+dx);E.pl.setAttribute('cy',-27+dy);E.pr.setAttribute('cx',10+dx-2);E.pr.setAttribute('cy',-27+dy);
+  return p;
+}
+// Anneaux du 2ᵉ saut, éclats des écrasements, confettis du but
+function fx(E,P,tl,goalX,goalY){
+  E.rings.forEach((c,i)=>{const r=P.rings&&P.rings[i], k=r?(tl-r.t)/.45:-1;
+    if(r){c.setAttribute('transform',`translate(${r.x} ${r.y-8}) scale(${1+2.4*clamp(k)})`)}
+    c.setAttribute('opacity',k>=0&&k<1?1-k:0)});
+  E.parts.forEach(c=>c.setAttribute('opacity',0));
+  (P.stomps||[]).forEach((s,j)=>{const k=(tl-s.t)/.55; if(k<0||k>=1) return;
+    for(let i=0;i<8;i++){const c=E.parts[j*8+i],a=i/8*Math.PI*2,r=44*(1-Math.pow(1-k,3));
+      c.setAttribute('cx',s.x+Math.cos(a)*r);c.setAttribute('cy',s.y+10+Math.sin(a)*r);c.setAttribute('opacity',1-k)}});
+  if(P.end!==undefined){const k=(tl-P.end)/1.1; if(k>=0&&k<1) for(let i=0;i<10;i++){const c=E.parts[i],a=i/10*Math.PI*2,r=60*(1-Math.pow(1-k,3));
+      c.setAttribute('cx',goalX+Math.cos(a)*r);c.setAttribute('cy',goalY+Math.sin(a)*r);c.setAttribute('opacity',1-k)}}
+}
+
+/* ---------- Scènes ---------- */
+// id, début, fin, début de la trajectoire, monde, règle, trajectoire, instant du verdict
+const SC=[{a:.5,b:6.9,t0:.5,W:WA,rule:1,P:A1,v:6.0},{a:6.9,b:12.0,t0:7.1,W:WA,rule:2,P:A2,v:11.2},
+          {a:12.0,b:16.6,t0:12.2,W:WB,rule:1,P:B1,v:16.0},{a:16.6,b:22.2,t0:16.8,W:WB,rule:2,P:B2,v:22.2}];
+const TI=[{a:0,b:6.9,l1:'Niveau A : la grotte.',l2:'Pensé pour 1 saut.'},
+          {a:6.9,b:12.0,l1:'Même grotte, 2 sauts.',l2:'Plus de pari, plus de jeu.'},
+          {a:12.0,b:16.6,l1:'Niveau B : les îles.',l2:'Avec 1 saut : impossible.'},
+          {a:16.6,b:22.2,l1:'Mêmes îles, 2 sauts.',l2:'On rebondit. On enchaîne.'},
+          {a:22.2,b:24.5,l1:'La règle et le niveau',l2:'forment un seul jeu.'}];
+TI.forEach(s=>{
+  const g=document.createElementNS(NS,'g'); g.setAttribute('opacity',0);
+  g.innerHTML=`<text x="270" y="58" font-size="37" font-weight="700" fill="#e8f3ec">${s.l1}</text><text x="270" y="96" font-size="22" font-weight="500" fill="#c99a3c">${s.l2}</text>`;
+  $('titles').appendChild(g); s.g=g;
+});
+
+/* ---------- Tableau 2 niveaux x 2 règles ---------- */
+const CELLS=[{r:0,c:0,ok:1,v:'Précision',s:'chaque saut est un pari'},{r:0,c:1,ok:0,v:'Trop facile',s:'plus aucun risque'},
+             {r:1,c:0,ok:0,v:'Impossible',s:'les îles sont trop loin'},{r:1,c:1,ok:1,v:'Liberté',s:'on rebondit, on enchaîne'}];
+let mx=`<text x="216" y="600" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" font-weight="800" fill="#93ab9b" letter-spacing="1.5">1 SAUT</text>
+        <text x="420" y="600" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" font-weight="800" fill="#93ab9b" letter-spacing="1.5">2 SAUTS</text>`;
+[['A','la grotte'],['B','les îles']].forEach(([l,n],r)=>{const y=612+r*128;
+  mx+=`<text x="20" y="${y+62}" font-family="Space Grotesk,sans-serif" font-size="38" font-weight="700" fill="#c99a3c">${l}</text><text x="20" y="${y+84}" font-family="Space Grotesk,sans-serif" font-size="14" fill="#93ab9b">${n}</text>`});
+CELLS.forEach((c,i)=>{const x=118+c.c*204,y=612+c.r*128;
+  mx+=`<g id="cell${i}"><rect class="cb" x="${x}" y="${y}" width="196" height="116" rx="14" fill="#101a14" stroke="#26382d" stroke-width="2.5"/>
+   <text class="cq" x="${x+98}" y="${y+72}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="38" font-weight="700" fill="#26382d">?</text>
+   <g class="cv" opacity="0"><text x="${x+98}" y="${y+56}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="24" font-weight="700" fill="#e8f3ec">${(c.ok?'✓ ':'✕ ')+c.v}</text>
+   <text x="${x+98}" y="${y+84}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="14" fill="#93ab9b">${c.s}</text></g></g>`});
+$('matrix').innerHTML=mx;
+const CE=CELLS.map((c,i)=>{const g=$('cell'+i);return {cb:g.querySelector('.cb'),cq:g.querySelector('.cq'),cv:g.querySelector('.cv')}});
+
+/* ---------- Rendu ---------- */
+function render(t){
+  TI.forEach(s=>s.g.setAttribute('opacity',Math.min(seg(t,s.a,s.a+.3),1-seg(t,s.b-.3,s.b))));
+  // scène active : t < 22,2 ; ensuite on garde la dernière image du monde B
+  let k=0; SC.forEach((s,i)=>{if(t>=s.a) k=i});
+  const S=SC[k], tl=t-S.t0, E=S.W, P=S.P;
+  WA.g.setAttribute('display',E===WA?'':'none'); WB.g.setAttribute('display',E===WB?'':'none');
+  const p=heroDraw(E,P,tl,0);
+  const camX=clamp(p.x-170,0,E.W-500);
+  E.fg.setAttribute('transform',`translate(${-camX.toFixed(1)} 0)`);
+  E.bg.setAttribute('transform',`translate(${(-camX*.3).toFixed(1)} 0)`);
+  if(E===WA){
+    E.saws.forEach((g,i)=>{const sw=SAWS[i]; g.setAttribute('transform',`translate(${sw.x} ${sawY(sw,P===A1?tl:tl+9).toFixed(1)}) rotate(${(tl*420).toFixed(0)})`)});
+    fx(E,P,tl,1040,170);
+  }else{
+    E.bats.forEach((g,i)=>{const b=BATS[i], st=P===B2?B2.stomps[i]:null, d=st?clamp((tl-st.t)/.25):0, fl=.55+.45*Math.sin(t*16+i*2);
+      g.setAttribute('transform',`translate(${b.x} ${(b.y+3*Math.sin(t*5+i)).toFixed(1)}) scale(${1-d} ${1-d}) rotate(${d*200})`);
+      g.querySelector('.wl').setAttribute('transform',`scale(1 ${fl.toFixed(2)})`); g.querySelector('.wr').setAttribute('transform',`scale(1 ${fl.toFixed(2)})`)});
+    E.stars.forEach((g,i)=>{const s=STARS[i], got=P===B2&&tl>=s.t; g.setAttribute('transform',`translate(${s.x} ${(s.y-30+3*Math.sin(t*4+i)).toFixed(1)}) rotate(${(t*60+i*40)%360})`); g.setAttribute('opacity',got?0:1)});
+    E.flag.setAttribute('fill',P===B2&&tl>=P.end?'#7dffb0':'#ff6b4a');
+    fx(E,P,tl,1270,190);
+  }
+  // fondu entre les scènes
+  let wp=0; SC.forEach((s,i)=>{if(i>0) wp=Math.max(wp,1-Math.abs(t-s.a)/.3)}); $('wipe').setAttribute('opacity',clamp(wp));
+  $('chipt').textContent=S.rule===1?'1 SAUT':'2 SAUTS';
+  // tableau : case active, verdict
+  CELLS.forEach((c,i)=>{const s=SC[i], act=t>=s.a&&t<s.b, done=t>=s.v, pv=ease(seg(t,s.v,s.v+.35));
+    const col=c.ok?'#7dffb0':'#ff7a5a';
+    CE[i].cb.setAttribute('stroke',done?col:(act?'#c99a3c':'#26382d')); CE[i].cb.setAttribute('fill',done?(c.ok?'#12301f':'#331510'):'#101a14');
+    CE[i].cb.setAttribute('stroke-width',act&&!done?4:2.5);
+    CE[i].cq.setAttribute('opacity',done?0:1); CE[i].cq.setAttribute('fill',act?'#c99a3c':'#26382d');
+    CE[i].cv.setAttribute('opacity',pv); CE[i].cv.setAttribute('transform',`translate(0 ${(1-pv)*8})`)});
+  // carte de fin
+  const eo=ease(seg(t,24.5,25.3));
+  $('end').setAttribute('opacity',eo>0?1:0); $('endbg').setAttribute('opacity',eo*.97);
+  [['e0',24.9],['e1',25.3],['e2',26.0],['e3',27.0],['e4',28.0]].forEach(([id,a])=>{
+    const q=ease(seg(t,a,a+.5)); $(id).setAttribute('opacity',q); $(id).setAttribute('transform',`translate(0 ${(1-q)*14})`)});
+  $('sig').setAttribute('opacity',.7*(1-eo));
+}
+
+/* ---------- Lecture ---------- */
+const q=new URLSearchParams(location.search), CAP=q.has('capture');
+let t=0, play=!CAP && !q.has('t'), last=performance.now();
+if(q.has('t')) t=clamp(+q.get('t'),0,T);
+if(CAP) document.body.classList.add('cap');
+const fmt=s=>`0:${String(Math.floor(s)).padStart(2,'0')}`;
+function sync(){render(t);$('seek').value=t;$('clock').textContent=`${fmt(t)} / ${fmt(T)}`;$('play').textContent=play?'Pause':'Lecture'}
+$('play').onclick=()=>{play=!play};
+$('seek').oninput=e=>{t=+e.target.value;play=false};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();play=!play}});
+window.setT=v=>{t=v;render(t)};                                              // pour l'export image par image
+function tick(now){const dt=(now-last)/1000;last=now;if(play){t+=Math.min(dt,.1);if(t>=T)t=0}sync();requestAnimationFrame(tick)}
+if(CAP) render(t); else requestAnimationFrame(tick);
+</script>
+</body>
+</html>

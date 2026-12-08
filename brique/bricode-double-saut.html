@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bricode – animation : le double saut (la tour)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Animation 9:16, 24 s : un saut de plus change le jeu (la tour). Même habillage que bricode-animation.html. */
+:root{
+  --bg:#0d1511; --panel:#14201a; --line:#26382d; --fg:#e8f3ec; --muted:#93ab9b; --gold:#c99a3c;
+  --display:'Space Grotesk',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--display);padding:20px 16px 32px}
+main{max-width:520px;margin:0 auto;display:grid;gap:14px}
+.stage{width:min(100%,calc(80vh*9/16));aspect-ratio:9/16;margin:0 auto;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0a110d}
+svg{display:block;width:100%;height:100%}
+.bar{display:flex;gap:12px;align-items:center}
+button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-width:84px;font-weight:700}
+button:hover{border-color:var(--gold)} button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
+#clock{font:500 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);margin:0}
+/* Mode capture (?capture) : la scène remplit la fenêtre, sans commandes, pour exporter les images. */
+body.cap{padding:0;overflow:hidden}
+body.cap main{max-width:none;gap:0}
+body.cap .stage{width:100vw;border:0;border-radius:0}
+body.cap .bar,body.cap .note{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage">
+  <svg id="svg" viewBox="0 0 540 960" role="img" aria-label="Animation : une tour de plateformes jouée avec un saut puis avec deux sauts. Avec un saut le héros suit le chemin en zigzag, avec deux sauts il monte tout droit. On retire les marches : avec un seul saut le niveau devient impossible.">
+    <defs><clipPath id="pc"><rect width="250" height="630" rx="14"/></clipPath></defs>
+    <rect width="540" height="960" fill="#0d1511"/>
+    <g id="titles" font-family="Space Grotesk,sans-serif" text-anchor="middle"></g>
+    <g id="panels"></g>
+
+    <!-- Légendes sous les panneaux -->
+    <g id="c1" font-family="Space Grotesk,sans-serif" font-size="20" font-weight="700" fill="#e8f3ec" text-anchor="middle" opacity="0">
+      <text x="140" y="812">On suit le chemin.</text><text x="400" y="812">On invente le sien.</text></g>
+    <g id="c2" font-family="Space Grotesk,sans-serif" font-size="26" font-weight="700" fill="#e8f3ec" text-anchor="middle" opacity="0">
+      <text x="270" y="830">Sans le 2ᵉ saut,</text><text x="270" y="866">ce niveau n’existe pas.</text></g>
+
+    <text id="sig" x="270" y="944" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800" fill="#c99a3c" letter-spacing="3" opacity=".7">BRICODE</text>
+
+    <!-- Carte de fin -->
+    <g id="end" opacity="0">
+      <rect id="endbg" width="540" height="960" fill="#0d1511" opacity="0"/>
+      <g id="e0" opacity="0"><text x="270" y="320" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" font-weight="800" fill="#c99a3c" letter-spacing="4">BRICODE</text></g>
+      <g id="e1" opacity="0"><text x="270" y="410" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="38" font-weight="700" fill="#e8f3ec">Une règle change.</text></g>
+      <g id="e2" opacity="0"><text x="270" y="464" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="38" font-weight="700" fill="#c99a3c">Le niveau doit suivre.</text></g>
+      <g id="e3" opacity="0"><text x="270" y="560" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="28" font-weight="500" fill="#e8f3ec">Il ne joue plus au jeu.</text>
+        <text x="270" y="618" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="48" font-weight="700" fill="#c99a3c">Il le fait.</text></g>
+      <g id="e4" opacity="0"><text x="270" y="700" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" font-weight="800" fill="#7dffb0">bricode.fr</text></g>
+    </g>
+  </svg>
+  </div>
+
+  <div class="bar">
+    <button id="play" type="button">Pause</button>
+    <input id="seek" type="range" min="0" max="24" step="0.01" value="0" aria-label="Timeline">
+    <span id="clock">0:00 / 0:24</span>
+  </div>
+  <p class="note">Les trajectoires sont calculées à partir des mêmes règles (saut de 3,5 cases ; le 2ᵉ saut part du sommet du 1ᵉʳ). Export image par image : <code>?capture</code> + <code>setT(t)</code>.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2, lerp=(a,b,p)=>a+(b-a)*p;
+const T=24;
+
+/* ---------- Niveau : une tour (cases de 25 px, sol à y=600) ---------- */
+const CELL=25, GROUND=600, JUMP=3.5;                      // JUMP : hauteur d'un saut en cases
+const cx=c=>c*CELL, cy=c=>GROUND-c*CELL;
+// Marches : "mid" = marches intermédiaires (côté droit), retirées dans la 2ᵉ scène.
+const PLAT=[{c:3,x0:6,x1:9,mid:1},{c:6,x0:1,x1:4},{c:9,x0:6,x1:9,mid:1},{c:12,x0:1,x1:4},{c:15,x0:6,x1:9,mid:1},{c:18,x0:1,x1:4}];
+const FLAGX=3.6, FLAGTOP=cy(18)-50;
+
+/* ---------- Trajectoires scriptées (mêmes lois pour les deux héros) ----------
+   Segment : a→b (s), de (x0,y0) à (x1,y1). k='walk'|'jump' : arc de parabole (ap = hauteur d'arc en plus de la droite) ;
+   k='up' : montée freinée jusqu'au sommet du 1ᵉʳ saut. Le 2ᵉ saut repart du sommet (vitesse verticale remise à zéro). */
+function path1A(){                                         // 1 saut, niveau complet : 6 marches, une à une
+  const s=[{a:0,b:.4,x0:4.5,y0:0,x1:5.5,y1:0,ap:0,k:'walk'}]; let t=.4,x=5.5,y=0;
+  [[7.5,3],[2.5,6],[7.5,9],[2.5,12],[7.5,15],[2.5,18]].forEach(([nx,ny])=>{
+    s.push({a:t,b:t+.8,x0:x,y0:y,x1:nx,y1:ny,ap:JUMP-(ny-y)/2,k:'jump'}); t+=.95; x=nx; y=ny});
+  return {segs:s,end:t-.15,start:{x:4.5,y:0}};
+}
+function path1B(){                                         // 1 saut, niveau sans marches intermédiaires : il n'atteint jamais la marche à 6
+  const s=[{a:0,b:.6,x0:4.5,y0:0,x1:2.5,y1:0,ap:0,k:'walk'}];
+  [.6,1.6,2.7].forEach(a=>s.push({a,b:a+.8,x0:2.5,y0:0,x1:2.5,y1:0,ap:JUMP,k:'jump'}));
+  return {segs:s,end:null,failAt:2.4,start:{x:4.5,y:0}};
+}
+function path2(){                                          // 2 sauts : monte droit, une marche sur deux
+  const s=[{a:0,b:.6,x0:4.5,y0:0,x1:2.5,y1:0,ap:0,k:'walk'}], rings=[]; let t=.6,y=0;
+  for(let i=0;i<3;i++){
+    s.push({a:t,b:t+.4,x0:2.5,y0:y,x1:2.5,y1:y+JUMP,ap:0,k:'up'});                          // 1ᵉʳ saut jusqu'au sommet
+    rings.push({t:t+.4,x:2.5,y:y+JUMP});                                                    // anneau = le 2ᵉ saut en l'air
+    s.push({a:t+.4,b:t+1.1,x0:2.5,y0:y+JUMP,x1:2.5,y1:y+6,ap:JUMP-(6-JUMP)/2,k:'jump'});    // 2ᵉ saut : monte à y+7, se pose à y+6
+    t+=1.25; y+=6;
+  }
+  return {segs:s,rings,end:t-.15,start:{x:4.5,y:0}};
+}
+const P1A=path1A(), P1B=path1B(), P2=path2();
+
+// Position du héros (en cases) au temps tl (s) depuis le départ de l'essai.
+function pos(P,tl){
+  let x=P.start.x,y=P.start.y;
+  if(tl<=0) return {x,y};
+  for(const g of P.segs){
+    if(tl<g.a) break;
+    const s=clamp((tl-g.a)/(g.b-g.a));
+    x=lerp(g.x0,g.x1,s);
+    y=g.k==='up'?g.y0+(g.y1-g.y0)*(1-Math.pow(1-s,2)):lerp(g.y0,g.y1,s)+4*g.ap*s*(1-s);
+    if(tl<g.b) break;
+  }
+  return {x,y};
+}
+
+/* ---------- Panneaux ---------- */
+const PN=[];
+function panelHTML(n){
+  let pl='',burst='',rings='';
+  PLAT.forEach((p,i)=>{
+    const w=(p.x1-p.x0)*CELL;
+    pl+=`<g class="pl"><rect x="${cx(p.x0)}" y="${cy(p.c)}" width="${w}" height="12" fill="#1b2c22"/><rect x="${cx(p.x0)}" y="${cy(p.c)}" width="${w}" height="4" fill="#4fb36b"/></g>`;
+  });
+  for(let i=0;i<10;i++) burst+='<circle r="3.5" fill="#c99a3c" opacity="0"/>';
+  for(let i=0;i<3;i++) rings+='<circle r="6" fill="none" stroke="#fff" stroke-width="2.5" opacity="0"/>';
+  return `<g transform="translate(${n?275:15} 130)">
+  <rect width="250" height="630" rx="14" fill="#0a110d" stroke="#26382d"/>
+  <g clip-path="url(#pc)">
+    <rect x="0" y="${GROUND}" width="250" height="30" fill="#1b2c22"/><rect x="0" y="${GROUND}" width="250" height="4" fill="#4fb36b"/>
+    ${pl}
+    <line x1="${cx(FLAGX)}" y1="${cy(18)}" x2="${cx(FLAGX)}" y2="${FLAGTOP}" stroke="#e8f3ec" stroke-width="3"/>
+    <path class="flag" d="M${cx(FLAGX)} ${FLAGTOP} l24 8 l-24 8z" fill="#c99a3c"/>
+    <g class="guide" opacity="0"><line x1="0" x2="250" stroke="#c99a3c" stroke-width="2" stroke-dasharray="5 5"/>
+      <text x="242" text-anchor="end" font-size="13" font-weight="800" fill="#c99a3c" font-family="JetBrains Mono,monospace"></text></g>
+    <path class="trail" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8"/>
+    <g class="burst">${burst}</g><g class="rings">${rings}</g>
+    <g class="hero">
+      <rect x="-11" y="-22" width="22" height="22" rx="6" fill="#7dffb0"/>
+      <circle cx="-4" cy="-13" r="3.6" fill="#fff"/><circle cx="4" cy="-13" r="3.6" fill="#fff"/>
+      <circle cx="-3" cy="-12" r="1.8" fill="#0d1511"/><circle cx="5" cy="-12" r="1.8" fill="#0d1511"/>
+    </g>
+  </g>
+  <text x="16" y="28" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800" fill="#93ab9b" letter-spacing="1.5">SAUTS</text>
+  <text x="16" y="72" font-family="Space Grotesk,sans-serif" font-size="46" font-weight="700" fill="#c99a3c">${n?2:1}</text>
+  <g class="ban" opacity="0"><rect x="86" y="14" width="150" height="36" rx="18"/>
+    <text x="161" y="38" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="17" font-weight="700" fill="#0d1511"></text></g>
+</g>`;
+}
+$('panels').innerHTML=panelHTML(0)+panelHTML(1);
+[...$('panels').children].forEach(g=>{
+  const q=s=>g.querySelector(s);
+  PN.push({hero:q('.hero'),trail:q('.trail'),flag:q('.flag'),ban:q('.ban'),guide:q('.guide'),pl:[...g.querySelectorAll('.pl')],
+    burst:[...q('.burst').children],rings:[...q('.rings').children]});
+});
+
+// Dessine un panneau pour la trajectoire P au temps tl ; fin = temps d'arrivée (ou null), label = texte du bandeau de réussite.
+function drawPanel(n,P,tl,guideC,guideTxt,guideOp){
+  const E=PN[n], p=pos(P,tl);
+  E.hero.setAttribute('transform',`translate(${cx(p.x)} ${cy(p.y)})`);
+  // trace : tous les points depuis le départ
+  let d='',N=Math.max(2,Math.min(160,Math.ceil(tl/.04)));
+  if(tl>0) for(let i=0;i<=N;i++){const q=pos(P,tl*i/N); d+=(i?'L':'M')+cx(q.x).toFixed(1)+' '+cy(q.y).toFixed(1)}
+  E.trail.setAttribute('d',d);
+  // anneaux du 2ᵉ saut
+  E.rings.forEach((c,i)=>{const r=P.rings&&P.rings[i], k=r?(tl-r.t)/.4:-1, on=k>=0&&k<1;
+    if(r){c.setAttribute('cx',cx(r.x));c.setAttribute('cy',cy(r.y)-6)} c.setAttribute('r',6+16*clamp(k)); c.setAttribute('opacity',on?1-k:0)});
+  // résultat
+  const win=P.end!==null&&tl>=P.end, fail=P.failAt!==undefined&&tl>=P.failAt;
+  E.flag.setAttribute('fill',win?'#7dffb0':'#c99a3c');
+  E.ban.setAttribute('opacity',win||fail?1:0);
+  E.ban.firstElementChild.setAttribute('fill',win?'#7dffb0':'#ff7a5a');
+  E.ban.lastElementChild.textContent=win?`✓ ${Math.round(P.end)} s`:'✕ Impossible';
+  const bp=win?seg(tl-P.end,0,1.1):1;
+  E.burst.forEach((c,i)=>{const a=i/10*Math.PI*2,r=55*(1-Math.pow(1-bp,3));
+    c.setAttribute('cx',cx(FLAGX)+Math.cos(a)*r); c.setAttribute('cy',FLAGTOP+Math.sin(a)*r); c.setAttribute('opacity',win&&bp<1?1-bp:0)});
+  // repère de hauteur (2ᵉ scène)
+  E.guide.setAttribute('opacity',guideOp);
+  if(guideC!==null){const gl=E.guide.firstElementChild,gt=E.guide.lastElementChild;
+    gl.setAttribute('y1',cy(guideC));gl.setAttribute('y2',cy(guideC));gt.setAttribute('y',cy(guideC)-7);gt.textContent=guideTxt}
+}
+
+/* ---------- Titres et légendes ---------- */
+const TI=[{a:0,b:9.2,l1:'Un saut de plus.',l2:'Même niveau, deux parcours.'},
+          {a:9.2,b:11.6,l1:'On retire les marches.',l2:'Le niveau doit suivre la règle.'},
+          {a:11.6,b:17.7,l1:'Maintenant.',l2:'Un seul des deux peut jouer.'}];
+TI.forEach(s=>{
+  const g=document.createElementNS(NS,'g'); g.setAttribute('opacity',0);
+  g.innerHTML=`<text x="270" y="60" font-size="40" font-weight="700" fill="#e8f3ec">${s.l1}</text><text x="270" y="98" font-size="22" font-weight="500" fill="#c99a3c">${s.l2}</text>`;
+  $('titles').appendChild(g); s.g=g;
+});
+
+function render(t){
+  TI.forEach(s=>s.g.setAttribute('opacity',Math.min(seg(t,s.a,s.a+.3),1-seg(t,s.b-.3,s.b))));
+  // scène 1 : niveau complet (t < 9,2) ; transition : marches retirées ; scène 2 : niveau sans marches intermédiaires
+  const sceneB=t>=9.2;
+  const tl=t<9.2?t-.6:(t<11.6?0:t-11.6);
+  // marches intermédiaires : elles rétrécissent l'une après l'autre (9,4 / 9,7 / 10,0)
+  let mi=0;
+  PN.forEach(E=>{mi=0;PLAT.forEach((p,i)=>{
+    let k=0; if(p.mid){k=ease(seg(t,9.4+.3*mi,9.9+.3*mi)); mi++}
+    const c=cx((p.x0+p.x1)/2), y=cy(p.c);
+    E.pl[i].setAttribute('transform',`translate(${c} ${y}) scale(${1-k} ${1-.6*k}) translate(${-c} ${-y})`);
+    E.pl[i].setAttribute('opacity',1-k)})});
+  const go=sceneB?seg(t,11.9,12.3)*(1-seg(t,17.4,17.7)):0;
+  drawPanel(0,sceneB?P1B:P1A,tl,JUMP,'1 saut = 3,5 cases',go);
+  drawPanel(1,P2,tl,2*JUMP,'2 sauts = 7 cases',go);
+  // légendes
+  $('c1').setAttribute('opacity',Math.min(seg(t,7.0,7.4),1-seg(t,8.8,9.2)));
+  $('c2').setAttribute('opacity',Math.min(seg(t,12.2,12.6),1-seg(t,17.1,17.5)));
+  // carte de fin
+  const eo=ease(seg(t,17.7,18.5));
+  $('end').setAttribute('opacity',eo>0?1:0); $('endbg').setAttribute('opacity',eo*.97);
+  [['e0',18.0],['e1',18.4],['e2',19.2],['e3',20.6],['e4',22.0]].forEach(([id,a])=>{
+    const p=ease(seg(t,a,a+.5)); $(id).setAttribute('opacity',p); $(id).setAttribute('transform',`translate(0 ${(1-p)*14})`)});
+  $('sig').setAttribute('opacity',.7*(1-eo));
+}
+
+/* ---------- Lecture ---------- */
+const q=new URLSearchParams(location.search), CAP=q.has('capture');
+let t=0, play=!CAP && !q.has('t'), last=performance.now();
+if(q.has('t')) t=clamp(+q.get('t'),0,T);
+if(CAP) document.body.classList.add('cap');
+const fmt=s=>`0:${String(Math.floor(s)).padStart(2,'0')}`;
+function sync(){render(t);$('seek').value=t;$('clock').textContent=`${fmt(t)} / ${fmt(T)}`;$('play').textContent=play?'Pause':'Lecture'}
+$('play').onclick=()=>{play=!play};
+$('seek').oninput=e=>{t=+e.target.value;play=false};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();play=!play}});
+window.setT=v=>{t=v;render(t)};                                              // pour l'export image par image
+function tick(now){const dt=(now-last)/1000;last=now;if(play){t+=Math.min(dt,.1);if(t>=T)t=0}sync();requestAnimationFrame(tick)}
+if(CAP) render(t); else requestAnimationFrame(tick);
+</script>
+</body>
+</html>

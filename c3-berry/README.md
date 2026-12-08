@@ -46,6 +46,7 @@ Le dessin est enregistré une seule fois par image, puis rejoué pour chacune de
 - **Mémoire** : il reste 145 Ko de tas sans réseau, et 85 à 100 Ko avec le réseau et Drift.
 - **Compilation** : Berry en `-O2` au lieu de `-Os` ne fait gagner que 4 %. Le coût vient du code du script (calcul en virgule flottante logiciel : le C3 n'a pas d'unité de calcul flottant).
 
+- **b12 (mémoire, COM24, 8/12)** : ramasse-miettes à +30 % (`GC_RATE 130`), texte du script libéré après compilation, Wi-Fi coupé à la fin du jeu. Tas libre en jeu : `plateforme-demo.be` 62 → 80 Ko, `drift2.be` (réseau) 62-68 → 70-72 Ko, console vide après un jeu réseau 124 Ko. Images/s inchangées (48 et 59), pause max du ramasse-miettes 1,5 ms (plateforme) et 0,7 ms (drift2).
 - **Pile** : 16 Ko pour la tâche principale. Avec les 8 Ko par défaut, la pile a débordé au chargement de Drift, sur une console qui avait déjà le réseau allumé. Après ce plantage, la console a redémarré sans relancer le jeu, comme prévu.
 
 - **Port USB** : le C3 bloquait le jeu à chaque écriture quand aucun programme ne lisait le port. Le jeu tombait vers 2 à 10 images/s à l'écran alors que les tests, port lu, mesuraient 59. Désormais l'écriture ne bloque plus (`setTxTimeoutMs(0)`) et les mesures ne s'écrivent que sur demande. Vérifié à l'œil sur les 2 consoles : fluide.

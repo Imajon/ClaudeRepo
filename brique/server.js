@@ -752,7 +752,7 @@ function probleme(v) {                                   // ce qui irait de trav
   if (tot) return `dans les 3 premieres secondes (le joueur tient juste P3), ${tot[1]} devient true : la partie se termine presque au depart. Cherche pourquoi la condition qui met ${tot[1]} a true est deja vraie au depart (souvent : sur une piste ouverte, un numero de segment qui fait le tour avec % N, si bien que le dernier segment arrivee->depart passe sur la ligne de depart ; supprimer tout % N et garder seg entre 0 et N - 2 avec math.max / math.min) et corrige-la`;
   if (v.ops > 1200 || v.texte > 3000) return `trop de dessins par image (${v.ops} appels, la console en accepte 1200 au plus) : le bas de l'image ne s'affiche pas`;
   const ko = Math.round(v.memoire * 0.6 / 1000);         // verif tourne en 64 bits, la console en 32 : ~1,7 fois moins (verif 32 bits : 0,52 a 0,78 selon les jeux) ; drift-fidele = 103 Ko ici, tourne sur la console
-  if (ko > 66) return `le jeu utilise environ ${ko} Ko de memoire, la console n'en a qu'environ 80 : elle risque de planter`;   // ponytail: facteur et seuil estimes, a recaler avec le "tas" affiche par la console
+  if (ko > 76) return `le jeu utilise environ ${ko} Ko de memoire, la console n'en a qu'environ 90 : elle risque de planter`;   // ponytail: facteur et seuil estimes ; firmware b12 : +18 Ko de tas libre mesures sur la plateforme (62 -> 80), seuil monte de 10 seulement par prudence
   return '';
 }
 const CORRIGE_SRV = 'Corrige seulement l\'erreur signalee, sans rien changer d\'autre au jeu.';

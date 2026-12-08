@@ -24,7 +24,8 @@
 #include "photo.h"                               // image de demarrage 320x240
 #include "jeu_commun.h"                          // JEU_COMMUN : le jeu commun Brique, de base dans Jouer (genere par publier.py depuis ../brique/jeu-commun.be)
 
-#define BERRY_VERSION "b11"                    // la page Brique la demande ("VERSION") ; a incrementer a chaque firmware publie
+#define GC_RATE 130                              // le ramasse-miettes de Berry passe quand l'usage a grandi de 30 % (200 = doubler : creux du tas = 2 x la memoire vivante) ; plus bas = plus de pauses
+#define BERRY_VERSION "b12"                  // la page Brique la demande ("VERSION") ; a incrementer a chaque firmware publie
 #define TFT_SCLK 4
 #define TFT_MOSI 6
 #define TFT_CS   7
@@ -446,11 +447,25 @@ bool appelle(const char *nom, int argc = 0, float a = 0) {   // false = erreur (
   if (be_pcall(vm, argc)) { errN = 0; be_dumpexcept(vm); jeuOk = false; stErreurs++; statsSauve(); Serial.printf("ERR %s\n", erreur); return false; }
   be_pop(vm, argc + 1); return true;
 }
-void finJeu() { if (vm) { be_vm_delete(vm); vm = nullptr; } jeuOk = false; nImgs = 0; free(jeuMem); jeuMem = nullptr; }
+extern "C" void be_gc_setsteprate(bvm *vm, int rate);   // non declare dans berry.h
+void reseauStop() {                              // le Wi-Fi coute 45 a 60 Ko : on les rend a la fin du jeu (reseau() le rallume au besoin)
+  if (!netOn) return;
+  esp_now_deinit(); esp_wifi_stop(); esp_wifi_deinit(); netOn = false; msgQueue = msgTete = 0;
+}
+void finJeu() { if (vm) { be_vm_delete(vm); vm = nullptr; } jeuOk = false; nImgs = 0; free(jeuMem); jeuMem = nullptr; reseauStop(); }
+void libereScript(const char *img, size_t ni) {   // le script est compile : son texte ne sert plus, on garde seulement les images (tampon ramene a leur taille)
+  if (!jeuMem) return;
+  if (!ni) { free(jeuMem); jeuMem = nullptr; return; }
+  size_t rel[MAXIMG]; for (int i = 0; i < nImgs; i++) rel[i] = imgs[i].px - (const uint8_t *)img;   // position des pixels dans le bloc d'images
+  memmove(jeuMem, img, ni);
+  char *m = (char *)realloc(jeuMem, ni); if (!m) m = jeuMem;
+  jeuMem = m; for (int i = 0; i < nImgs; i++) imgs[i].px = (const uint8_t *)m + rel[i];
+}
 const char *lance(char *mem, size_t o, size_t n, const char *nom = nullptr) {   // mem = le fichier (malloc, garde jusqu'au jeu suivant), le jeu a partir de o ; nullptr si tout va bien
   finJeu(); jeuMem = mem; const char *src = mem + o;
   const size_t ns = strnlen(src, n);             // le script s'arrete a l'octet 0, les images suivent
-  vm = be_vm_new(); be_set_obs_hook(vm, heartbeat); jeuOk = false; errN = 0; erreur[0] = 0;
+  vm = be_vm_new(); be_set_obs_hook(vm, heartbeat);
+  be_gc_setsteprate(vm, GC_RATE); jeuOk = false; errN = 0; erreur[0] = 0;
   if (nom && nom[0]) snprintf(nomJeu, sizeof nomJeu, "%s", nom); else nomDuJeu(src);
   recCourant = -1; ecran = E_JEU; ecranT = millis(); stParties++;
   be_regfunc(vm, "fond", f_fond); be_regfunc(vm, "rect", f_rect); be_regfunc(vm, "cadre", f_cadre); be_regfunc(vm, "disque", f_disque);
@@ -463,6 +478,7 @@ const char *lance(char *mem, size_t o, size_t n, const char *nom = nullptr) {   
   if (const char *e = ns < n ? chargeImages((const uint8_t *)src + ns + 1, n - ns - 1) : nullptr) { snprintf(erreur, sizeof erreur, "%s", e); return erreur; }
   if (be_loadbuffer(vm, "jeu", src, ns) || be_pcall(vm, 0)) { errN = 0; be_dumpexcept(vm); stErreurs++; statsSauve(); return erreur; }
   be_pop(vm, 1);
+  libereScript(ns < n ? src + ns + 1 : nullptr, ns < n ? n - ns - 1 : 0);
   jeuOk = true;
   if (!appelle("debut")) return erreur;
   return nullptr;

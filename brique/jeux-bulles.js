@@ -47,7 +47,8 @@
       { id: 'bleu', bouton: '🔵 Bleu' }, { id: 'violet', bouton: '🟣 Violet' }, { id: 'rose', bouton: '🩷 Rose' }, { id: 'blanc', bouton: '⚪ Blanc' }] },
     { id: 'monde', libre: true, h: 150, icone: '🌍', nom: 'Le monde', q: 'Où es-tu ?', bulles: [
       { id: 'foret', bouton: '🌳 Je joue une forêt' }, { id: 'ville', bouton: '🏙 La ville la nuit' }, { id: 'espace', bouton: '🌌 L’espace' },
-      { id: 'eau', bouton: '🌊 Sous l’eau' }, { id: 'desert', bouton: '🏜 Je joue un désert' }, { id: 'neige', bouton: '❄️ La neige' }] },
+      { id: 'eau', bouton: '🌊 Sous l’eau' }, { id: 'desert', bouton: '🏜 Je joue un désert' }, { id: 'neige', bouton: '❄️ La neige' },
+      { id: 'volcan', bouton: '🌋 Le volcan' }, { id: 'bonbon', bouton: '🍭 Le pays des bonbons' }, { id: 'chateau', bouton: '🏰 Le château' }, { id: 'plage', bouton: '🏝 La plage' }, { id: 'fete', bouton: '🎡 La fête foraine' }] },
     // « Je fais grandir » (jeu soigne) seulement : comment on voit le personnage, puis comment on s'en occupe
     { id: 'vue', h: 120, icone: '👀', nom: 'La vue', q: 'Comment vois-tu ton personnage ?', bulles: [
       { id: 'plein', bouton: '🔍 Il remplit tout l’écran' }, { id: 'milieu', bouton: '🏞 Il se promène dans son monde' }, { id: 'amis', bouton: '👫 Il retrouve d’autres personnages' }] },
@@ -93,7 +94,7 @@
   for (let k = 2; k <= NIV_MAX; k++) { ETAPES.push({ id: 'monde' + k, v2: true, libre: true, h: 130 + k * 22, icone: ['2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'][k - 2], nom: 'Monde du niveau ' + k, q: 'Niveau ' + k + ' : où es-tu ?', bulles: [{ id: 'meme', bouton: '↩️ Comme le niveau 1' }, ...ETAPES.find(e => e.id === 'monde').bulles] }); DEFAUT['monde' + k] = 'meme'; }
   const nbNiv = id => NIVEAUX[id] || +String(id || '').slice(1) || 1;   // 'n4' = 4 niveaux ; les anciens 'un', 'trois', 'cinq' marchent encore
   const MOTS = {'genre/soigne': 'Grandir', 'jeu/plat-but': 'Drapeau', 'jeu/plat-attrape': 'Étoiles', 'jeu/plat-evite': 'Monstres', 'jeu/plat-course': 'Rival', 'jeu/toits': 'Immeubles', 'jeu/lianes': 'Lianes', 'jeu/murs': 'Murs', 'figtoit/salto': 'Salto', 'figtoit/vrille': 'Vrille', 'figtoit/etoile': 'Étoile','jeu/cote': 'Obstacles', 'jeu/derriere': 'Voies', 'jeu/dessus': 'Piste', 'jeu/iso': '3D', 'jeu/attrape': 'Attraper', 'jeu/esquive': 'Éviter', 'jeu/pluie': 'Tout attraper', 'jeu/tir-haut': 'Tir en haut', 'jeu/tir-perso': 'Tir à droite', 'jeu/tir-autour': 'Tir autour', 'jeu/tir-vagues': 'Vagues', 'jeu/casse-briques': 'Briques', 'jeu/pong': 'Pong', 'jeu/flappy': 'Flappy', 'jeu/rythme': 'Rythme', 'jeu/alignement': 'Alignement', 'jeu/plateforme-casse': 'Caisses', 'jeu/plateforme-rebond': 'Rebonds', 'jeu/plateforme-quiz': 'Plateforme questions', 'jeu/plateforme-grandit': 'Plateforme grandir', 'jeu/tetris': 'Tetris', 'jeu/labyrinthe': 'Labyrinthe', 'jeu/sortie': 'Sortie', 'vue/plein': 'Plein écran', 'vue/milieu': 'Dans son monde', 'vue/amis': 'Avec des amis', 'soins/simple': '3 boutons', 'soins/menu': 'Menu', 'deux/seul': 'Seul', 'deux/deux': 'À deux', 'jeu/quiz': 'Questions', 'jeu/soigne': 'Soigner', 'figure/moto': 'Moto', 'figure/surf': 'Surf', 'perso/chat': 'Chat', 'perso/robot': 'Robot', 'perso/dragon': 'Dragon', 'perso/fusee': 'Fusée', 'perso/fantome': 'Fantôme', 'perso/magicien': 'Magicien', 'perso/grenouille': 'Grenouille', 'perso/hibou': 'Hibou', 'perso/oiseau': 'Oiseau', 'perso/blob': 'Bestiole', 'monde/foret': 'Forêt', 'monde/ville': 'Ville', 'monde/desert': 'Désert', 'compo/droit': 'Tout droit', 'compo/zigzag': 'Zigzag', 'compo/suit': 'Poursuite', 'compo/accel': 'Accélèrent', 'typeEn/pareils': 'Tous pareils', 'typeEn/costauds': 'Costauds', 'typeEn/rapides': 'Rapides', 'typeEn/melange': 'Mélange', 'plan/non': 'Mêmes niveaux', 'plan/oui': 'Niveaux changeants', 'piege/non': 'Pièges égaux', 'piege/oui': 'Pièges en plus'};   // le mot clef d'une réponse longue : le récapitulatif ne garde que lui (la réponse entière se relit en touchant la pastille)
-  for (let k = 2; k <= NIV_MAX; k++) { MOTS['monde' + k + '/meme'] = 'Même monde'; for (const w of ['foret', 'ville', 'espace', 'eau', 'desert', 'neige']) MOTS['monde' + k + '/' + w] = { foret: 'Forêt', ville: 'Ville', espace: 'Espace', eau: 'Eau', desert: 'Désert', neige: 'Neige' }[w]; }
+  for (let k = 2; k <= NIV_MAX; k++) { MOTS['monde' + k + '/meme'] = 'Même monde'; for (const w of ['foret', 'ville', 'espace', 'eau', 'desert', 'neige', 'volcan', 'bonbon', 'chateau', 'plage', 'fete']) MOTS['monde' + k + '/' + w] = { foret: 'Forêt', ville: 'Ville', espace: 'Espace', eau: 'Eau', desert: 'Désert', neige: 'Neige', volcan: 'Volcan', bonbon: 'Bonbons', chateau: 'Château', plage: 'Plage', fete: 'Fête' }[w]; }
   const mot = (axe, b) => { const m = MOTS[axe + '/' + b.id]; return m ? b.bouton.replace(/^(\S+\s).*$/, '$1') + m : b.bouton; };
   const nivBulles = id => { const n = nbNiv(id), bs = [{ id: 'n' + n, bouton: '✋ Rester à ' + n + (n > 1 ? ' niveaux' : ' niveau') }]; if (n < NIV_MAX) bs.unshift({ id: 'n' + (n + 1), bouton: '➕ Ajouter un niveau (ça fera ' + (n + 1) + ')' }); return bs; };
 // L'IA propose d'autres idées pour perso, bon et mal : chacune devient une image (icône de la page, numéro dans r.imgs) et son choix vaut 'img'. Sans image trouvée, retour au dessin du monde.
@@ -286,7 +287,165 @@ const saute = (id, r) => { r = r || {}; if (SOLO[r.genre] && !r.jeu) r = { ...r,
     i += 1
   end`,
       bon: `  rect(x - 7, y - 6, 14, 14, rgb(220, 60, 60)) rect(x - 1, y - 6, 2, 14, rgb(250, 210, 80)) rect(x - 7, y, 14, 2, rgb(250, 210, 80)) disque(x, y - 8, 2, rgb(250, 210, 80))`,
-      mal: `  tri(x - 7, y - 9, x + 7, y - 9, x, y + 9, rgb(120, 205, 240)) tri(x - 4, y - 8, x + 1, y - 8, x - 1, y, rgb(215, 245, 255))` }
+      mal: `  tri(x - 7, y - 9, x + 7, y - 9, x, y + 9, rgb(120, 205, 240)) tri(x - 4, y - 8, x + 1, y - 8, x - 1, y, rgb(215, 245, 255))` },
+    // ----- 5 mondes préfaits de plus (11/12) : chacun a un ciel, un décor en plusieurs plans, un avant-plan, un bon et un mauvais objet, 5 questions -----
+    volcan: { nom: 'pres du volcan', ciel: [[40, 8, 14], [205, 75, 28]], sol: [[58, 42, 44], [92, 68, 62]], a: [[255, 140, 30], [70, 50, 56], [255, 220, 80], [140, 115, 115]], n: 12,
+      decor: `  var t = int(temps() * 14) var s = int(temps() * 4) var c = A1
+  if s % 2 == 1 c = A3 end
+  tri(0, 208, 92, 208, 40, 140, rgb(72, 30, 38)) tri(246, 208, 320, 208, 292, 146, rgb(72, 30, 38))
+  tri(40, 208, 250, 208, 145, 92, A2) tri(145, 92, 250, 208, 182, 208, rgb(48, 34, 40))
+  rect(131, 90, 28, 5, rgb(48, 34, 40)) rect(134, 88, 22, 4, A1) disque(145, 84, 9 + s % 2, A1) disque(145, 82, 5, A3) disque(292, 148, 4 + s % 2, A1)
+  ligne(142, 94, 120, 160, c) ligne(143, 94, 121, 160, c) ligne(148, 94, 168, 176, c) ligne(149, 94, 169, 176, c) ligne(145, 94, 150, 140, A3)
+  while j < 4
+    y = 76 - (t + j * 19) % 76 h = 5 + (76 - y) / 8
+    disque(145 + (s + j) % 3 * 2 + (76 - y) / 3, y, h, A4)
+    j += 1
+  end
+  rect(0, 202, 320, 6, rgb(205, 72, 22))
+  j = 0
+  while j < 10
+    rect((j * 37 + t * 2) % 330 - 10, 203, 12, 2, A3)
+    j += 1
+  end
+  while i < 12
+    x = DX[i] + (s + i) % 3 y = 200 - (t * 2 + DY[i]) % 190
+    if i % 3 == 0 rect(x, y, 2, 2, A3) else rect(x, y, 2, 2, A1) end
+    i += 1
+  end`,
+      bon: `  tri(x, y - 9, x - 7, y, x + 7, y, rgb(255, 130, 40)) tri(x, y + 9, x - 7, y, x + 7, y, rgb(215, 70, 25)) tri(x - 2, y - 6, x - 5, y - 1, x - 1, y - 1, rgb(255, 225, 140))`,
+      mal: `  disque(x, y, 8, rgb(62, 42, 44)) disque(x - 3, y - 2, 3, rgb(255, 125, 30)) disque(x + 3, y + 3, 2, rgb(255, 125, 30)) rect(x + 2, y - 4, 2, 2, rgb(255, 220, 80))
+  tri(x + 5, y - 7, x + 11, y - 13, x + 8, y - 4, rgb(255, 150, 40))` },
+    bonbon: { nom: 'au pays des bonbons', ciel: [[255, 170, 215], [255, 242, 195]], sol: [[255, 120, 175], [255, 172, 207]], a: [[255, 255, 255], [125, 228, 216], [255, 230, 110], [240, 70, 142]], n: 8,
+      decor: `  var t = int(temps() * 10) var c = A4
+  var cs = [rgb(255, 95, 95), rgb(255, 175, 75), rgb(255, 235, 95), rgb(115, 215, 115), rgb(95, 175, 245), rgb(175, 125, 235)]
+  while j < 12
+    cercle(170, 236, 150 - j, cs[j / 2])
+    j += 1
+  end
+  disque(40, 238, 56, A2) disque(214, 246, 64, A2) disque(318, 234, 46, A2)
+  while i < 3
+    x = (DX[i * 3] + t) % 370 - 30 y = 26 + DY[i] % 40
+    disque(x, y, 10, rgb(255, 222, 238)) disque(x + 10, y + 5, 8, rgb(255, 222, 238)) disque(x - 10, y + 5, 7, rgb(255, 222, 238))
+    i += 1
+  end
+  i = 0
+  while i < 3
+    x = DX[i * 3 + 1] y = 120 + DZ[i] * 2
+    if i == 1 c = A3 end
+    if i == 2 c = A2 end
+    rect(x - 1, y, 3, 208 - y, A1) disque(x, y, 15, c) cercle(x, y, 10, A1) cercle(x, y, 5, A1) disque(x, y, 2, A1)
+    i += 1
+  end
+  i = 0
+  while i < 8
+    c = A4
+    if i % 3 == 1 c = A2 end
+    if i % 3 == 2 c = rgb(95, 175, 245) end
+    rect((DX[i] * 3 + i * 11) % 320, (t * 2 + DY[i]) % 200, 3, 2, c)
+    i += 1
+  end`,
+      bon: `  disque(x, y, 6, rgb(250, 70, 140)) disque(x - 2, y - 2, 2, rgb(255, 190, 220)) tri(x - 6, y, x - 12, y - 5, x - 12, y + 5, rgb(255, 255, 255)) tri(x + 6, y, x + 12, y - 5, x + 12, y + 5, rgb(255, 255, 255))`,
+      mal: `  disque(x, y, 8, rgb(135, 205, 40)) disque(x - 3, y - 4, 2, rgb(200, 245, 110)) rect(x - 4, y - 2, 3, 2, NO) rect(x + 1, y - 2, 3, 2, NO) rect(x - 3, y + 3, 6, 2, NO)` },
+    chateau: { nom: 'pres du chateau', ciel: [[38, 38, 108], [248, 150, 118]], sol: [[62, 112, 66], [96, 148, 82]], a: [[192, 186, 204], [122, 116, 142], [214, 50, 60], [255, 215, 100]], n: 8,
+      decor: `  var s = int(temps() * 3)
+  while i < 10
+    if (i + int(temps() * 2)) % 4 != 0 rect(DX[i % 8] * 3 % 320, 8 + DY[i % 8] % 70, 2, 2, BL) end
+    i += 1
+  end
+  disque(70, 168, 20, rgb(255, 215, 140)) disque(70, 168, 14, rgb(255, 242, 192))
+  disque(40, 238, 62, rgb(70, 96, 124)) disque(282, 242, 68, rgb(70, 96, 124))
+  rect(122, 124, 76, 84, A1)
+  while j < 4
+    rect(122 + j * 21, 114, 13, 11, A1)
+    j += 1
+  end
+  j = 0
+  while j < 5
+    rect(122, 138 + j * 14, 76, 1, A2)
+    j += 1
+  end
+  rect(98, 98, 28, 110, A2) rect(194, 98, 28, 110, A2)
+  tri(94, 98, 130, 98, 112, 62, A3) tri(190, 98, 226, 98, 208, 62, A3)
+  rect(111, 44, 2, 18, rgb(60, 45, 40)) rect(207, 44, 2, 18, rgb(60, 45, 40))
+  tri(113, 44, 127, 48 + s % 2 * 2, 113, 53, A4) tri(209, 44, 223, 48 + (s + 1) % 2 * 2, 209, 53, A4)
+  rect(135, 140, 7, 13, A4) rect(178, 140, 7, 13, A4) rect(108, 120, 6, 11, A4) rect(206, 120, 6, 11, A4) disque(138, 140, 3, A4) disque(181, 140, 3, A4)
+  rect(150, 172, 20, 36, rgb(72, 44, 30)) disque(160, 172, 10, rgb(72, 44, 30)) rect(160, 164, 1, 44, rgb(40, 24, 16))`,
+      bon: `  rect(x - 7, y + 1, 14, 6, rgb(240, 190, 40)) tri(x - 7, y + 1, x - 7, y - 7, x - 2, y + 1, rgb(240, 190, 40)) tri(x - 3, y + 1, x, y - 9, x + 3, y + 1, rgb(240, 190, 40)) tri(x + 7, y + 1, x + 7, y - 7, x + 2, y + 1, rgb(240, 190, 40))
+  disque(x, y + 4, 2, rgb(215, 50, 60)) disque(x - 5, y + 4, 1, rgb(80, 170, 235)) disque(x + 5, y + 4, 1, rgb(80, 170, 235))`,
+      mal: `  disque(x, y, 6, rgb(70, 70, 82)) disque(x - 2, y - 2, 2, rgb(135, 135, 150))
+  ligne(x - 10, y, x + 10, y, rgb(90, 90, 104)) ligne(x, y - 10, x, y + 10, rgb(90, 90, 104)) ligne(x - 7, y - 7, x + 7, y + 7, rgb(90, 90, 104)) ligne(x - 7, y + 7, x + 7, y - 7, rgb(90, 90, 104))` },
+    plage: { nom: 'sur la plage', ciel: [[90, 190, 250], [205, 242, 255]], sol: [[240, 215, 150], [255, 238, 186]], a: [[255, 236, 110], [40, 150, 212], [52, 150, 72], [140, 95, 56]], n: 8,
+      decor: `  var t = int(temps() * 6) var s = int(temps() * 3)
+  disque(52, 44, 17, A1) disque(52, 44, 12, rgb(255, 250, 192))
+  while i < 2
+    x = (DX[i * 4] * 2 + t) % 370 - 30 y = 24 + DY[i] % 50
+    disque(x, y, 9, BL) disque(x + 9, y + 4, 7, BL) disque(x - 9, y + 4, 6, BL)
+    i += 1
+  end
+  rect(0, 138, 320, 70, A2) rect(0, 138, 320, 3, rgb(172, 226, 246))
+  i = 0
+  while i < 8
+    x = (DX[i] * 5 + s * 4) % 330 - 10 y = 150 + DY[i] % 46
+    ligne(x, y, x + 9, y, rgb(190, 236, 250)) ligne(x + 3, y + 1, x + 12, y + 1, rgb(150, 215, 240))
+    i += 1
+  end
+  x = (t * 2) % 400 - 50 y = 133 + s % 2
+  tri(x - 16, y, x + 16, y, x + 10, y + 7, A4) rect(x - 1, y - 24, 2, 24, rgb(90, 60, 40)) tri(x + 2, y - 22, x + 2, y - 3, x + 16, y - 3, BL) tri(x - 2, y - 18, x - 2, y - 3, x - 12, y - 3, rgb(250, 240, 225))
+  i = 1
+  while i < 8
+    x = DX[i]
+    disque(x + 4, 226, 34, SOL)
+    ligne(x, 208, x + 6, 140, A4) ligne(x + 1, 208, x + 7, 140, A4) ligne(x + 2, 208, x + 8, 140, A4) ligne(x + 3, 208, x + 9, 140, A4)
+    j = (s + i) % 3 - 1
+    tri(x + 8, 140, x - 20 + j, 152, x - 8, 134, A3) tri(x + 8, 140, x + 36 - j, 152, x + 24, 134, A3) tri(x + 8, 140, x - 10, 126 + j, x + 6, 122, A3) tri(x + 8, 140, x + 26, 126 - j, x + 10, 122, A3)
+    disque(x + 5, 144, 2, A4) disque(x + 11, 144, 2, A4)
+    i += 5
+  end`,
+      bon: `  disque(x, y, 8, rgb(235, 185, 40)) disque(x, y, 5, rgb(255, 228, 105)) rect(x - 1, y - 3, 2, 6, rgb(235, 185, 40)) rect(x - 3, y - 1, 6, 2, rgb(235, 185, 40))`,
+      mal: `  disque(x, y + 1, 7, rgb(225, 70, 50)) disque(x - 10, y - 5, 3, rgb(225, 70, 50)) disque(x + 10, y - 5, 3, rgb(225, 70, 50))
+  ligne(x - 7, y + 3, x - 11, y + 8, rgb(185, 50, 35)) ligne(x + 7, y + 3, x + 11, y + 8, rgb(185, 50, 35)) disque(x - 3, y - 4, 2, rgb(255, 255, 255)) disque(x + 3, y - 4, 2, rgb(255, 255, 255)) rect(x - 3, y - 4, 1, 1, NO) rect(x + 3, y - 4, 1, 1, NO)` },
+    fete: { nom: 'a la fete foraine', ciel: [[26, 10, 62], [172, 60, 142]], sol: [[62, 50, 92], [102, 86, 132]], a: [[255, 235, 120], [235, 60, 82], [80, 215, 235], [110, 225, 120]], n: 8,
+      decor: `  var s = int(temps() * 2) var c = A1
+  var ox = [58, 41, 0, -41, -58, -41, 0, 41] var oy = [0, 41, 58, 41, 0, -41, -58, -41]
+  while i < 12
+    x = 6 + i * 28 y = 18 + i % 2 * 8
+    ligne(x, y, x + 28, 18 + (i + 1) % 2 * 8, rgb(120, 100, 150))
+    c = A1
+    if (i + s) % 3 == 1 c = A2 end
+    if (i + s) % 3 == 2 c = A3 end
+    disque(x, y, 3, c)
+    i += 1
+  end
+  tri(18, 150, 108, 150, 63, 108, A2) rect(18, 150, 90, 58, A2) tri(52, 150, 74, 150, 63, 108, BL)
+  while j < 4
+    rect(30 + j * 22, 150, 10, 58, BL)
+    j += 1
+  end
+  rect(62, 96, 2, 14, BL) tri(64, 96, 78, 100, 64, 104, A1) rect(54, 180, 18, 28, rgb(30, 15, 50)) disque(63, 180, 9, rgb(30, 15, 50))
+  cercle(175, 118, 58, A1) cercle(175, 118, 57, A1) cercle(175, 118, 22, A2)
+  ligne(175, 118, 148, 208, rgb(150, 120, 172)) ligne(176, 118, 149, 208, rgb(150, 120, 172)) ligne(175, 118, 202, 208, rgb(150, 120, 172)) ligne(176, 118, 203, 208, rgb(150, 120, 172))
+  j = 0
+  while j < 8
+    ligne(175, 118, 175 + ox[j], 118 + oy[j], A1)
+    c = A2
+    if j % 3 == 1 c = A3 end
+    if j % 3 == 2 c = A4 end
+    disque(175 + ox[(j + s) % 8], 122 + oy[(j + s) % 8], 5, c)
+    j += 1
+  end
+  disque(175, 118, 5, A2)
+  i = 0
+  while i < 3
+    x = 270 + i * 18 + (s + i) % 2 * 2 y = 96 + i * 12 + (s + i) % 2 * 3
+    c = A2
+    if i == 1 c = A3 end
+    if i == 2 c = A4 end
+    ligne(x, y + 13, 288, 205, rgb(200, 200, 224)) disque(x, y, 9, c) tri(x - 2, y + 9, x + 2, y + 9, x, y + 13, c) disque(x - 3, y - 3, 2, BL)
+    i += 1
+  end`,
+      bon: `  rect(x - 9, y - 5, 18, 10, rgb(255, 215, 60)) rect(x - 6, y - 2, 12, 1, rgb(190, 130, 20)) rect(x - 6, y + 1, 12, 1, rgb(190, 130, 20)) disque(x - 9, y, 2, rgb(190, 130, 20)) disque(x + 9, y, 2, rgb(190, 130, 20))`,
+      mal: `  rect(x - 4, y - 7, 8, 14, rgb(225, 50, 50)) rect(x - 4, y - 2, 8, 3, rgb(255, 230, 100))
+  ligne(x, y - 7, x + 3, y - 12, rgb(210, 170, 120)) disque(x + 3, y - 13, 2 + int(temps() * 8) % 2, rgb(255, 200, 40))` }
   };
 
   // ---------- l'AVANT-PLAN de chaque monde : dessiné APRÈS le personnage, qui passe donc derrière (3 éléments par écran, positions DX décalées de celles du décor ; sol à y = 208) ----------
@@ -338,6 +497,57 @@ const saute = (id, r) => { r = r || {}; if (SOLO[r.genre] && !r.jeu) r = { ...r,
       disque(x, 224, 26, A1) disque(x - 10, 220, 14, rgb(205, 222, 245)) disque(x + 14, 222, 12, A1)
     else
       rect(x - 3, 212, 6, 8, A4) tri(x - 22, 214, x + 22, 214, x, 150, rgb(25, 80, 60)) tri(x - 15, 184, x + 15, 184, x, 140, rgb(25, 80, 60)) tri(x - 7, 156, x + 7, 156, x, 140, A1)
+    end
+    i += 3
+  end`,
+    volcan: `  i = 1
+  while i < 8
+    x = ${POS_AV} h = 9 + DZ[i] % 6
+    tri(x - h - 6, 214, x + h + 6, 214, x - 2, 196 - h, rgb(38, 26, 32)) disque(x + h, 216, h * 2 / 3, rgb(52, 36, 42))
+    if i == 4 rect(x - 8, 209, 16, 2, A1) end
+    i += 3
+  end`,
+    bonbon: `  i = 1
+  while i < 8
+    x = ${POS_AV} h = 9 + DZ[i] % 5
+    if i == 4
+      rect(x - 11, 198, 22, 14, A2) rect(x - 11, 198, 22, 3, A1) disque(x, 196, 13, A4) disque(x, 187, 6, A1) disque(x, 181, 3, rgb(220, 30, 60)) disque(x - 5, 192, 2, A1)
+    elif i == 1
+      disque(x, 214, h, A3) disque(x - h / 3, 210, h / 4, A1)
+    else
+      disque(x, 214, h, A2) disque(x - h / 3, 210, h / 4, A1)
+    end
+    i += 3
+  end`,
+    chateau: `  var s = int(temps() * 8)
+  i = 1
+  while i < 8
+    x = ${POS_AV}
+    if i == 4
+      rect(x - 10, 192, 20, 20, rgb(120, 78, 40)) rect(x - 10, 196, 20, 2, rgb(70, 70, 80)) rect(x - 10, 205, 20, 2, rgb(70, 70, 80)) rect(x - 8, 192, 3, 20, rgb(150, 100, 55))
+    else
+      rect(x - 2, 170, 4, 42, rgb(90, 60, 40)) disque(x, 168, 6 + s % 2, rgb(255, 150, 40)) disque(x, 167, 3 + s % 2, rgb(255, 230, 110))
+    end
+    i += 3
+  end`,
+    plage: `  i = 1
+  while i < 8
+    x = ${POS_AV}
+    if i == 4
+      rect(x - 1, 168, 3, 44, BL) tri(x - 26, 172, x + 26, 172, x, 148, rgb(235, 70, 70)) tri(x - 9, 172, x + 9, 172, x, 148, BL)
+    else
+      disque(x, 217, 11, rgb(150, 150, 165)) disque(x - 4, 211, 4, rgb(195, 195, 208)) disque(x + 12, 216, 5, rgb(245, 160, 190))
+    end
+    i += 3
+  end`,
+    fete: `  i = 1
+  while i < 8
+    x = ${POS_AV}
+    if i == 4
+      rect(x - 10, 198, 20, 15, A2) rect(x - 6, 198, 4, 15, BL) rect(x + 2, 198, 4, 15, BL)
+      disque(x - 6, 195, 4, rgb(255, 245, 190)) disque(x, 192, 5, rgb(255, 245, 190)) disque(x + 6, 195, 4, rgb(255, 245, 190)) disque(x - 2, 189, 3, rgb(255, 235, 150))
+    else
+      rect(x - 1, 162, 3, 50, rgb(36, 28, 60)) disque(x, 160, 7, A1) disque(x, 160, 3, BL)
     end
     i += 3
   end`
@@ -1323,7 +1533,12 @@ end
     espace: [['Quelle planete', 'a des anneaux ?', 'Saturne', 'La Terre', 'Mars', 0], ['Que fait la Lune', 'la nuit ?', 'Elle sonne', 'Elle brille', 'Elle mange', 1], ['Qui voyage en', 'fusee ?', 'Un cosmonaute', 'Un cuisinier', 'Un facteur', 0], ['Quelle etoile nous', 'eclaire le jour ?', 'La Lune', 'Sirius', 'Le Soleil', 2], ['Dans l\'espace,', 'il y a de l\'air ?', 'Oui, partout', 'Non, pas du tout', 'Un peu', 1]],
     eau: [['Comment respire', 'un poisson ?', 'Avec le nez', 'Avec les doigts', 'Avec des branchies', 2], ['Combien de bras', 'a une pieuvre ?', 'Huit', 'Deux', 'Trois', 0], ['Quel est le plus', 'gros animal ?', 'La sardine', 'La baleine', 'Le crabe', 1], ['Comment avance', 'un crabe ?', 'Il vole', 'De cote', 'Il roule', 1], ['L\'eau de la mer', 'est comment ?', 'Sucree', 'Salee', 'Pimentee', 1]],
     desert: [['Combien de bosses', 'a un dromadaire ?', 'Une', 'Trois', 'Dix', 0], ['Qu\'y a-t-il', 'beaucoup ici ?', 'Du sable', 'De la neige', 'Des poissons', 0], ['Quel temps fait-il', 'dans le desert ?', 'Il gele', 'Il neige', 'Il fait chaud', 2], ['Quel animal', 'a un dard ?', 'Le scorpion', 'Le lapin', 'Le dauphin', 0], ['Que fait un cactus', 'avec l\'eau ?', 'Il la boit', 'Il la garde', 'Il la jette', 1]],
-    neige: [['De quelle couleur', 'est la neige ?', 'Rouge', 'Blanche', 'Verte', 1], ['Que fait la neige', 'au soleil ?', 'Elle fond', 'Elle chante', 'Elle bout', 0], ['Quel animal vit', 'au pole nord ?', 'Le lion', 'L\'ours blanc', 'Le singe', 1], ['Que met-on pour', 'avoir chaud ?', 'Un maillot', 'Des tongs', 'Une echarpe', 2], ['Sur quoi glisse', 'un skieur ?', 'Sur des skis', 'Sur des roues', 'Sur du sable', 0]]
+    neige: [['De quelle couleur', 'est la neige ?', 'Rouge', 'Blanche', 'Verte', 1], ['Que fait la neige', 'au soleil ?', 'Elle fond', 'Elle chante', 'Elle bout', 0], ['Quel animal vit', 'au pole nord ?', 'Le lion', 'L\'ours blanc', 'Le singe', 1], ['Que met-on pour', 'avoir chaud ?', 'Un maillot', 'Des tongs', 'Une echarpe', 2], ['Sur quoi glisse', 'un skieur ?', 'Sur des skis', 'Sur des roues', 'Sur du sable', 0]],
+    volcan: [['Que sort-il', 'd\'un volcan ?', 'De la lave', 'Du jus', 'Des bonbons', 0], ['Comment est la lave', 'au toucher ?', 'Tres chaude', 'Glacee', 'Tiede', 0], ['Que devient la lave', 'qui refroidit ?', 'De la roche', 'De l\'eau', 'Du lait', 0], ['Comment appelle-t-on', 'le trou du volcan ?', 'Le cratere', 'Le terrier', 'Le garage', 0], ['Quelle couleur', 'a la lave ?', 'Orange rouge', 'Bleu clair', 'Verte', 0]],
+    bonbon: [['Quel gout a un', 'bonbon citron ?', 'Acide', 'Sale', 'Pimente', 0], ['Que fait-on avec', 'une sucette ?', 'On la mange', 'On la plante', 'On la lit', 0], ['Qu\'est-ce qui est', 'rose et sucre ?', 'Barbe a papa', 'Un cactus', 'Un caillou', 0], ['Trop de bonbons,', 'ca fait quoi ?', 'Mal au ventre', 'Des ailes', 'Un chapeau', 0], ['Combien de couleurs', 'a l\'arc-en-ciel ?', 'Sept', 'Deux', 'Cent', 0]],
+    chateau: [['Qui vit dans un', 'chateau de conte ?', 'Un roi', 'Un requin', 'Un cactus', 0], ['Que porte un', 'chevalier ?', 'Une armure', 'Un maillot', 'Un pyjama', 0], ['Comment passe-t-on', 'les douves ?', 'Par le pont', 'En volant', 'En roulant', 0], ['Que garde un', 'dragon ?', 'Un tresor', 'Des legumes', 'Des chaussures', 0], ['Qui joue de la', 'harpe au chateau ?', 'Le menestrel', 'Le chevalier', 'Le dragon', 0]],
+    plage: [['Que cherche', 'un pirate ?', 'Un tresor', 'Un rhume', 'Un parapluie', 0], ['Que met-on sur la', 'peau au soleil ?', 'De la creme', 'De la boue', 'Un manteau', 0], ['Que construit-on', 'avec du sable ?', 'Un chateau', 'Un avion', 'Une voiture', 0], ['Que donne un', 'cocotier ?', 'Des noix de coco', 'Des pommes', 'Des oeufs', 0], ['Que voit-on', 'en haut du mat ?', 'Un drapeau', 'Un lit', 'Un four', 0]],
+    fete: [['Que fait une', 'grande roue ?', 'Elle tourne', 'Elle nage', 'Elle vole', 0], ['Que mange-t-on', 'a la fete ?', 'De la barbe a papa', 'Des cailloux', 'Du sable', 0], ['Qui fait rire', 'au cirque ?', 'Le clown', 'Le tigre', 'Le mur', 0], ['Que gonfle-t-on', 'pour la fete ?', 'Des ballons', 'Des tables', 'Des chats', 0], ['Que gagne-t-on au', 'stand de tir ?', 'Une peluche', 'Un frigo', 'Un tracteur', 0]]
   };
   const bs = a => '[' + a.map(s => JSON.stringify(s)).join(', ') + ']';   // une liste de textes Berry
 
@@ -2877,6 +3092,7 @@ AIDE_JEU['tir-perso'] = 'G monte, D descend, le gros bouton : tir. Detruis les e
 AIDE_JEU.toits = 'Il court tout seul : D va plus vite, G ralentit, le gros bouton : il saute. Rappuie en l air : il fait sa figure, 3 points si tu retombes apres. Saute les immeubles jusqu au drapeau !'; AIDE_JEU.lianes = 'Tu te balances tout seul : G monte sur la liane, D descend, le gros bouton : tu la laches. Rattrape la liane suivante en l air, ramasse les etoiles et arrive sur la plateforme. Attention aux pointes, 3 vies !'; AIDE_JEU.murs = 'Tu glisses le long du mur : le gros bouton saute vers le mur d en face. Monte de mur en mur jusqu en haut, ramasse les etoiles et evite les pointes. 3 vies !'; AIDE_JEU.quiz ='Lis la question, puis choisis ta reponse : G (la 1re), le gros bouton (la 2e) ou D (la 3e). 3 vies !'; AIDE_JEU.soigne = 'G : il mange, le gros bouton : il joue, D : il dort. Garde ses 3 jauges pleines pendant 45 secondes !';
 M.aide = r => { const c = recetteComplete(r); if (c.jeu === 'soigne' && c.soins === 'menu') return 'G et D font defiler le menu, le gros bouton donne l objet choisi. Trouve ce qui le nourrit, l amuse ou le couche, et garde ses 3 jauges pleines pendant 45 secondes ! Attention au caillou...'; if (SOLO[c.jeu] || FIXES[c.jeu]) return AIDE_JEU[c.jeu]; if (NOUVEAUX[c.jeu]) return AIDE_JEU[c.jeu === 'cote' && c.obst === 'avec' ? 'cote-obst' : c.jeu] + (c.obst === 'avec' ? AIDE_OBST[c.jeu] || '' : ''); const a = c.action; return 'G et D pour bouger, le gros bouton : ' + AIDE[a] + '.'; };
 M.EN = {"Placer à la main":"Place things by hand","🧊 Je roule en 3D en diagonale":"🧊 I ride in diagonal 3D","Mon véhicule":"My vehicle","Sur quoi roules-tu ?":"What are you riding?","🚗 En voiture":"🚗 In a car","🏍 En moto de motocross":"🏍 On a motocross bike","🏄 Sur une planche de surf":"🏄 On a surfboard","Modifier ma présentation":"Change my game’s look","Que veux-tu changer ?":"What do you want to change?","Quand je perds":"When I lose","Message du jeu":"Game message","Quand je gagne":"When I win","Que dit le cartel quand tu gagnes ?":"What does the sign say when you win?","👏 BRAVO !":"👏 WELL DONE!","🏆 GAGNÉ !":"🏆 YOU WON!","🥳 YOUPI !":"🥳 YAY!","🥇 CHAMPION":"🥇 CHAMPION","😎 SUPER !":"😎 SUPER!","🤩 WOUHOU !":"🤩 WOOHOO!","Quand je saute":"When I jump","Que dit ton personnage quand il saute ?":"What does your character say when it jumps?","🤐 Rien":"🤐 Nothing","🦘 HOP !":"🦘 HOP!","🌀 BOING !":"🌀 BOING!","🤩 WOUHOU":"🤩 WOOHOO","🤠 HI HA !":"🤠 YEE HAW!","Que dit le cartel quand tu perds ?":"What does the sign say when you lose?","😵 PERDU !":"😵 YOU LOST!","😬 OUPS !":"😬 OOPS!","💀 GAME OVER":"💀 GAME OVER","😸 ENCORE !":"😸 AGAIN!","🔥 RATÉ !":"🔥 MISSED!","🤖 ERREUR":"🤖 ERROR","Les niveaux":"The levels","Combien de niveaux ?":"How many levels?","1️⃣ Un seul niveau":"1️⃣ A single level","🪜 3 niveaux":"🪜 3 levels","🏔 5 niveaux":"🏔 5 levels","❓ Je réponds à des questions":"❓ I answer questions","🐣 Je m’occupe d’un personnage":"🐣 I take care of a character","Lis la question, puis choisis ta reponse : G (la 1re), le gros bouton (la 2e) ou D (la 3e). 3 vies !":"Read the question, then pick your answer: L (1st), big button (2nd) or R (3rd). 3 lives!","G : il mange, le gros bouton : il joue, D : il dort. Garde ses 3 jauges pleines pendant 45 secondes !":"L: it eats, big button: it plays, R: it sleeps. Keep its 3 gauges full for 45 seconds!","🏁 Plateforme : arriver au drapeau":"🏁 Platformer: reach the flag","⭐ Plateforme : tout attraper":"⭐ Platformer: catch everything","👾 Plateforme : éviter les monstres":"👾 Platformer: dodge the monsters","⏱ Plateforme : course":"⏱ Platformer: race","🏃 Course de côté":"🏃 Side-view race","🚗 Course vue de derrière":"🚗 Race seen from behind","🛰 Course vue de dessus":"🛰 Race seen from above","Les obstacles":"The obstacles","Des obstacles sur la route ?":"Any obstacles on the road?","🚧 Avec obstacles":"🚧 With obstacles","🛣 Sans obstacles":"🛣 No obstacles","G et D pour courir, le gros bouton : il saute. Arrive au drapeau !":"L and R to run, big button: it jumps. Reach the flag!","G et D pour courir, le gros bouton : il saute. Attrape toutes les etoiles !":"L and R to run, big button: it jumps. Catch all the stars!","G et D pour courir, le gros bouton : il saute. Evite les monstres et arrive au drapeau !":"L and R to run, big button: it jumps. Dodge the monsters and reach the flag!","G et D pour courir, le gros bouton : il saute. Arrive au drapeau avant le rival !":"L and R to run, big button: it jumps. Reach the flag before the rival!","Il court tout seul : D va plus vite, G ralentit, le gros bouton : il saute. Saute les obstacles et arrive avant le rival !":"It runs by itself: R goes faster, L slows down, big button: it jumps. Jump over the obstacles and get there before the rival!","Il court tout seul : D va plus vite, G ralentit, le gros bouton : turbo. Arrive avant le rival !":"It runs by itself: R goes faster, L slows down, big button: turbo. Get there before the rival!","G et D pour changer de voie, le gros bouton : turbo. Ramasse les bons objets et arrive avant le rival !":"L and R to change lane, big button: turbo. Pick up the good things and get there before the rival!","G et D pour changer de voie, le gros bouton : turbo. Ramasse les bons objets et arrive avant le rival ! Evite les mauvais objets.":"L and R to change lane, big button: turbo. Pick up the good things and get there before the rival! Avoid the bad things.","Le jeu":"The game","Quel jeu veux-tu ?":"Which game?","🍎 Attraper":"🍎 Catch","💨 Esquiver":"💨 Dodge","🌧 Ne rien rater":"🌧 Miss nothing","Mon personnage":"My character","Qui es-tu ?":"Who are you?","🐱 Un chat":"🐱 A cat","🤖 Un robot":"🤖 A robot","🐉 Un dragon":"🐉 A dragon","🚀 Une fusée":"🚀 A rocket","👻 Un fantôme":"👻 A ghost","🧙 Un magicien":"🧙 A wizard","🐸 Une grenouille":"🐸 A frog","🦉 Un hibou":"🦉 An owl","Sa couleur":"Its colour","De quelle couleur ?":"Which colour?","🔴 Rouge":"🔴 Red","🟠 Orange":"🟠 Orange","🟡 Jaune":"🟡 Yellow","🟢 Vert":"🟢 Green","🔵 Bleu":"🔵 Blue","🟣 Violet":"🟣 Purple","🩷 Rose":"🩷 Pink","⚪ Blanc":"⚪ White","Le monde":"The world","Où es-tu ?":"Where are you?","🌳 Une forêt":"🌳 A forest","🏙 La ville la nuit":"🏙 The city at night","🌌 L’espace":"🌌 Space","🌊 Sous l’eau":"🌊 Underwater","🏜 Un désert":"🏜 A desert","❄️ La neige":"❄️ Snow","Ce que j’attrape":"What I catch","Que veux-tu attraper ?":"What do you want to catch?","🎁 Ceux du monde":"🎁 The ones from this world","Ce que j’évite":"What I avoid","Que veux-tu éviter ?":"What do you want to avoid?","💣 Ceux du monde":"💣 The ones from this world","Le gros bouton":"The big button","Que fait le gros bouton ?":"What does the big button do?","🦘 Sauter":"🦘 Jump","💥 Tirer":"💥 Shoot","🛡 Bouclier":"🛡 Shield","💨 Turbo":"💨 Turbo","🧲 Aimant":"🧲 Magnet","G et D pour bouger, le gros bouton : il saute.":"L and R to move, big button: it jumps.","G et D pour bouger, le gros bouton : il tire.":"L and R to move, big button: it shoots.","G et D pour bouger, le gros bouton : il se protege avec un bouclier.":"L and R to move, big button: it protects itself with a shield.","G et D pour bouger, le gros bouton : il va plus vite.":"L and R to move, big button: it goes faster.","G et D pour bouger, le gros bouton : il attire les bons objets.":"L and R to move, big button: it attracts the good things."};   // la page anglaise (lang="en") traduit les bulles avec ce dictionnaire
+Object.assign(M.EN, { "🌋 Le volcan": "🌋 The volcano", "🍭 Le pays des bonbons": "🍭 Candy land", "🏰 Le château": "🏰 The castle", "🏝 La plage": "🏝 The beach", "🎡 La fête foraine": "🎡 The funfair", "Volcan": "Volcano", "Bonbons": "Candy", "Château": "Castle", "Plage": "Beach", "Fête": "Funfair" });
 Object.assign(M.EN, { "Un niveau de plus ?": "One more level?", "🦘 Je saute": "🦘 I jump", "💨 J’avance": "💨 I move forward", "🧺 J’attrape": "🧺 I catch", "💥 Je tire": "💥 I shoot", "🧠 J’apprends": "🧠 I learn", "🌱 Je fais grandir": "🌱 I make it grow", "Tu veux aller plus loin ou tester ton jeu ?": "Go further, or test your game?", "Aller plus loin": "Go further", "Tester mon jeu": "Test my game", "Changer un choix": "Change a choice", "Ton jeu est déjà prêt : change quelque chose avant de le renvoyer.": "Your game is ready: change something before sending it again." });
 Object.assign(M.EN, { "🏙 Je saute par-dessus les immeubles et je fais des figures": "🏙 I jump over the buildings and do tricks", "Ma figure": "My trick", "Quelle figure fais-tu en l’air ?": "Which trick do you do in the air?", "🤸 Un salto": "🤸 A flip", "🌀 Une vrille": "🌀 A spin", "⭐ Une étoile": "⭐ A star jump", "Il court tout seul : D va plus vite, G ralentit, le gros bouton : il saute. Rappuie en l air : il fait sa figure, 3 points si tu retombes apres. Saute les immeubles jusqu au drapeau !": "It runs by itself: R goes faster, L slows down, big button: it jumps. Press again in the air: it does its trick, 3 points if you land after it. Jump over the buildings to the flag!" });
 Object.assign(M.EN, { "🧗 Je saute de mur en mur pour monter": "🧗 I jump from wall to wall to climb", "Tu glisses le long du mur : le gros bouton saute vers le mur d en face. Monte de mur en mur jusqu en haut, ramasse les etoiles et evite les pointes. 3 vies !": "You slide down the wall: the big button jumps to the opposite wall. Climb from wall to wall to the top, collect the stars and avoid the spikes. 3 lives!", "🌿 Je me balance de liane en liane": "🌿 I swing from vine to vine", "Tu te balances tout seul : G monte sur la liane, D descend, le gros bouton : tu la laches. Rattrape la liane suivante en l air, ramasse les etoiles et arrive sur la plateforme. Attention aux pointes, 3 vies !": "You swing by yourself: L climbs up the vine, R goes down, big button: you let go. Catch the next vine in the air, collect the stars and reach the platform. Watch out for the spikes, 3 lives!" });

@@ -326,6 +326,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .compris{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--panel2);font:13px/1.5 var(--mono);min-height:40px;border-left:3px solid var(--acc)}   /* réponse de l'IA, façon console */
 .compris::before{content:"IA › ";font-weight:800;color:var(--acc)}
 .compris b{color:var(--ok)}
+.compris .machine{white-space:pre-line}
 .cat{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
 .cat div{background:var(--panel2);border-radius:8px;padding:6px 8px}
 .cat code{color:var(--acc);font-weight:700}
@@ -4355,12 +4356,17 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     if (!r) return false;
     if (r.modele) modeleIA = r.modele;
     if (r.refus) { scCompris.innerHTML = `<span style="color:var(--ko)">${esc(r.refus)}</span>`; return false; }
-    scCompris.innerHTML = `Programme écrit en ${((performance.now() - t0) / 1000).toFixed(1)} s${r.corrections ? ` (testé : ${r.corrections} erreur${r.corrections > 1 ? 's' : ''} corrigée${r.corrections > 1 ? 's' : ''} avant l'envoi)` : ''}. ${esc(r.explication || '')}${r.astuce ? `<br>💡 ${esc(r.astuce)}` : ''}${r.question ? `<br>❓ ${esc(r.question)}` : ''}`;
+    scCompris.innerHTML = `Programme écrit en ${((performance.now() - t0) / 1000).toFixed(1)} s${r.corrections ? ` (testé : ${r.corrections} erreur${r.corrections > 1 ? 's' : ''} corrigée${r.corrections > 1 ? 's' : ''} avant l'envoi)` : ''}.<br><span class="machine"></span>`;
+    machine(scCompris.querySelector('.machine'), [r.explication, r.astuce && '💡 ' + r.astuce, r.question && '❓ ' + r.question].filter(Boolean).join('\n'));
     etat.script = r.script; mettreCode(r.script); if (!auto) scDemande.value = ''; majAide(true);
     etat.essais.push({ demande: auto ? CORRIGE : texte, auto, explication: r.explication, astuce: r.astuce, limite: r.limite, question: r.question, console: '', date: Date.now(), lignes: etat.script.split('\n').length });
     sauver(); rendre();
     const pb = await envoyer(r.script); if (pb) { etat.essais.at(-1).console = pb; etat.essais.at(-1).consoleOk = false; sauver(); rendre(); return false; }
     return true;
+  }
+  function machine(el, texte) {                          // le texte s'écrit lettre par lettre ; s'arrête si la bulle est réécrite
+    const lettres = [...texte]; let i = 0;
+    const tic = setInterval(() => { if (!el.isConnected || i >= lettres.length) return clearInterval(tic); el.textContent += lettres[i++]; }, 18);
   }
   async function demander(texte) {                      // une demande à l'IA sur le programme affiché, puis les erreurs corrigées
     garderMain();                                        // l'IA part du programme affiché, modifications à la main comprises

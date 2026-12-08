@@ -1359,7 +1359,7 @@
   "L\\'IA n\\'est pas branchée sur ce serveur.": "The AI isn’t connected on this server.",
   "L\\'IA ne répond pas : réessaie.": "The AI isn’t responding: try again.",
   "(testé : {1} erreur{2} corrigée{3} avant l'envoi)": "(tested: {1} error{2} fixed before sending)",
-  "Programme écrit en {1} s{2}. {3}{4}{5}": "Program written in {1} s{2}. {3}{4}{5}",
+  "Programme écrit en {1} s{2}.<br>{3}</span>": "Program written in {1} s{2}.<br>{3}</span>",
   "Qu'est-ce que tu veux ajouter ou changer ? Pas d'idée : appuie sur « 💡 Aide-moi ».": "What do you want to add or change? No idea: press “💡 Help me”.",
   "À quel jeu tu aimes jouer ? Écris son nom (ou ton idée), puis appuie sur « 💡 Aide-moi ».": "Which game do you like playing? Write its name (or your idea), then press “💡 Help me”.",
   "Écris d'abord le nom d'un jeu que tu aimes, ou ton idée.": "First write the name of a game you like, or your idea.",

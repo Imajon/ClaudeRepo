@@ -2,6 +2,26 @@
 
 Statut : brouillon de travail (8 décembre 2026). Point de départ : une série de vidéos qui décortiquent des **mécaniques de jeu** (le saut, par exemple), pas des jeux connus.
 
+## 0. Recadrage (décision du 8 décembre, à lire en premier)
+
+Le but n'est **pas** d'expliquer des mécaniques de jeu (c'est déjà fait ailleurs) : c'est de **donner des clés pour construire un jeu sur Bricode, et l'envie de le partager**. Les trois animations de la section 7 restent des démonstrations du principe « règle + niveau » ; ce n'est pas le format final de la campagne.
+
+Format proposé, à valider : **« 1 clé, 1 jeu, 1 code »**
+- **1 clé** : un réglage et la décision de conception qui va avec (par exemple le saut en l'air, et le niveau qui change en conséquence).
+- **1 jeu** : un mini-niveau jouable, montré 15 s à l'écran.
+- **1 code** : le code de partage (de la forme `K7P2QX`) affiché en fin de vidéo : « Récupère ce jeu, change UNE chose, partage le tien. »
+
+Cinq clés pour construire un jeu (liste de travail) :
+1. **Une règle** : un chiffre qu'on règle (le saut, la vitesse, les vies).
+2. **Un niveau qui répond à la règle** : quand la règle change, le niveau suit.
+3. **Un but clair** : drapeau, étoiles, porte.
+4. **Une surprise** : piège caché, ennemi qui bouge (les trous cachés existent dans le jeu de côté).
+5. **Une signature** : le héros, le nom, les icônes. C'est ce dont on est fier, donc ce qu'on montre.
+
+Ce qui donne envie de partager, et existe déjà dans le produit (README de `brique/`) : le code de partage, « Récupérer » un jeu par son code, le classement et la communauté, le jeu commun, les idées des joueurs. Trois défis possibles : « Bats mon niveau » (on joue le code de quelqu'un), « Change une règle » (remix), « Le plus injouable » (classement).
+
+Point à vérifier : côté enfants, tout passe par un pseudo et un code de groupe, avec un animateur. Le partage se fait donc dans le groupe et la communauté Bricode, pas sur un réseau social ouvert. Le message à l'acheteur est « il aura un jeu à montrer », pas « il publiera en ligne ».
+
 ## 1. L'idée en une phrase
 
 Changer une règle (un seul chiffre) ne rend pas le héros plus fort : **ça change le jeu**, et le niveau doit changer avec. Bricode invite l'enfant à faire exactement ça : régler, tester, corriger.

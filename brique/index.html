@@ -938,7 +938,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== BOUTIQUE (présentation épurée) ===== -->
-<main id="boutique" class="shop hide" data-version="1.9">
+<main id="boutique" class="shop hide" data-version="1.10">
   <div class="sh-hero">
     <h2 class="sh-titre">Un kit simple, à deux,<br>ou un support pédagogique clé en main.</h2>
     <p class="sh-ulule">🚀 Notre campagne Ulule démarre très bientôt : <a href="https://fr.ulule.com/bricode-soude-ta-console-invente-tes-jeux" target="_blank" rel="noopener" style="color:var(--acc)">découvrir la campagne ›</a></p>
@@ -974,12 +974,21 @@ body{overflow-x:clip}                                           /* la bande 100v
   </div>
 
   <div class="sh-bloc">
+    <h3 class="sh-h">E-kit soudure.</h3>
+    <p class="sh-sous">Pas encore sûr de toi au fer à souder ? Entraîne-toi d'abord sur des cartes d'exercice, avant de monter ta console.</p>
+    <div id="btEkit" class="sh-kit" style="margin-top:24px;max-width:320px;margin-inline:auto">
+      <figure><img src="images/soudure-fer-etain.jpg" alt="Un fer à souder et de l'étain" width="900" height="675" loading="lazy"><figcaption>E-kit soudure<span class="sh-detail" data-prix="ekit"></span><button class="sec" data-piece="ekit">Ajouter au panier</button></figcaption></figure>
+    </div>
+  </div>
+
+  <div class="sh-bloc">
     <h3 class="sh-h">Pièces détachées.</h3>
     <p class="sh-sous">Une pièce cassée, perdue, ou envie d'en monter une autre ? Elles se vendent aussi à l'unité.</p>
     <div id="btPieces" class="sh-kit" style="margin-top:24px">
       <figure><img src="images/esp32.jpg" alt="Le module ESP32-C3 Super Mini" width="900" height="680" loading="lazy"><figcaption>Module ESP32-C3<span class="sh-detail" data-prix="esp"></span><button class="sec" data-piece="esp">Ajouter au panier</button></figcaption></figure>
       <figure><img src="images/ecran.jpg" alt="L'écran couleur de la console" width="900" height="900" loading="lazy"><figcaption>Écran couleur<span class="sh-detail" data-prix="ecran"></span><button class="sec" data-piece="ecran">Ajouter au panier</button></figcaption></figure>
       <figure><img src="images/boutons.jpg" alt="Des boutons poussoirs" width="900" height="750" loading="lazy"><figcaption>Bouton poussoir<span class="sh-detail" data-prix="bouton"></span><button class="sec" data-piece="bouton">Ajouter au panier</button></figcaption></figure>
+      <figure><img src="images/pcb.jpg" alt="Le circuit imprimé hexagonal, nu" width="900" height="675" loading="lazy"><figcaption>Circuit imprimé hexagonal<span class="sh-detail" data-prix="pcb"></span><button class="sec" data-piece="pcb">Ajouter au panier</button></figcaption></figure>
     </div>
   </div>
 
@@ -3765,9 +3774,10 @@ btQte.oninput = majBoutique; majBoutique();
 btVersions.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; version = b.dataset.v; btVersions.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); majBoutique(); };
 document.querySelectorAll('.sh-pm').forEach(b => b.onclick = () => { btQte.value = Math.max(1, (parseInt(btQte.value) || 1) + +b.dataset.d); majBoutique(); });
 // ---------- Pièces détachées (même liste et mêmes prix que PIECES dans server.js) ----------
-const PIECES = { esp: ['Module ESP32-C3', 5], ecran: ['Écran couleur', 9], bouton: ['Bouton poussoir', 1] };   // ponytail: prix a confirmer
-btPieces.querySelectorAll('[data-prix]').forEach(s => s.textContent = prix(PIECES[s.dataset.prix][1]));
-btPieces.onclick = e => { const k = e.target.dataset.piece; if (!k) return; panier[k] = Math.min(999, panier[k] + 1); suite = false; majPanier(); afficher('panier'); };
+const PIECES = { esp: ['Module ESP32-C3', 5], ecran: ['Écran couleur', 9], bouton: ['Bouton poussoir', 1], pcb: ['Circuit imprimé hexagonal', 4], ekit: ['E-kit soudure', 30] };   // ponytail: prix a confirmer
+const boutiquePieces = [btEkit, btPieces];
+boutiquePieces.forEach(z => z.querySelectorAll('[data-prix]').forEach(s => s.textContent = prix(PIECES[s.dataset.prix][1])));
+boutiquePieces.forEach(z => z.onclick = e => { const k = e.target.dataset.piece; if (!k) return; panier[k] = Math.min(999, panier[k] + 1); suite = false; majPanier(); afficher('panier'); });
 const ACCES = ['Accès à l’interface Bricode, 3 mois', 9];   // ponytail: prix a confirmer ; sans console, donc sans livraison (meme prix dans server.js)
 btAccesPrix.textContent = prix(ACCES[1]) + ' · accès pendant 3 mois';
 btAcces.onclick = () => { panier.acces = Math.min(999, panier.acces + 1); suite = false; majPanier(); afficher('panier'); };

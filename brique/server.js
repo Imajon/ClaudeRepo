@@ -291,7 +291,7 @@ function sessionsAdulte(email, anim = true) {
   return r;
 }
 // pieces detachees : [libelle, centimes] ; meme liste que PIECES dans index.html
-const PIECES = { esp: ['Module ESP32-C3 Super Mini', 500], ecran: ['Écran couleur', 900], bouton: ['Bouton poussoir', 100] };   // ponytail: prix a confirmer
+const PIECES = { esp: ['Module ESP32-C3 Super Mini', 500], ecran: ['Écran couleur', 900], bouton: ['Bouton poussoir', 100], pcb: ['Circuit imprimé hexagonal', 400], ekit: ['E-kit soudure', 3000] };   // ponytail: prix a confirmer
 const ACCES = ['Accès à l’interface Bricode, 3 mois', 900];   // centimes ; accès sans console : pas de livraison ; meme prix dans index.html
 function devis(p) {                                      // { kit, presoude, acces, esp, ecran, bouton } -> lignes [libelle, quantite, centimes] + total, ou null
   const kit = entier(p?.kit, 999) ? p.kit : 0, pre = entier(p?.presoude, 999) ? p.presoude : 0, acces = entier(p?.acces, 999) ? p.acces : 0, n = kit + pre;

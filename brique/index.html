@@ -384,6 +384,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .agent-suite i{align-self:center;font-style:normal;font-size:34px;line-height:1;color:var(--acc);flex:none}
 .agent-suite .big{margin:0;padding:14px 0;font-size:20px;border-radius:10px;background:linear-gradient(90deg,#4fbf83,#38a56b);box-shadow:0 2px 8px rgba(11,122,65,.2)}
 .agent-suite .big:disabled,#scCommun:disabled,#scPublier:disabled,#scPublier2:disabled{opacity:.45;cursor:default;filter:grayscale(1)}
+#publierBtn small,#scPublier small,#scPublier2 small{display:block;font-size:10px;font-weight:400;opacity:.75;line-height:1.2}
 #vueScript.petits #scMettre,#vueScript.petits #scPublier{display:none}#vueScript.petits .agent-suite .sec{flex:1 1 0;min-width:0;box-sizing:border-box;margin:0;padding:14px 0;font-size:20px;border-radius:10px}   /* petits : l'envoi se fait à côté de « Fabriquer » */
 @media (max-width:600px){#vueScript.petits .agent-btns .big,.agent-suite .big,#vueScript.petits .agent-suite .big,#vueScript.petits .agent-suite .sec{padding:12px 4px;font-size:16px}}
 .agent-btns .big{width:100%;margin:0;padding:9px 10px;font-size:14px;border-radius:10px;background:linear-gradient(90deg,#4fbf83,#38a56b);box-shadow:0 2px 8px rgba(11,122,65,.2)}
@@ -561,13 +562,16 @@ body{overflow-x:clip}                                           /* la bande 100v
 .support table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
 .support th,.support td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .support li{margin:6px 0}
+.support details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--surface)}
+.support summary{cursor:pointer;font-weight:700}
+.support details[open] summary{margin-bottom:6px;color:var(--acc)}
 .support .marches li{margin:12px 0}
 .support code{color:var(--acc)}
 .support .tab{overflow-x:auto}
 .page-hero{grid-column:1/-1;align-self:stretch;text-align:center;padding-bottom:8px}   /* titre de page : centré sur toute la largeur, au-dessus des colonnes ou des fiches */
 .support .fiche{background:#fff;border-radius:8px;padding:8px;margin:10px 0}
 .support .fiche svg{display:block;width:100%;height:auto}
-.sup-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-self:stretch}
+.sup-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-self:stretch}
 .sup-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--txt);font:inherit;cursor:pointer;box-shadow:var(--glow)}
 .sup-nav button span{font-size:38px;line-height:1.1}.sup-nav button b{font-size:17px}.sup-nav button small{color:var(--mute);font-size:13px;text-align:center}
 .sup-nav button:hover,.sup-nav button.on{border-color:var(--acc)}.sup-nav button.on{background:var(--soft2)}
@@ -604,7 +608,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <button id="vCommu">🏆 Communauté</button>
     <button id="vCreer">🛠 Créer</button>
     <button id="vProfs">📚 Atelier</button>
-    <button id="vSupport">🧰 Support</button>
+    <button id="vSupport">🧰 Support / FAQ</button>
     <button id="vApropos">👋 À propos</button>
   </nav>
   <details id="remarque" class="compte hide"><summary title="Une remarque sur le site ? Elle arrive à l'équipe Bricode" aria-label="Remarque">💬<span class="rem-txt">Remarque</span></summary>   <!-- comptes connectés seulement : rangée dans les notes (admin), relevée par l'Établi -->
@@ -1114,6 +1118,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <button data-groupe="tuto"><span>🖥️</span><b>Tuto interface</b><small>Brancher, créer, envoyer</small></button>
     <button data-groupe="proc"><span>🪜</span><b>Faire un jeu</b><small>Du plus simple au plus poussé</small></button>
     <button data-groupe="pb"><span>🩺</span><b>Problèmes possibles</b><small>Dépannage et fiche de test</small></button>
+    <button data-groupe="faq"><span>❓</span><b>FAQ</b><small>Les questions qu'on nous pose</small></button>
   </nav>
   <section data-groupe="montage">
     <h2>Le sens de chaque pièce</h2>
@@ -1695,6 +1700,19 @@ body{overflow-x:clip}                                           /* la bande 100v
 <text x="500.0" y="1406" font-size="11" font-weight="400" fill="#999" text-anchor="middle">Brochage : materiel/pinout-format1.txt - genere par make_test_continuite.py</text>
 </svg><!-- /FICHE-TEST --></div>
   </section>
+  <section data-groupe="faq">
+    <h2>Questions fréquentes</h2>
+    <details><summary>C'est pour quel âge ?</summary><p>Dès 6 ans avec le mode 🫧 Bulles (on touche des bulles, rien à écrire). Le mode ✍️ Libre, où l'on décrit son jeu avec ses mots, s'adresse plutôt aux 9-14 ans. Les plus grands peuvent aller plus loin avec une IA classique (voir « Faire un jeu »).</p></details>
+    <details><summary>Faut-il savoir programmer ?</summary><p>Non. On décrit son jeu (ou on touche des bulles), l'IA du site écrit le programme, le teste, et l'envoie sur la console.</p></details>
+    <details><summary>Qu'est-ce qu'il faut pour commencer ?</summary><p>La console montée (voir « Montage »), un câble USB-C qui transmet les données (pas un câble de charge seule) et un ordinateur avec Chrome ou Edge. Rien d'autre à installer : tout se fait depuis cette page.</p></details>
+    <details><summary>Pourquoi pas Firefox ou Safari, ni un téléphone ?</summary><p>Le site parle à la console par le port USB du navigateur (Web Serial), que seuls Chrome et Edge sur ordinateur savent faire. On peut quand même créer un jeu ailleurs, mais pas l'envoyer à la console.</p></details>
+    <details><summary>Faut-il l'ordinateur pour jouer ?</summary><p>Non, seulement pour envoyer un jeu. Ensuite une batterie de téléphone suffit : menu de la console → <b>Jouer</b> relance le dernier jeu reçu, gardé même console éteinte.</p></details>
+    <details><summary>Que deviennent les données de mon enfant ?</summary><p>Aucune donnée personnelle n'est demandée aux enfants : un pseudo et, en atelier, un code de groupe. Rien de plus.</p></details>
+    <details><summary>L'IA peut-elle se tromper ?</summary><p>Oui. Dans ce cas, on le lui dit dans la demande suivante : si la console signale une erreur, l'IA la reçoit avec la demande et corrige. Le mode Bulles, lui, ne peut pas se tromper : ses pièces sont toutes testées d'avance.</p></details>
+    <details><summary>Je peux partager mon jeu ?</summary><p>Oui : un jeu publié apparaît dans l'onglet 👥 Communauté. Il est vérifié avant d'être mis en ligne.</p></details>
+    <details><summary>Ça ne marche pas, que faire ?</summary><p>Regarder d'abord le tableau « Problèmes possibles » (port occupé, câble, écran noir…). Si rien n'y est, écrire à l'équipe depuis 👤 Mon compte (chat avec le support).</p></details>
+    <details><summary>Peut-on l'utiliser en classe ou en atelier ?</summary><p>Oui, c'est fait pour : l'espace animateur gère des groupes d'enfants, avec un code par groupe. Voir l'onglet 📚 Atelier.</p></details>
+  </section>
 </main>
 
 <!-- ===== ATELIER : présentation pour les professeurs ===== -->
@@ -1974,7 +1992,7 @@ body{overflow-x:clip}                                           /* la bande 100v
       </div>
       <div class="actions col">
         <button id="envoyer" class="sec">📟 Envoyer sur la console</button>
-        <button id="publierBtn" class="sec">📢 Publier mon jeu</button>
+        <button id="publierBtn" class="sec">📢 Publier mon jeu<small>Dans l'onglet Communauté</small></button>
         <button id="communBtn" class="sec">➕ Ajouter au jeu commun</button>
         <button id="nouveau" class="sec">🗑 Nouveau jeu</button>
       </div>
@@ -2007,7 +2025,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.37">
+<main id="vueScript" class="hide" data-version="1.38">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
@@ -2034,7 +2052,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <div class="agent-ligne">                    <!-- le champ, en bas ; ses boutons empilés à droite -->
       <textarea id="scDemande" placeholder="Qu'est-ce que tu veux créer ?" style="min-height:76px;font-size:17px"></textarea>
       <div class="agent-btns"><button id="scGo" class="big">✨ Envoyer à l'IA</button><button id="scAide" class="sec hide" title="L'IA te propose 3 idées : celle que tu choisis s'écrit dans le champ">💡 Aide-moi</button><button id="scMicro" class="sec" title="Appuie, parle, réappuie : ton texte s'écrit dans le champ">🎙 Parler</button><button id="scVoirCode" class="sec">&lt;/&gt; Voir le code</button></div>
-      <div class="agent-suite"><i aria-hidden="true">➜</i><button id="scMettre2" class="big" disabled>📟 Envoyer sur la console</button><button id="scPublier2" class="sec">📢 Publier</button></div>   <!-- petits seulement : double de scMettre -->
+      <div class="agent-suite"><i aria-hidden="true">➜</i><button id="scMettre2" class="big" disabled>📟 Envoyer sur la console</button><button id="scPublier2" class="sec">📢 Publier<small>Dans l'onglet Communauté</small></button></div>   <!-- petits seulement : double de scMettre -->
     </div>
   </section>
   <section class="console">
@@ -2053,7 +2071,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <div id="scMsg" class="envoi"></div>       <!-- messages de la console (envoi réussi, erreur…) ; l'état connectée / déconnectée est sur l'écran -->
     <div class="sc-actions">                     <!-- par ordre d'importance : envoyer, publier, puis effacer (discret) -->
       <button id="scMettre" class="big" disabled>📟 Envoyer sur la console</button>
-      <button id="scPublier" class="sec">📢 Publier</button><button id="scCommun" class="sec" title="Ton niveau part à la suite du jeu commun, signé de ton pseudo">🧱 Ajouter au jeu commun</button>
+      <button id="scPublier" class="sec">📢 Publier<small>Dans l'onglet Communauté</small></button><button id="scCommun" class="sec" title="Ton niveau part à la suite du jeu commun, signé de ton pseudo">🧱 Ajouter au jeu commun</button>
     </div>
     <div class="sc-apercu"><button id="scApercuBtn" class="sec" title="Une image qui s'affiche sur la carte de ton jeu dans la Communauté">🖼 Image d'aperçu (facultatif)</button><input type="file" id="scApercuFic" accept="image/*" class="hide"><span id="scApercuVue"></span></div>
     <div id="scPartage"></div>

@@ -222,6 +222,8 @@ header nav.mode button{padding:5px 12px;border-radius:3px}   /* téléphone : le
 .barre i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .jouer{border:1px solid var(--acc);background:var(--chipon);color:var(--txt);border-radius:9px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .jouer:hover{background:var(--acc);color:var(--onacc)}
+.bts{display:flex;gap:6px;flex-wrap:wrap}
+#chargeMsg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9998;max-width:90vw;padding:12px 18px;border-radius:12px;background:var(--panel2);border:2px solid var(--acc);box-shadow:0 6px 24px #0006}
 .cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .carte{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:var(--soft);box-shadow:var(--glow)}
 .carte .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -449,6 +451,7 @@ canvas{display:block;width:320px;max-width:100%;image-rendering:pixelated;backgr
 .hist{display:flex;flex-direction:column;gap:10px;max-height:75vh;overflow:auto}
 .it{background:var(--panel2);border-radius:12px;padding:10px;font-size:14px;border-left:4px solid var(--line)}
 .it.cur{border-left-color:var(--acc)}
+.vers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vers button.on{border-color:var(--acc);background:var(--chipon);cursor:default}
 .it:not(.cur){cursor:pointer}.it:not(.cur):not(.ouvert)>:not(.n):not(.q){display:none}   /* anciennes versions condensées : un clic les ouvre / referme */
 .it:not(.cur):not(.ouvert) .q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:0}
 .it:not(.cur) .n::before{content:'▸ '}.it.ouvert .n::before{content:'▾ '}
@@ -882,7 +885,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== COMMUNAUTÉ : créations, classement, joueurs ===== -->
-<main id="commu" class="commu hide" data-version="1.7">
+<main id="commu" class="commu hide" data-version="1.8">
   <div class="sh-hero page-hero">
     <p class="sh-sur">Communauté · jeux, parties, classement</p>
     <h2 class="sh-titre">Ici tu crées,<br>tu partages, tu découvres.</h2>
@@ -894,6 +897,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <button class="gros" data-aller="defiSec"><b>🎯 Défi</b><i id="rDefi">–</i><small>de la console explorée</small></button>
   </nav>
   <!-- les jeux déjà créés, tout de suite sous le sommaire -->
+  <div id="chargeMsg" class="hide" role="status"></div>
   <section id="nouvSec" class="c-new"><h2>🎮 Jeux de la communauté</h2><div id="nouveaux" class="cartes"></div></section>
   <!-- bandeau du haut : les chiffres et qui joue en ce moment, sur toute la largeur -->
   <section class="c-stats">
@@ -2036,7 +2040,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.38">
+<main id="vueScript" class="hide" data-version="1.39">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
@@ -2045,6 +2049,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <button class="sec theme" title="Mode sombre / mode clair">🌙</button>
     <span class="niveau-coin"><span class="mute">Mode :</span><span id="niveauScolaire" class="mode" title="Ton degré de liberté. Bulles : tu touches des bulles, sans écrire. Libre : tu décris tout avec tes mots, et « 💡 Aide-moi » te propose des idées."><button id="mPetits">🫧 Bulles</button><button id="mLibre">✍️ Libre</button></span></span>   <!-- degré de liberté : choisi ici, ou par l'animateur pour son groupe ; les bulles par défaut -->
     <h2>Agent IA <span class="ref" style="margin-left:6px">tu décris, l'IA écrit le programme</span></h2>
+    <div id="scVers" class="vers"></div>   <!-- onglets : la première version + les 3 dernières, un clic y revient -->
     <button id="scVoirHist" class="sec" style="font-size:1rem;padding:10px 18px;margin:8px 0 0;align-self:flex-start">🕘 Voir l'historique</button>
     <div id="scHist" class="hist cache"><p class="vide">Ce que tu demandes, ce que l'IA a fait et ce que la console en dit apparaîtront ici.</p></div>
     <div id="scCodeCarte" class="code-carte hide">  <!-- le code : seulement si on le demande, il s'affiche dans l'historique (rendre() le remet en dernier) -->
@@ -3248,7 +3253,7 @@ const depuis = d => { const m = Math.floor((Date.now() - d) / 60000);
   return m < 1 ? 'à l\'instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : `il y a ${Math.floor(m / 1440)} j`; };
 const teinte = s => [...s].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) & 359;   // une couleur fixe par pseudo
 const avatar = p => `<span class="avatar" style="background:hsl(${teinte(p)} 80% 70%)">${esc(p[0].toUpperCase())}</span>`;
-const bouton = n => `<button class="jouer" data-id="${n.id}">📥 Prendre</button>`;
+const bouton = n => `<span class="bts"><button class="jouer" data-id="${n.id}" title="Ouvre une copie dans Créer pour la modifier">✏️ Éditer</button><button class="jouer" data-charge="${n.id}" title="Envoie le jeu directement sur ta console (elle doit être branchée)">📟 Charger</button></span>`;
 const COUL = { T: '#a08060', '#': '#6d5bd0', R: '#ffd400', '^': '#eee', W: '#bbb', C: '#a0703c', I: '#9ef', P: '#e0a040', H: '#c08030', '*': '#ffd400', G: '#4ade80', S: '#f472b6',
                E: '#ff6ec8', 1: '#ff5a5a', 2: '#5ac8ff', 3: '#a0a0af', w: '#4e5468' };   // E ennemi ; 1-3 / w : casse-briques
 function vignette(rows) {                                // le niveau entier en petit (3 px par case), vu du bas comme au départ
@@ -3458,7 +3463,7 @@ idees.onchange = async e => {                            // animateur connecté 
   if (v === 'x' && !confirm('Supprimer cette idée ?')) return rafraichir();
   try { rendreIdees((await api('api/animateur/idee', v === 'x' ? { id, supprimer: true } : { id, statut: v }, session)).idees); } catch (err) { alert(err.message); }
 };
-let ouvrirScript, jouerCommun, majCommun;                                      // défini par le mode script : un jeu Berry publié
+let ouvrirScript, jouerCommun, majCommun, chargerJeuConsole;                                     // défini par le mode script : un jeu Berry publié
 function jouerNiveau(n) {
   if (n.niv.script) return ouvrirScript(n);
   charger({ ...n.niv, id: n.id, code: n.code, titre: n.titre, pseudo: n.pseudo }); params = structuredClone(n.niv.params); setGenre(params.jeu || 'plateforme');
@@ -3478,9 +3483,15 @@ document.addEventListener('click', async e => {         // signaler un jeu : 2 j
   if (!confirm('Signaler ce jeu ? Un adulte va le regarder. Ne signale que ce qui est choquant ou méchant.')) return;
   try { await api('api/signaler', { ...ident(), id }); e.target.outerHTML = '✓ signalé, merci'; } catch (err) { alert(err.message); }
 });
-document.addEventListener('click', e => {
-  const id = e.target.dataset?.id; if (!id) return;
-  const n = enLigne.find(n => n.id === id); if (n) jouerNiveau(n);
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-id],[data-charge]'); if (!b) return;
+  const n = enLigne.find(n => n.id === (b.dataset.id || b.dataset.charge)); if (!n) return;
+  if (b.dataset.id) return jouerNiveau(n);                // Éditer : une copie dans Créer
+  // Charger : le jeu part direct sur la console ; pas encore reliée = la fenêtre de choix du port s'ouvre (le clic compte comme geste)
+  if (!n.niv.script) { jouerNiveau(n); return envoyer.click(); }   // ancien jeu à réglages : même chose depuis Créer
+  const ok = await chargerJeuConsole(n);
+  chargeMsg.textContent = ok ? `✓ « ${n.titre} » est sur ta console.` : 'La console n\'a pas reçu le jeu : branche-la en USB (Chrome ou Edge) puis réessaie.';
+  chargeMsg.classList.remove('hide'); clearTimeout(chargeMsg.t); chargeMsg.t = setTimeout(() => chargeMsg.classList.add('hide'), 6000);
 });
 // ---------- Jeu commun : un seul jeu de plateforme (jeu-commun.be, de base dans la console), niveau après niveau ; « Prendre » copie un niveau dans Créer sans quitter la page ----------
 let JC_BASE = [];                                         // les niveaux d'origine (signés Bricode) : lus dans jeu-commun.be, le même fichier que la console a de base
@@ -3993,7 +4004,8 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   let etat = chantiers.liste[chantiers.cur] || chantiers.liste[chantiers.cur = 0];
   let tPousser;                                          // connecté : la liste des jeux est aussi gardée sur le compte (poussée 2 s après la dernière modif), pour la retrouver à la connexion
   const pousser = async () => { clearTimeout(tPousser); if (moi && EN_LIGNE) try { await api('api/chantiers', { ...ident(), chantiers }); } catch {} };
-  const sauver = () => { try { localStorage.setItem('brique-chantiers', JSON.stringify(chantiers)); localStorage.removeItem('brique-script'); } catch {} clearTimeout(tPousser); tPousser = setTimeout(pousser, 2000); };   // (ecrire() est pris ici : le port série)
+  const sauver = () => { for (const c of chantiers.liste) c.essais?.forEach((e, i, a) => { if (i && i < a.length - 3) delete e.script; });   // le code n'est gardé que pour la 1re version et les 3 dernières
+    try { localStorage.setItem('brique-chantiers', JSON.stringify(chantiers)); localStorage.removeItem('brique-script'); } catch {} clearTimeout(tPousser); tPousser = setTimeout(pousser, 2000); };   // (ecrire() est pris ici : le port série)
   const nomConsole = t => (t.normalize('NFD').replace(/[^\x20-\x7e]/g, '').trim() || 'Mon jeu').slice(0, 21);   // l'écran de la console : ASCII, 21 lettres
   function unique(nom, sauf) {                           // deux jeux du même nom s'écraseraient dans la console
     nom = nom.trim().slice(0, 18) || 'Mon jeu'; let n = nom, k = 2;
@@ -4003,7 +4015,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   const majJeux = () => scJeux.innerHTML = chantiers.liste.map((c, i) => `<option value="${i}"${i === chantiers.cur ? ' selected' : ''}>${esc(c.nom)}</option>`).join('');
   function garderMain() {                                // le programme modifié à la main devient la version en cours (avant envoi, IA ou changement de chantier)
     if (iaEnCours || scCode.value === etat.script) return;
-    etat.script = scCode.value; etat.essais.push({ demande: '(programme modifié à la main)', console: '', date: Date.now(), lignes: etat.script.split('\n').length }); sauver(); rendre();
+    etat.script = scCode.value; etat.essais.push({ demande: '(programme modifié à la main)', console: '', date: Date.now(), lignes: etat.script.split('\n').length, script: etat.script }); sauver(); rendre();
   }
   function choisir(i) {                                  // change de chantier ; un programme modifié à la main n'est pas perdu
     garderMain();
@@ -4224,7 +4236,9 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   scIA.onclick = e => { if (e.target.dataset.ctx === undefined) return; garderMain(); etat.depuis = etat.essais.length; sauver(); majIAScript(); };
   function rendre() {
     majMettre(); majIAScript();
-    const carte = scCodeCarte; carte.remove();             // sinon innerHTML l'efface avec scCode dedans
+    const n = etat.essais.length, idx = [...new Set([0, n - 3, n - 2, n - 1])].filter(i => i >= 0 && etat.essais[i]?.script);   // onglets : la 1re version + les 3 dernières
+    scVers.innerHTML = idx.length > 1 ? idx.map(i => `<button class="sec${i === n - 1 ? ' on' : ''}" data-v="${i}" title="Revenir à cette version du programme">v${i + 1}${i ? '' : ' · la première'}</button>`).join('') : '';
+    const carte = scCodeCarte; carte.remove();            // sinon innerHTML l'efface avec scCode dedans
     scHist.innerHTML = !etat.essais.length ? '<p class="vide">Ce que tu demandes, ce que l\'IA a fait et ce que la console en dit apparaîtront ici.</p>'
       : etat.essais.flatMap((e, i) => [...(i && i === etat.depuis ? ['<div class="q auto">🔄 L\'IA repart du programme ci-dessus (elle oublie les demandes d\'avant)</div>'] : []), `<div class="q${e.auto || e.demande.startsWith('(') ? ' auto' : ''}">${esc(e.demande)}</div>`, `<div class="it ${i === etat.essais.length - 1 ? 'cur' : ''}">
       <span class="n">Version v${i + 1}${i + 1 === etat.surConsole ? ' · 📟 sur la console' : ''}${e.lignes ? ' · ' + e.lignes + ' lignes' : ''}${e.date ? ' · ' + new Date(e.date).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span>
@@ -4238,6 +4252,13 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   }
   scVoirCode.onclick = () => voirCode(scCodeCarte.classList.contains('hide'));
   scCodeFermer.onclick = () => voirCode(false);
+  scVers.onclick = e => {                                // revenir à une version : son programme redevient la version en cours (une nouvelle ligne de l'historique, rien n'est perdu)
+    const b = e.target.closest('[data-v]'); if (!b || iaEnCours) return;
+    garderMain(); const i = +b.dataset.v, v = etat.essais[i]; if (!v?.script || i === etat.essais.length - 1) return;
+    etat.script = v.script; etat.erreur = ''; mettreCode(v.script);
+    etat.essais.push({ demande: `(retour à la version v${i + 1})`, console: '', date: Date.now(), lignes: v.script.split('\n').length, script: v.script });
+    sauver(); rendre();
+  };
   scVoirHist.onclick = () => { const c = scHist.classList.toggle('cache'); scVoirHist.textContent = c ? '🕘 Voir l\'historique' : '🕘 Cacher l\'historique'; scHist.scrollTop = 0; };
   rendre();
   let port = null, lecteur = null, attente = null, versionVue = null, errEnCours = null, statVue = null, versionNum = 0;
@@ -4389,7 +4410,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     scCompris.innerHTML = `Programme écrit en ${((performance.now() - t0) / 1000).toFixed(1)} s${r.corrections ? ` (testé : ${r.corrections} erreur${r.corrections > 1 ? 's' : ''} corrigée${r.corrections > 1 ? 's' : ''} avant l'envoi)` : ''}.<br><span class="machine"></span>`;
     machine(scCompris.querySelector('.machine'), [r.explication, r.astuce && '💡 ' + r.astuce, r.question && '❓ ' + r.question].filter(Boolean).join('\n'));
     etat.script = r.script; mettreCode(r.script); if (!auto) scDemande.value = ''; majAide(true);
-    etat.essais.push({ demande: auto ? CORRIGE : texte, auto, explication: r.explication, astuce: r.astuce, limite: r.limite, question: r.question, console: '', date: Date.now(), lignes: etat.script.split('\n').length });
+    etat.essais.push({ demande: auto ? CORRIGE : texte, auto, explication: r.explication, astuce: r.astuce, limite: r.limite, question: r.question, console: '', date: Date.now(), lignes: etat.script.split('\n').length, script: etat.script });
     sauver(); rendre();
     const pb = await envoyer(r.script); if (pb) { etat.essais.at(-1).console = pb; etat.essais.at(-1).consoleOk = false; sauver(); rendre(); return false; }
     return true;
@@ -4614,7 +4635,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     fabrique = sig(); etat.recette = structuredClone(recette);
     etat.script = script; mettreCode(script);
     scCompris.textContent = AIDE_SUITE;   // « Ton jeu est prêt ! » est sur le bouton
-    etat.essais.push({ demande: scDemande.value || '(bulles)', auto: false, explication: '', console: '', date: Date.now(), lignes: script.split('\n').length });
+    etat.essais.push({ demande: scDemande.value || '(bulles)', auto: false, explication: '', console: '', date: Date.now(), lignes: script.split('\n').length, script });
     majAide(true); fait = true; serie = 0; idees = false; menu = false; courant = premier(); ouvrirAuto(); sauver(); rendre();   // on reste sur « comment » (la suite du jeu), « Changer un choix » ouvre la liste
     const pb = await envoyer(script); scGo.disabled = fabrique === sig();
     if (pb) { etat.essais.at(-1).console = pb; etat.essais.at(-1).consoleOk = false; sauver(); rendre(); }
@@ -4778,11 +4799,18 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   scPublier.onclick = () => publierScript(false); scPublier2.onclick = () => scPublier.click();
   scCommun.onclick = () => etat.script.includes('var NIV = [') ? publierScript(true) : dire('Le jeu commun est une plateforme : prends un niveau dans Communauté › Le jeu commun, puis change-le.', false);
   ouvrirScript = (n, rester) => {                        // rester : pris depuis le jeu commun, on reste dans la Communauté                                  // le jeu d'un copain : un nouveau chantier à côté des tiens, puis part sur la console
-    nouveau(n.titre || 'Jeu de ' + n.pseudo, { ...(n.mien ? { publie: n.id } : {}), script: n.niv.script, images: structuredClone(n.niv.images || []).map(m => ({ ...m, taille: m.l === 160 && m.h === 120 ? 'fond' : Math.max(m.l, m.h) })), essais: [{ demande: `Jeu « ${n.titre} » de ${n.pseudo}${n.code ? ` (code ${n.code})` : ""}`, console: '', date: Date.now() }], erreur: '' });
+    nouveau(n.titre || 'Jeu de ' + n.pseudo, { ...(n.mien ? { publie: n.id } : {}), script: n.niv.script, images: structuredClone(n.niv.images || []).map(m => ({ ...m, taille: m.l === 160 && m.h === 120 ? 'fond' : Math.max(m.l, m.h) })), essais: [{ demande: `Jeu « ${n.titre} » de ${n.pseudo}${n.code ? ` (code ${n.code})` : ""}`, console: '', date: Date.now(), script: n.niv.script }], erreur: '' });
     if (n.code) partage(`« ${esc(n.titre)} » de ${esc(n.pseudo)}`, n.code);
     if (!rester) { afficher('creer'); scMettre.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   };
-  jouerCommun = script => {                              // le jeu commun entier : toujours le chantier « Jeu commun », même nom que celui de base dans la console (il le remplace)
+  chargerJeuConsole = async n => {                           // depuis la Communauté : le jeu d'un copain part direct sur la console (sans quitter la page)
+    const i = chantiers.liste.findIndex(c => c.script === n.niv.script);   // déjà pris : on ne le recopie pas
+    if (i < 0) ouvrirScript(n, true); else choisir(i);
+    etat.surConsole = -1;
+    await scMettre.onclick();
+    return etat.surConsole === etat.essais.length && !etat.erreur;
+  };
+  jouerCommun = script => {                            // le jeu commun entier : toujours le chantier « Jeu commun », même nom que celui de base dans la console (il le remplace)
     const i = chantiers.liste.findIndex(c => c.nom === 'Jeu commun');
     if (i < 0) nouveau('Jeu commun', { ...vide(), script }); else { chantiers.liste[i].script = script; choisir(i); }
     afficher('creer'); scMettre.scrollIntoView({ behavior: 'smooth', block: 'center' });

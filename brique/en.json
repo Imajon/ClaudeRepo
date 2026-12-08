@@ -1,4 +1,12 @@
 {
+  "✏️ Éditer": "✏️ Edit",
+  "Ouvre une copie dans Créer pour la modifier": "Opens a copy in Create so you can change it",
+  "Envoie le jeu directement sur ta console (elle doit être branchée)": "Sends the game straight to your console (it must be plugged in)",
+  "✓ « {1} » est sur ta console.": "✓ “{1}” is on your console.",
+  "La console n\\x27a pas reçu le jeu : branche-la en USB (Chrome ou Edge) puis réessaie.": "The console did not get the game: plug it in by USB (Chrome or Edge) and try again.",
+  " · la première": " · the first",
+  "Revenir à cette version du programme": "Go back to this version of the program",
+  "(retour à la version v{1})": "(back to version v{1})",
   "La fenêtre de choix du port série : dans la liste, « USB JTAG/serial debug unit » est celui à sélectionner": "The serial port selection window: in the list, “USB JTAG/serial debug unit” is the one to select",
   "Soude ta console, invente ton jeu avec l'IA, joue seul ou à plusieurs. Kit à souder et ateliers pour les 9-14 ans.": "Solder your console, invent your game with AI, play solo or with friends. Soldering kit and workshops for ages 9–14.",
   "Bricode · Moins de pixels, plus de génie.": "Bricode · Fewer pixels, more genius.",

@@ -23,7 +23,7 @@ La progression repart de zéro (voulu : le firmware efface la sauvegarde quand `
 
 ## Côté navigateur et console
 
-- **Navigateur :** Chrome ou Edge sur ordinateur (Web Serial). Pas Firefox, Safari ni tablette.
+- **Navigateur :** Chrome, Edge ou Firefox sur ordinateur (Web Serial). Pas Safari ni tablette.
 - **Adresse :** HTTPS ou `localhost` (une IP du réseau local en `http://` bloque Web Serial).
 - **Console :** firmware de ce dépôt (`c3-tft-meatboy`), partitions `huge_app`.
 - **Câble :** USB de données. L'IDE Arduino, le moniteur série ou un autre onglet Brique connecté bloquent le port.

@@ -1207,6 +1207,7 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
     res.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.be': 'text/plain; charset=utf-8' }[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'private, no-cache' : 'private, max-age=3600', 'X-Robots-Tag': 'noindex' });
     return res.end(buf);
   }
+  if (req.method === 'GET' && url === '/liens') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'liens.html')).pipe(res); }   // page multi-liens pour les bios Instagram
   if (req.method === 'GET' && url === '/moteur-bulles') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'moteur-bulles.html')).pipe(res); }   // page du moteur de bulles (en ligne aussi : la cle Mistral reste cote serveur)
   if (req.method === 'GET' && url === '/arbres-foret.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'arbres-foret.js')).pipe(res); }
   if (req.method === 'GET' && url === '/bestiaire.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'bestiaire.js')).pipe(res); }

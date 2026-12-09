@@ -297,6 +297,8 @@ dialog::backdrop{background:rgba(5,2,15,.7)}
 @media (max-width:600px){.sh-versions{grid-template-columns:1fr}}
 .atelierBan{margin-bottom:12px;padding:10px 14px;border-radius:12px;background:rgba(34,211,238,.1);box-shadow:var(--glow);font-size:17px}
 .atelierBan b{color:var(--acc2)}
+/* boutique fermée : plus d'entrée vers la vente (la vue ne sert plus que pour « Vos données ») */
+#vBoutique,#vPanier,.acc-prix,[data-vue="boutique"]:not([data-ancre]){display:none!important}
 .en-atelier #vBoutique,.en-atelier #vSupport,.en-atelier #vApropos,.en-atelier #vProfs{display:none}
 .profs-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .profs-grille section p{margin:0 0 8px}
@@ -4954,6 +4956,7 @@ if (siteVersion.textContent === '__VERSION__') siteVersion.textContent = 'hors l
 vTmp.textContent = siteVersion.textContent.replace('site ', '');   // provisoire
 majMoi();
 if (['commu', 'creer', 'moncompte', 'anim', 'boutique', 'panier', 'support', 'profs', 'partis', 'propos', 'cgv'].includes(location.hash.slice(1))) vue = location.hash.slice(1); else if (vueDeAdresse()) vue = vueDeAdresse();   // vue gardée dans l'adresse (#creer…)
+if (vue === 'boutique' || vue === 'panier') vue = 'accueil';   // boutique fermée : ni lien ni adresse directe
 connexionParLien().then(async fait => fait || await retourBoutique() || afficher(vue));   // vue d'accueil : la présentation du projet
 rafraichir(); setInterval(rafraichir, 15000);
 // vidéo du kit : se lance (et se colore) à moitié à l'écran, pause dès qu'on en sort. Position relue 4 fois par seconde plutôt qu'au scroll :

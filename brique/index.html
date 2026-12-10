@@ -2046,7 +2046,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.40">
+<main id="vueScript" class="hide" data-version="1.41">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
@@ -2095,6 +2095,7 @@ body{overflow-x:clip}                                           /* la bande 100v
       <button id="scMettre" class="big" disabled>📟 Envoyer sur la console</button>
       <button id="scPublier" class="sec">📢 Publier<small>Dans l'onglet Communauté</small></button><button id="scCommun" class="sec" title="Ton niveau part à la suite du jeu commun, signé de ton pseudo">🧱 Ajouter au jeu commun</button>
     </div>
+    <label class="chip" id="scOuvertL" title="Coché : n'importe quel ami peut ajouter un niveau à ton jeu pour proposer d'autres pistes. Pas coché : on peut s'en servir pour faire son propre jeu, mais pas le continuer."><input type="checkbox" id="scOuvert"> 🤝 Ouvert : mes amis peuvent ajouter un niveau à mon jeu</label>
     <div class="sc-apercu"><button id="scApercuBtn" class="sec" title="Une image qui s'affiche sur la carte de ton jeu dans la Communauté">🖼 Image d'aperçu (facultatif)</button><input type="file" id="scApercuFic" accept="image/*" class="hide"><span id="scApercuVue"></span></div>
     <div id="scPartage"></div>
     <details id="scNote" class="hide" style="margin:8px 0"><summary>📝 Laisser une note à l'équipe Bricode</summary>   <!-- comptes connectés : observations lues par l'admin (Espace animateur) -->
@@ -3259,7 +3260,7 @@ const depuis = d => { const m = Math.floor((Date.now() - d) / 60000);
   return m < 1 ? 'à l\'instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : `il y a ${Math.floor(m / 1440)} j`; };
 const teinte = s => [...s].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) & 359;   // une couleur fixe par pseudo
 const avatar = p => `<span class="avatar" style="background:hsl(${teinte(p)} 80% 70%)">${esc(p[0].toUpperCase())}</span>`;
-const bouton = n => `<span class="bts"><button class="jouer" data-id="${n.id}" title="Ouvre une copie dans Créer pour la modifier">✏️ Éditer</button><button class="jouer" data-charge="${n.id}" title="Envoie le jeu directement sur ta console (elle doit être branchée)">📟 Charger</button></span>`;
+const bouton = n => `<span class="bts"><button class="jouer" data-id="${n.id}" title="Ouvre une copie dans Créer pour la modifier">✏️ Éditer</button><button class="jouer" data-charge="${n.id}" title="Envoie le jeu directement sur ta console (elle doit être branchée)">📟 Charger</button>${n.ouvert && n.niv.script ? `<button class="jouer" data-suite="${n.id}" title="L'auteur a ouvert son jeu : ajoute ton niveau pour proposer d'autres pistes">➕ Ajouter un niveau</button>` : ''}</span>`;
 const COUL = { T: '#a08060', '#': '#6d5bd0', R: '#ffd400', '^': '#eee', W: '#bbb', C: '#a0703c', I: '#9ef', P: '#e0a040', H: '#c08030', '*': '#ffd400', G: '#4ade80', S: '#f472b6',
                E: '#ff6ec8', 1: '#ff5a5a', 2: '#5ac8ff', 3: '#a0a0af', w: '#4e5468' };   // E ennemi ; 1-3 / w : casse-briques
 function vignette(rows) {                                // le niveau entier en petit (3 px par case), vu du bas comme au départ
@@ -3336,7 +3337,7 @@ async function rafraichir() {
   nouveaux.innerHTML = [...jeux].sort((a, b) => b.cree - a.cree).map(n => `<div class="carte">
       <div class="vig">${n.apercu ? `<img class="apercu" src="${esc(n.apercu)}" alt="">` : n.niv.images?.length ? `<img class="mini pix" src="${imgUrl(n.niv.images[0])}" alt="">` : n.niv.script ? '<span style="font-size:40px">📜</span>' : `<img class="mini" src="${vignette(n.niv.fiche ? Fiche.apercu(n.niv).rows : n.niv.rows)}" alt="">`}</div>
       <div class="t">${esc(n.titre)}${Date.now() - n.cree < 864e5 ? '<span class="neuf">NEUF</span>' : ''}</div>
-      <small class="r" style="color:var(--mute)">par ${esc(n.pseudo)} · ${depuis(n.cree)}${n.commun ? ' · 🧱 commun' : ''}<br>code <b style="color:var(--acc2)">${esc(n.code || '')}</b> · <a href="#" data-signaler="${n.id}" title="Une image ou un texte choquant ? Un adulte va regarder." style="color:var(--mute)">⚑ signaler</a></small>${bouton(n)}</div>`).join('')
+      <small class="r" style="color:var(--mute)">par ${esc(n.pseudo)} · ${depuis(n.cree)}${n.commun ? ' · 🧱 commun' : ''}${n.ouvert ? ' · 🤝 ouvert' + (enLigne.some(x => x.suite === n.id) ? ' (' + enLigne.filter(x => x.suite === n.id).length + ' ajouté' + (enLigne.filter(x => x.suite === n.id).length > 1 ? 's' : '') + ')' : '') : ''}${n.suite && enLigne.find(x => x.id === n.suite) ? ' · ➕ niveau de « ' + esc(enLigne.find(x => x.id === n.suite).titre) + ' »' : ''}<br>code <b style="color:var(--acc2)">${esc(n.code || '')}</b> · <a href="#" data-signaler="${n.id}" title="Une image ou un texte choquant ? Un adulte va regarder." style="color:var(--mute)">⚑ signaler</a></small>${bouton(n)}</div>`).join('')
     || vide('Aucun niveau pour l\'instant.');
   actifs.innerHTML = c.actifs.map(a => `<div class="rang">${avatar(a.pseudo)}<div class="qui"><div><b>${esc(a.pseudo)}</b></div>
       <small>${a.quoi === 'cree' ? '✨ a créé' : '🏁 a fini'} « ${esc(a.titre)} » · ${depuis(a.date)}</small></div></div>`).join('')
@@ -3490,8 +3491,9 @@ document.addEventListener('click', async e => {         // signaler un jeu : 2 j
   try { await api('api/signaler', { ...ident(), id }); e.target.outerHTML = '✓ signalé, merci'; } catch (err) { alert(err.message); }
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-id],[data-charge]'); if (!b) return;
-  const n = enLigne.find(n => n.id === (b.dataset.id || b.dataset.charge)); if (!n) return;
+  const b = e.target.closest('[data-id],[data-charge],[data-suite]'); if (!b) return;
+  const n = enLigne.find(n => n.id === (b.dataset.id || b.dataset.charge || b.dataset.suite)); if (!n) return;
+  if (b.dataset.suite) return ouvrirScript(n, false, true);   // un niveau de plus au jeu d'un ami (ouvert)
   if (b.dataset.id) return jouerNiveau(n);                // Éditer : une copie dans Créer
   // Charger : le jeu part direct sur la console ; pas encore reliée = la fenêtre de choix du port s'ouvre (le clic compte comme geste)
   if (!n.niv.script) { jouerNiveau(n); return envoyer.click(); }   // ancien jeu à réglages : même chose depuis Créer
@@ -4025,11 +4027,12 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   }
   function choisir(i) {                                  // change de chantier ; un programme modifié à la main n'est pas perdu
     garderMain();
-    chantiers.cur = i; etat = chantiers.liste[i]; mettreCode(etat.script); scPartage.innerHTML = ''; rendreImages(); majApercu(); scCompris.textContent = 'Écris ce que tu veux créer, puis appuie sur « Envoyer à l\'IA ».';
+    chantiers.cur = i; etat = chantiers.liste[i]; scOuvert.checked = !!etat.ouvert; mettreCode(etat.script); scPartage.innerHTML = ''; rendreImages(); majApercu(); scCompris.textContent = 'Écris ce que tu veux créer, puis appuie sur « Envoyer à l\'IA ».';
     sauver(); majJeux(); rendre(); majAide();
   }
   const nouveau = (nom, e = vide()) => { chantiers.liste.push({ ...e, nom: unique(nom) }); choisir(chantiers.liste.length - 1); };
   scJeux.onchange = () => choisir(+scJeux.value);
+  scOuvert.onchange = () => { etat.ouvert = scOuvert.checked; sauver(); };
   window.chantiersBrique = {                             // lus par la page Mon compte
     liste: () => chantiers.liste.map((c, i) => ({ i, nom: c.nom, script: c.script, cur: i === chantiers.cur, lignes: (c.script || '').split('\n').length })),
     ouvrir: i => { afficher('creer'); choisir(i); },
@@ -4790,7 +4793,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     if (!etat.script || etat.erreur || etat.surConsole !== etat.essais.length) return dire('Mets ton jeu sur la console et vérifie qu\'il tourne sans erreur avant de le publier.', false);
     const titre = prompt(commun ? 'Le nom de ton niveau ?' : 'Le nom de ton jeu ?', etat.titre || etat.nom || ''); if (titre === null) return;
     try {
-      const { id, code, attente, maj } = await api('api/niveaux', { ...ident(), titre, commun, maj: commun ? undefined : etat.publie, script: etat.script, apercu: etat.apercu, images: (etat.images || []).map(({ nom, l, h, n, pal, px }) => ({ nom, l, h, n, pal, px })) });
+      const { id, code, attente, maj } = await api('api/niveaux', { ...ident(), titre, commun, ouvert: !commun && !!etat.ouvert, suite: commun ? undefined : etat.suite, maj: commun ? undefined : etat.publie, script: etat.script, apercu: etat.apercu, images: (etat.images || []).map(({ nom, l, h, n, pal, px }) => ({ nom, l, h, n, pal, px })) });
       etat.titre = titre; if (!commun) etat.publie = id; sauver(); partage(`✓ « ${esc(titre || 'Sans titre')} » ${commun ? 'est envoyé au jeu commun' : maj ? 'est mis à jour (même code)' : 'est publié'}, signé ${esc(pseudo())}${attente ? `<br>⏳ ${esc(attente)}` : ''}`, code); rafraichir(); avertirVerif(attente);
     } catch (e) { dire(e.message, false); }
   };
@@ -4804,8 +4807,8 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   };
   scPublier.onclick = () => publierScript(false); scPublier2.onclick = () => scPublier.click();
   scCommun.onclick = () => etat.script.includes('var NIV = [') ? publierScript(true) : dire('Le jeu commun est une plateforme : prends un niveau dans Communauté › Le jeu commun, puis change-le.', false);
-  ouvrirScript = (n, rester) => {                        // rester : pris depuis le jeu commun, on reste dans la Communauté                                  // le jeu d'un copain : un nouveau chantier à côté des tiens, puis part sur la console
-    nouveau(n.titre || 'Jeu de ' + n.pseudo, { ...(n.mien ? { publie: n.id } : {}), script: n.niv.script, images: structuredClone(n.niv.images || []).map(m => ({ ...m, taille: m.l === 160 && m.h === 120 ? 'fond' : Math.max(m.l, m.h) })), essais: [{ demande: `Jeu « ${n.titre} » de ${n.pseudo}${n.code ? ` (code ${n.code})` : ""}`, console: '', date: Date.now(), script: n.niv.script }], erreur: '' });
+  ouvrirScript = (n, rester, suite) => {                        // rester : pris depuis le jeu commun, on reste dans la Communauté                                  // le jeu d'un copain : un nouveau chantier à côté des tiens, puis part sur la console
+    nouveau(n.titre || 'Jeu de ' + n.pseudo, { ...(n.mien ? { publie: n.id } : {}), ...(suite ? { suite: n.id } : {}), script: n.niv.script, images: structuredClone(n.niv.images || []).map(m => ({ ...m, taille: m.l === 160 && m.h === 120 ? 'fond' : Math.max(m.l, m.h) })), essais: [{ demande: `Jeu « ${n.titre} » de ${n.pseudo}${n.code ? ` (code ${n.code})` : ""}`, console: '', date: Date.now(), script: n.niv.script }], erreur: '' });
     if (n.code) partage(`« ${esc(n.titre)} » de ${esc(n.pseudo)}`, n.code);
     if (!rester) { afficher('creer'); scMettre.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   };

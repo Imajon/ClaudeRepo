@@ -1715,8 +1715,11 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       if (b.apercu && !apercuValide(b.apercu)) return repondre(res, 400, { erreur: 'image d\'aperçu invalide ou trop lourde' });
       const apercu = b.apercu || '', g = db.groupes.find(g => g.code === j.groupe);
       const ex = !b.commun && b.maj ? db.niveaux.find(x => x.id === b.maj && x.pseudo === j.pseudo && x.niv.script) : null;   // mise à jour d'un jeu rouvert : même id, même code, mêmes parties
+      const suite = !b.commun && b.suite ? db.niveaux.find(x => x.id === b.suite && x.ouvert && enLigne(x)) : null;   // niveau ajouté au jeu d'un ami : seulement si son auteur l'a ouvert
+      if (!ex && !b.commun && b.suite && !suite) return repondre(res, 403, { erreur: 'Ce jeu n\'est pas ouvert aux niveaux des autres : tu peux en faire un nouveau jeu à partir du sien, pas le continuer.' });
       const niv = { format: 'berry', script: b.script, ...(images.length ? { images } : {}) };
-      const n = ex || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code: codeJeu(), pseudo: j.pseudo, groupe: j.groupe, prive: !!g?.prive, titre, commun: !!b.commun, cree: Date.now(), niv };
+      const n = ex || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code: codeJeu(), pseudo: j.pseudo, groupe: j.groupe, prive: !!g?.prive, titre, commun: !!b.commun, cree: Date.now(), niv, ...(suite ? { suite: suite.id } : {}) };
+      if (!b.commun) n.ouvert = !!b.ouvert;   // « ouvert » : les amis peuvent ajouter un niveau à ce jeu
       if (ex) { ex.titre = titre; ex.niv = niv; ex.maj = Date.now(); delete ex.attente; delete ex.raison; delete ex.signale; delete ex.prevenu; if (apercu) ex.apercu = apercu; else delete ex.apercu; }   // le contenu a changé : on le fait revérifier
       else if (apercu) n.apercu = apercu;
       // images perso : groupe en mode atelier -> en ligne dans le groupe (l'animateur peut masquer) ; groupe ouvert -> l'animateur valide d'abord ;
@@ -1724,7 +1727,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const perso = images.length || apercu;               // l'image d'apercu est une photo possible : meme verification que les images perso
       if (perso && g && !g.prive) { n.attente = 'animateur'; n.raison = 'images perso'; }
       if (perso && !g) { const m = await modererImages(images, apercu); if (!m.ok) { n.attente = 'admin'; n.raison = m.raison; } }
-      if (n.commun) attenteCommun(n); else aVerifierAvant(n, 'nouveau jeu');
+      if (n.commun) attenteCommun(n); else aVerifierAvant(n, n.suite ? 'niveau ajouté au jeu d\'un ami' : 'nouveau jeu');
       if (!ex) db.niveaux.push(n); prevenirAttente(); sauver();
       return repondre(res, 200, { id: n.id, code: n.code, maj: !!ex, attente: n.commun ? MSG_COMMUN : n.attente ? MSG_VERIF[n.attente] : '' });
     }

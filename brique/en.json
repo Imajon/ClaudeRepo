@@ -1854,5 +1854,11 @@
   "Le circuit imprimé hexagonal, nu": "The bare hexagonal circuit board",
   "Pas encore sûr de toi au fer à souder ? Entraîne-toi d'abord sur des cartes d'exercice, avant de monter ta console.": "Not sure about the soldering iron yet? Practise first on exercise boards, before building your console.",
   "Circuit imprimé hexagonal{1}</span>": "Hexagonal circuit board{1}</span>",
-  "Circuit imprimé hexagonal": "Hexagonal circuit board"
+  "Circuit imprimé hexagonal": "Hexagonal circuit board",
+  "Coché : n'importe quel ami peut ajouter un niveau à ton jeu pour proposer d'autres pistes. Pas coché : on peut s'en servir pour faire son propre jeu, mais pas le continuer.": "Ticked: any friend can add a level to your game to suggest other directions. Not ticked: others can use it to make their own game, but not continue it.",
+  "🤝 Ouvert : mes amis peuvent ajouter un niveau à mon jeu": "🤝 Open: my friends can add a level to my game",
+  "L'auteur a ouvert son jeu : ajoute ton niveau pour proposer d'autres pistes": "The author opened this game: add your level to suggest other directions",
+  "➕ Ajouter un niveau": "➕ Add a level",
+  "· ➕ niveau de «": "· ➕ level of «",
+  "Ce jeu n'est pas ouvert aux niveaux des autres : tu peux en faire un nouveau jeu à partir du sien, pas le continuer.": "This game is not open to other people’s levels: you can make a new game from it, but not continue it."
 }

@@ -147,6 +147,7 @@ html{scroll-behavior:smooth}
 .acc-nav{display:flex;justify-content:center;gap:8px 28px;flex-wrap:wrap;margin:28px auto 8px}
 .acc-nav a{color:var(--acc);text-decoration:none;font-weight:600}.acc-nav a::after{content:" ↓"}
 .acc-acheter{width:auto;margin:0;padding:8px 22px;border-radius:999px;font-weight:800}
+.acc-ulule{margin:14px 0 0;text-align:center}.acc-ulule a{display:inline-block;padding:10px 26px;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;box-shadow:var(--glow)}   /* bouton « Campagne Ulule » de l'accueil */
 .acc-savoirs{margin:10px 0 0;display:flex;justify-content:center;gap:8px 12px;flex-wrap:wrap}.acc-savoirs a{text-decoration:none;border-radius:999px;padding:8px 18px}
 .commu>section.chap{grid-column:1/-1;background:none;box-shadow:none;padding:88px 0 24px;border-top:1px solid var(--soft);border-radius:0;display:flex;flex-direction:column;gap:24px}
 .chap::after{display:none}
@@ -632,13 +633,14 @@ body{overflow-x:clip}                                           /* la bande 100v
 
 <!-- ===== ACCUEIL : comme une page produit, quatre chapitres : titre/photo/prix, l'histoire, assembler sa console, créer ses jeux (le reste : vue PARTIS PRIS) ===== -->
 <small id="vTmp" style="position:fixed;top:2px;left:4px;z-index:9999;font:10px var(--mono);opacity:.6;pointer-events:none"></small>   <!-- provisoire : version du site en haut à gauche -->
-<main id="accueil" data-version="1.34">
+<main id="accueil" data-version="1.35">
 <div class="shop">
   <!-- le titre d'abord, la photo remonte légèrement dessous pour être visible dès l'arrivée (à fond perdu, blanc sur blanc) -->
   <div class="sh-hero">
     <h1 class="sh-titre glitch" data-text="Moins de pixels,&#10;plus de génie.">Moins de pixels,<br>plus de génie.</h1>
     <p class="acc-sous-titre">Le cadeau qu'on construit soi-même, et qui permet d'apprendre à te servir d'une IA en t'amusant.</p>
     <p class="acc-savoirs"><a class="sec" href="#assembler">En savoir plus sur la console</a><a class="sec" href="#creer-jeux">En savoir plus sur les jeux</a></p>
+    <p class="acc-ulule"><a href="https://fr.ulule.com/bricode" target="_blank" rel="noopener">🚀 Campagne Ulule</a></p>
   </div>
   <figure class="sh-photo">
     <video id="videoProcess" class="sh-process" src="images/accueil-process.mp4" muted autoplay loop playsinline preload="auto" width="1920" height="1080" aria-label="De l'assemblage de la console au premier jeu, en passant par l'IA"></video>   <!-- une seule vidéo en boucle : le parcours, puis la console qui reçoit des demandes et joue les jeux (démo enregistrée image par image) -->

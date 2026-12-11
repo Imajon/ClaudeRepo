@@ -163,6 +163,7 @@ html{scroll-behavior:smooth}
 .chap-liens{display:flex;justify-content:center;gap:8px 32px;flex-wrap:wrap;margin:8px 0 0;font-size:18px}
 #histoire .acc-commu{grid-template-columns:minmax(0,1fr);max-width:900px;margin:0 auto}   /* l'histoire : une colonne de lecture, comme un récit */
 #histoire .suite{display:flex;flex-direction:column;gap:14px}#histoire .suite[open]{display:block}#histoire .suite[open] p{margin:0 0 14px}#histoire .suite summary{align-self:flex-start;cursor:pointer;list-style:none;padding:8px 22px;border:2px solid var(--acc);border-radius:999px;color:var(--acc);font-weight:700;font-size:17px;transition:.2s}#histoire .suite summary::-webkit-details-marker{display:none}#histoire .suite summary:hover{background:var(--acc);color:#fff}#histoire .suite[open] summary{display:none}
+.histoire-video video{display:block;width:100%;height:auto;max-width:900px;margin:0 auto 24px;border-radius:18px;aspect-ratio:16/9;background:#000}   /* avec le son : commandes, pas de lecture auto */
 #histoire article:first-child{background:none;box-shadow:none;padding:0;gap:14px}
 #histoire article:first-child p{font-size:clamp(17px,1.8vw,20px);line-height:1.55}
 .chap-liens a{color:var(--acc);text-decoration:none}.chap-liens a:hover{text-decoration:underline}
@@ -631,7 +632,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 
 <!-- ===== ACCUEIL : comme une page produit, quatre chapitres : titre/photo/prix, l'histoire, assembler sa console, créer ses jeux (le reste : vue PARTIS PRIS) ===== -->
 <small id="vTmp" style="position:fixed;top:2px;left:4px;z-index:9999;font:10px var(--mono);opacity:.6;pointer-events:none"></small>   <!-- provisoire : version du site en haut à gauche -->
-<main id="accueil" data-version="1.33">
+<main id="accueil" data-version="1.34">
 <div class="shop">
   <!-- le titre d'abord, la photo remonte légèrement dessous pour être visible dès l'arrivée (à fond perdu, blanc sur blanc) -->
   <div class="sh-hero">
@@ -652,6 +653,7 @@ body{overflow-x:clip}                                           /* la bande 100v
   <section id="histoire" class="chap">
     <div class="chap-tete"><span class="ref">L'histoire</span><h2>Tout part d'une entrée au collège.</h2>
       <p>Et de la grande question du premier smartphone.</p></div>
+    <div class="histoire-video"><video src="images/histoire.mp4" poster="images/histoire.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="L’histoire de Bricode en vidéo"></video></div>
     <div class="acc-commu">
     <article style="grid-column:1/-1">       <!-- le pourquoi du projet -->
       <p>Tout a commencé lorsque mon fils de 11 ans est entré au collège.</p>
@@ -948,10 +950,10 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== BOUTIQUE (présentation épurée) ===== -->
-<main id="boutique" class="shop hide" data-version="1.10">
+<main id="boutique" class="shop hide" data-version="1.11">
   <div class="sh-hero">
     <h2 class="sh-titre">Un kit simple, à deux,<br>ou un support pédagogique clé en main.</h2>
-    <p class="sh-ulule">🚀 Notre campagne Ulule démarre très bientôt : <a href="https://fr.ulule.com/bricode-soude-ta-console-invente-tes-jeux" target="_blank" rel="noopener" style="color:var(--acc)">découvrir la campagne ›</a></p>
+    <p class="sh-ulule">🚀 Notre campagne Ulule démarre très bientôt : <a href="https://fr.ulule.com/bricode/" target="_blank" rel="noopener" style="color:var(--acc)">découvrir la campagne ›</a></p>
   </div>
 
   <div class="sh-bloc">
@@ -1899,7 +1901,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 <dialog id="dlgNouveau">
   <form method="dialog">
     <label class="champ" style="margin-top:0">Le nom de ton nouveau jeu ?<input id="scNomNouveau" class="pseudo" maxlength="30"></label>
-    <select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="pong">🏓 Pong</option><option value="flappy">🐦 Flappy</option><option value="rythme">🎸 Rythme</option><option value="">⬜ Vide</option></select>
+    <select id="scDepart" title="Le jeu de départ : une fiche toute prête que tu changes avec l'IA"><option value="plateforme">🧗 Plateforme</option><option value="casse">🧱 Casse-briques</option><option value="fnaf">🧸 Nuit des peluches</option><option value="pong">🏓 Pong</option><option value="flappy">🐦 Flappy</option><option value="couloir">🕳 Couloir de pièges</option><option value="rythme">🎸 Rythme</option><option value="">⬜ Vide</option></select>
     <div class="actions"><button class="sec" value="non" formnovalidate>Annuler</button><button value="ok" autofocus>Créer</button></div>
   </form>
 </dialog>

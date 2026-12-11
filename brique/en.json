@@ -866,6 +866,7 @@
   "🧸 Nuit des peluches": "🧸 Night of the plushies",
   "🏓 Pong": "🏓 Pong",
   "🐦 Flappy": "🐦 Flappy",
+  "🕳 Couloir de pièges": "🕳 Trap corridor",
   "🎸 Rythme": "🎸 Rhythm",
   "🧊 Isométrique (en 3D)": "🧊 Isometric (3D)",
   "📋 Ma fiche (j\\'invente les règles)": "📋 My game sheet (I invent the rules)",
@@ -1860,5 +1861,6 @@
   "L'auteur a ouvert son jeu : ajoute ton niveau pour proposer d'autres pistes": "The author opened this game: add your level to suggest other directions",
   "➕ Ajouter un niveau": "➕ Add a level",
   "· ➕ niveau de «": "· ➕ level of «",
-  "Ce jeu n'est pas ouvert aux niveaux des autres : tu peux en faire un nouveau jeu à partir du sien, pas le continuer.": "This game is not open to other people’s levels: you can make a new game from it, but not continue it."
+  "Ce jeu n'est pas ouvert aux niveaux des autres : tu peux en faire un nouveau jeu à partir du sien, pas le continuer.": "This game is not open to other people’s levels: you can make a new game from it, but not continue it.",
+  "L’histoire de Bricode en vidéo": "The Bricode story in video"
 }

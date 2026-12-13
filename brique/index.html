@@ -3328,6 +3328,9 @@ const ligneRang = (n, pos, detail, max, val) => `<div class="rang"><span class="
   <div class="qui"><div><b>${esc(n.titre)}</b> <small>par ${esc(n.pseudo)}</small></div><small>${detail}</small>
   ${max ? `<div class="barre"><i style="width:${Math.round(100 * val / max)}%"></i></div>` : ''}</div>${bouton(n)}</div>`;
 
+// icône d'un jeu script sans image : un emoji d'après son titre et son 1er commentaire (« # Pong »), 📜 sinon
+const ICONES_JEU = [[/iso/, '🧊'], [/porte|front/, '🚪'], [/invader|space|espace|vaisseau/, '👾'], [/peluche|fnaf/, '🧸'], [/pong/, '🏓'], [/tetris|blocs/, '🧱'], [/echec|chess/, '♟️'], [/neon|city|taxi/, '🚕'], [/flappy/, '🐦'], [/casse|brique/, '🧱'], [/course|race|vroom/, '🏎️'], [/rythme|guitar/, '🎸'], [/serpent|snake/, '🐍'], [/liane|singe/, '🌿'], [/plateforme|saut|mario/, '🧗'], [/tir|shoot|guerre/, '🔫'], [/labyrinthe|maze/, '🧭'], [/pac/, '🟡']];
+const iconeJeu = n => { const t = (n.titre + ' ' + (n.niv.script.match(/^#.*$/m) || [''])[0]).toLowerCase(); return (ICONES_JEU.find(([r]) => r.test(t)) || [0, '📜'])[1]; };
 async function rafraichir() {
   let c;
   try { c = await api('api/communaute' + (moi ? '?pseudo=' + encodeURIComponent(moi.pseudo) : '')); if (!EN_LIGNE) { EN_LIGNE = true; majTokens(); majSupport(); } }
@@ -3339,7 +3342,7 @@ async function rafraichir() {
   nJeux.textContent = accJeux.textContent = c.chiffres.jeux; nAujourdhui.textContent = accAujourdhui.textContent = c.chiffres.aujourdhui;
   const jeux = enLigne.filter(n => !n.commun);
   nouveaux.innerHTML = [...jeux].sort((a, b) => b.cree - a.cree).map(n => `<div class="carte">
-      <div class="vig">${n.apercu ? `<img class="apercu" src="${esc(n.apercu)}" alt="">` : n.niv.images?.length ? `<img class="mini pix" src="${imgUrl(n.niv.images[0])}" alt="">` : n.niv.script ? '<span style="font-size:40px">📜</span>' : `<img class="mini" src="${vignette(n.niv.fiche ? Fiche.apercu(n.niv).rows : n.niv.rows)}" alt="">`}</div>
+      <div class="vig">${n.apercu ? `<img class="apercu" src="${esc(n.apercu)}" alt="">` : n.niv.images?.length ? `<img class="mini pix" src="${imgUrl(n.niv.images[0])}" alt="">` : n.niv.script ? `<span style="font-size:40px">${iconeJeu(n)}</span>` : `<img class="mini" src="${vignette(n.niv.fiche ? Fiche.apercu(n.niv).rows : n.niv.rows)}" alt="">`}</div>
       <div class="t">${esc(n.titre)}${Date.now() - n.cree < 864e5 ? '<span class="neuf">NEUF</span>' : ''}</div>
       <small class="r" style="color:var(--mute)">par ${esc(n.pseudo)} · ${depuis(n.cree)}${n.commun ? ' · 🧱 commun' : ''}${n.ouvert ? ' · 🤝 ouvert' + (enLigne.some(x => x.suite === n.id) ? ' (' + enLigne.filter(x => x.suite === n.id).length + ' ajouté' + (enLigne.filter(x => x.suite === n.id).length > 1 ? 's' : '') + ')' : '') : ''}${n.suite && enLigne.find(x => x.id === n.suite) ? ' · ➕ niveau de « ' + esc(enLigne.find(x => x.id === n.suite).titre) + ' »' : ''}<br>code <b style="color:var(--acc2)">${esc(n.code || '')}</b> · <a href="#" data-signaler="${n.id}" title="Une image ou un texte choquant ? Un adulte va regarder." style="color:var(--mute)">⚑ signaler</a></small>${bouton(n)}</div>`).join('')
     || vide('Aucun niveau pour l\'instant.');

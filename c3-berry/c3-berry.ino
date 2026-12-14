@@ -25,7 +25,7 @@
 #include "jeu_commun.h"                          // JEU_COMMUN : le jeu commun Brique, de base dans Jouer (genere par publier.py depuis ../brique/jeu-commun.be)
 
 #define GC_RATE 130                              // le ramasse-miettes de Berry passe quand l'usage a grandi de 30 % (200 = doubler : creux du tas = 2 x la memoire vivante) ; plus bas = plus de pauses
-#define BERRY_VERSION "b12"                  // la page Brique la demande ("VERSION") ; a incrementer a chaque firmware publie
+#define BERRY_VERSION "b13"                  // la page Brique la demande ("VERSION") ; a incrementer a chaque firmware publie
 #define TFT_SCLK 4
 #define TFT_MOSI 6
 #define TFT_CS   7
@@ -205,7 +205,7 @@ void txtOp(int x, int y, const char *t, uint16_t c, int taille) {   // texte des
   if (Op *o = ajoute(O_TEXTE, y, y + 8 * taille, c)) { o->a = x; o->b = y; o->t = taille; o->c = nTxt; memcpy(txt + nTxt, t, n + 1); nTxt += n + 1; }
 }
 void rectOp(int x, int y, int w, int h, uint16_t c, bool plein = true) { if (Op *o = ajoute(plein ? O_RECT : O_CADRE, y, y + h, c)) { o->a = x; o->b = y; o->c = w; o->d = h; } }
-#define VERT 0x3F10                               // le vert de Brique
+#define VERT 0x3F10                               // le vert de Bricode
 #define GRIS 0x9CD3
 void puce(int x, int y, int w, int h, int k) {   // le logo : un cadre de puce avec ses pattes (k = pattes deja sorties, animation)
   rectOp(x, y, w, h, VERT, false); rectOp(x + 1, y + 1, w - 2, h - 2, VERT, false);
@@ -274,10 +274,10 @@ void dessineEcran() {                            // remplit la liste de dessin p
   nOps = nTxt = 0; camX = camY = 0; fondCol = 0x0841; char b[64];
   const uint32_t t = millis() - ecranT;
   if (ecran == E_LOGO) {
-    ajoute(O_PHOTO, 0, H, 0);                    // l'image MaconsoleBrique, plein ecran
+    ajoute(O_PHOTO, 0, H, 0);                    // le logo Bricode, plein ecran
     return;
   }
-  puce(8, 10, 98, 26, 6); txtOp(16, 16, "BRIQUE", VERT, 2);
+  puce(8, 10, 98, 26, 6); txtOp(16, 16, "BRICODE", VERT, 2);
   if (ecran == E_MENU) {
     for (int i = 0; i < 4; i++) {
       const int y = 62 + i * 36;
@@ -316,14 +316,14 @@ void dessineEcran() {                            // remplit la liste de dessin p
       const Jeu &j = jeux[choixJ]; char inf[24]; snprintf(inf, sizeof inf, "%s", j.info);
       for (char *p = inf; *p; p++) if (*p == '\t') *p = ' ';
       txtOp(8, 212, j.nom, 0xFFFF, 1); txtOp(312 - 6 * strlen(inf), 212, inf, GRIS, 1);
-    } else if (!nJeux) txtOp(8, 212, "Pas encore de jeu : cree-le sur Brique.", GRIS, 1);
+    } else if (!nJeux) txtOp(8, 212, "Pas encore de jeu : cree-le sur Bricode.", GRIS, 1);
     txtOp(8, 226, "P3 : jouer    P3 tenu : supprimer", GRIS, 1);
   } else if (ecran == E_SUPPR) {
     txtOp(52, 70, "Supprimer ce jeu ?", 0xFFFF, 2);
     txtOp(max(0, 160 - 6 * (int)strlen(jeux[choixJ].nom)), 110, jeux[choixJ].nom, 0xFE60, 2);
     txtOp(16, 170, "P3 : oui, supprimer      G / D : non", GRIS, 1);
   } else if (ecran == E_INFO) {
-    const char *L[] = { "Brique : une console a fabriquer et a programmer.", "",
+    const char *L[] = { "Bricode : une console a fabriquer et a programmer.", "",
       "Tes jeux sont ecrits par une IA : Mistral", "(modele Codestral), une IA francaise.", "",
       "Tu decris ton jeu avec tes mots, l'IA ecrit le", "programme, ta console le fait tourner.", "",
       "L'IA peut se tromper : teste, repere ce qui ne", "va pas, et demande mieux. C'est toi qui decides.", "",

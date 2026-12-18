@@ -77,10 +77,15 @@ GRAND = {"-grand": 62, "-geant": 82}.get(PICTO[PICTO.rfind("-"):], 0) if "-" in 
 PICTO = PICTO.split("-")[0]
 if PICTO:
     V = "D"
+ADR_CIBLE = (34, 60)                                                      # coin ou ranger l'adresse (le plus proche libre)
+CARTE_N = V[len("D-carte"):] if V.startswith("D-carte") else ""            # "", "2", "3" : carte.svg, carte2.svg, carte3.svg (dossier carte-tresor[-N])
+CARTE = V.startswith("D-carte")                                                    # le D avec la carte au tresor au dos (dans pcb-polygon-ajoure-D/carte-tresor)
+if CARTE:
+    NAME, V = "c3-tft-meatboy-polygon-ajoure-D-carte-tresor" + (f"-{CARTE_N}" if CARTE_N else ""), "D"
 TROUS = V == "D-trous"                                                    # le D + trous dans les pastilles boutons / ESP
 if TROUS:
     V = "D"
-D = "pcb-" + NAME[len("c3-tft-meatboy-"):]
+D = "pcb-polygon-ajoure-D/carte-tresor" + (f"-{CARTE_N}" if CARTE_N else "") if CARTE else "pcb-" + NAME[len("c3-tft-meatboy-"):]
 PCB = f"{D}/{NAME}.kicad_pcb"
 KICAD_CLI = r"C:\Users\info\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.exe"
 uid = lambda: str(uuid.uuid4())
@@ -169,11 +174,12 @@ o = [f'\t(footprint "ESP32-C3_SuperMini_SMD" (layer "B.Cu") (uuid "{uid()}") (at
      f'\t\t(property "Reference" "U1" (at 0 0) (layer "B.SilkS") (hide yes) (uuid "{uid()}") (effects (font (size 1 1) (thickness .15)) (justify mirror)))',
      f'\t\t(property "Value" "ESP32-C3_SuperMini_SMD" (at 0 0) (layer "B.Fab") (hide yes) (uuid "{uid()}") (effects (font (size 1 1) (thickness .15)) (justify mirror)))',
      f'\t\t(fp_rect (start -9 -11.25) (end 9 11.25) (stroke (width .1) (type default)) (fill no) (layer "B.Fab") (uuid "{uid()}"))']
+LARGE_BAS = V == "D" and not MAN                                          # D : pastilles du bas (5V / GPIO5) aussi longues, le contour est elargi en dessous
 PW = {"C": 3.4, "D": 4.4}.get(V, 2.4)                                    # C : +1 mm, D : +2 mm vers l'exterieur (soudure a la main, depasse du module)
 for k in range(8):
     for row, (nets, dx) in enumerate(((J1, +7.62), (J2, -7.62))):
         dy, nt = -8.89 + k * 2.54, nets[k]
-        pw = 2.4 if k == 7 else PW                                            # rangee du bas : trop pres du bord (coupe USB-C)
+        pw = 2.4 if k == 7 and not LARGE_BAS else PW                         # rangee du bas : trop pres du bord (coupe USB-C) sauf D : contour elargi
         dx += (pw - 2.4) / 2 * (1 if dx > 0 else -1)                          # bord interieur inchange
         hx = (7.62 if dx > 0 else -7.62) if TROUS else dx                     # KiCad : (at) = trou (au pas du module), cuivre decale par offset
         lay = f'(drill 1 (offset {dx - hx:.4f} 0)) (layers "*.Cu" "*.Mask")' if TROUS else '(layers "B.Cu" "B.Mask" "B.Paste")'
@@ -216,6 +222,7 @@ if V:       # contour coupe a plat sous le module : la prise USB-C arrive au bor
         ring = "(xy -40 -60) (xy 250 -60) (xy 250 200) (xy -40 200)"                 # zones GND : grand rectangle, coupe par le contour
         s = re.sub(r"(\n\t\t\(polygon\n\t\t\t\(pts).*?(\n\t\t\t\))", lambda m: m.group(1) + " " + ring + m.group(2), s, flags=re.S)
     elif V == "D":  # angles du contour arrondis R2,5 (pointes et creux)
+        body = body.union(box(fx - 11.9, USB_Y - 6, fx + 11.9, USB_Y))      # elargi : place pour les pastilles du bas (4,4 mm, bord exterieur a fx +- 10,82)
         body = body.buffer(2.5, join_style=1).buffer(-5, join_style=1).buffer(2.5, join_style=1).simplify(.01)
     for b in re.findall(r"\n\t\(gr_line.*?\n\t\)", s, re.S):
         if '"Edge.Cuts"' in b:
@@ -246,6 +253,74 @@ if V:       # contour coupe a plat sous le module : la prise USB-C arrive au bor
     for r in [outline.exterior, *outline.interiors]:
         o.append(f'\t(gr_poly (pts {" ".join(f"(xy {x:.4f} {y:.4f})" for x, y in list(r.coords)[:-1])}) '
                  f'(stroke (width .15) (type default)) (fill no) (layer "Edge.Cuts") (uuid "{uid()}"))')
+def nohole(g):
+    """gr_poly sans trou : coupe en 2 par une verticale passant par le 1er trou, jusqu'a ce qu'il n'y en ait plus"""
+    if not g.interiors:
+        return [g]
+    c, (x0, y0, x1, y1) = g.interiors[0].centroid.x, g.bounds
+    return [r for h in (box(x0 - 1, y0 - 1, c, y1 + 1), box(c, y0 - 1, x1 + 1, y1 + 1))
+            for r in getattr(g.intersection(h), "geoms", [g.intersection(h)]) if r.geom_type == "Polygon" for r in nohole(r)]
+
+
+def vecto(a, k, cx, cy):
+    """raster booleen (encre = True, ~k px/mm... k = mm par pixel) -> polygones, en miroir (se lit depuis le dos), centre (cx, cy)"""
+    import numpy as np, contourpy
+    from shapely import affinity
+    g = None
+    for q in sorted((Polygon(l).buffer(0) for l in contourpy.contour_generator(z=np.pad(a.astype(float), 2), line_type="Separate").lines(.5) if len(l) > 3),
+                    key=lambda q: -q.area):
+        g = q if g is None else g.symmetric_difference(q)
+    h, w = a.shape
+    return affinity.affine_transform(g, [-k, 0, 0, k, cx + (w / 2 + 2) * k, cy - (h / 2 + 2) * k]).simplify(.02).buffer(-.08).buffer(.08)   # < 0,16 mm : disparait
+
+
+def texte_cuivre(txt, largeur, cx, cy):
+    """texte (Arial gras) en polygones, largeur mm, centre (cx, cy)"""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+    f = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 300)
+    x0, y0, x1, y1 = f.getbbox(txt)
+    im = Image.new("L", (x1 - x0 + 8, y1 - y0 + 8), 0)
+    ImageDraw.Draw(im).text((4 - x0, 4 - y0), txt, 255, font=f)
+    return vecto(np.asarray(im) > 127, largeur / (x1 - x0), cx, cy)
+
+
+def carte_cuivre(svg, largeur, cx, cy, ppmm=20):
+    """dessin SVG (1 chemin noir sur blanc, encre = cuivre) en polygones, largeur mm, centre (cx, cy)"""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    from svgelements import SVG, Path, Move, Close
+    e = next(e for e in SVG.parse(svg).elements() if isinstance(e, Path))
+    e = Path(e * e.transform) if e.transform else e
+    sps = []
+    for sp in e.as_subpaths():
+        pts = [(q.x, q.y) for seg in Path(sp) if not isinstance(seg, Move) for u in ((0,) if isinstance(seg, Close) else np.linspace(0, 1, 9)[:-1]) for q in [seg.point(u)]]
+        sps.append(pts)
+    xs, ys = [x for p in sps for x, _ in p], [y for p in sps for _, y in p]
+    x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
+    k = largeur * ppmm / (x1 - x0)
+    W, H = int((x1 - x0) * k) + 1, int((y1 - y0) * k) + 1
+    a = np.zeros((H, W), bool)
+    for p in sps:       # remplissage pair/impair : ou exclusif de chaque sous-chemin
+        im = Image.new("1", (W, H), 0)
+        ImageDraw.Draw(im).polygon([((x - x0) * k, (y - y0) * k) for x, y in p], fill=1)
+        a ^= np.asarray(im)
+    return vecto(a, 1 / ppmm, cx, cy)
+
+
+def matrice(svg, k, bbox):
+    """chiffres 0/1 du SVG (texte Consolas gras, k mm par px SVG, origine = coin de la carte) sur bbox, en polygones, miroir autour du centre de bbox (dos)"""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+    PP = 14
+    x0, y0, x1, y1 = bbox
+    im = Image.new("L", (int((x1 - x0) * PP) + 1, int((y1 - y0) * PP) + 1), 0)
+    d, f = ImageDraw.Draw(im), ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", round(18 * k * PP))
+    for x, y, c in re.findall(r'<text x="([\d.]+)" y="([\d.]+)">(.)</text>', open(svg, encoding="utf-8").read()):
+        d.text(((float(x) * k - x0) * PP, (float(y) * k - y0) * PP), c, 255, font=f, anchor="ms")
+    return vecto(np.asarray(im) > 127, 1 / PP, (x0 + x1) / 2, (y0 + y1) / 2)
+
+
 plate = Polygon()
 TABG, TABCU = (TABG, TABCU) if V in ("B", "C") else (Polygon(), [])
 if V:       # ajours + QR cuivre + 4 pastilles de fil (dessin polygon-ajoure-<V>.svg)
@@ -290,19 +365,52 @@ if V:       # ajours + QR cuivre + 4 pastilles de fil (dessin polygon-ajoure-<V>
         QX, QY = fx - QS / 2, 11.3
         QS = min(QS, fy - 11.25 - 2 - 1.3 - QY)                                    # manette : ESP remonte -> QR reduit pour garder 2 mm
         QX = fx - QS / 2
-    q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0)
-    q.add_data(URL)
-    q.make(fit=True)
-    QM = q.get_matrix()
-    n, u = len(QM), QS / len(QM)
-    plate = box(QX - 1.3, QY - 1.3, QX + QS + 1.3, QY + QS + 1.3)
-    gp = lambda g, ly, fill="yes": o.append(f'\t(gr_poly (pts {" ".join(f"(xy {x:.4f} {y:.4f})" for x, y in list(g.exterior.coords)[:-1])}) '
+    gp = lambda g, ly, fill="yes": o.append(f'	(gr_poly (pts {" ".join(f"(xy {x:.4f} {y:.4f})" for x, y in list(g.exterior.coords)[:-1])}) '
                                             f'(stroke (width {.15 if ly == "Edge.Cuts" else .1}) (type default)) (fill {fill}) (layer "{ly}") (uuid "{uid()}"))')
-    gp(plate, "B.Cu")
-    x0, y0, x1, y1 = plate.bounds                                          # vernis ouvert : modules clairs + cadre (4 bandes)
-    for g in [box(QX + (n - 1 - c) * u, QY + r * u, QX + (n - c) * u, QY + (r + 1) * u) for r in range(n) for c in range(n) if not QM[r][c]] \
-            + [box(x0, y0, x1, QY), box(x0, QY + QS, x1, y1), box(x0, QY, QX, QY + QS), box(QX + QS, QY, x1, QY + QS)]:
-        gp(g, "B.Mask")
+    TXT = None
+    if CARTE:       # carte au tresor (carte.svg) en cuivre nu au dos, sans les pastilles / trous / module ; l'adresse en petit dans un coin libre
+        avoid = unary_union([box(fx - 10.5, fy - 12.5, fx + 10.5, fy + 12.5).buffer(1), *[Point(m).buffer(4.5) for m in MOUNT],
+                             *[route_tab.padgeom(q).buffer(3.0) for q in PADS if q["tht"]], *[Point(x, y).buffer(4) for x, y, *_ in WIRE]])
+        from shapely import affinity
+        MAPW = 64.0
+        MAP = carte_cuivre(f"../../_images/C3-Brique/Illustration/carte{CARTE_N}.svg", MAPW, fx, 0)
+        if MAP.bounds[3] - MAP.bounds[1] > 42:     # trop haute : il faut garder la place du lecteur d'identifiant en bas
+            MAP = carte_cuivre(f"../../_images/C3-Brique/Illustration/carte{CARTE_N}.svg", MAPW * 42 / (MAP.bounds[3] - MAP.bounds[1]), fx, 0)
+        MAP = affinity.translate(MAP, 0, 10.3 - MAP.bounds[1]).intersection(body.buffer(-2.4)).difference(avoid)
+        MAP = unary_union([g for g in getattr(MAP, "geoms", [MAP]) if g.area > .6])
+        ok = body.buffer(-2.4).difference(unary_union([avoid.buffer(.5), MAP.buffer(1.5)]))
+        AW = 20.0
+        adr = texte_cuivre("bricode.fr", AW, 0, 0)
+        ah = adr.bounds[3] - adr.bounds[1]
+        ax, ay = min(((x / 2, y / 2) for x in range(20, 230) for y in range(20, 150) if ok.contains(box(x / 2 - AW / 2, y / 2 - ah / 2, x / 2 + AW / 2, y / 2 + ah / 2))),
+                     key=lambda q: math.dist(q, ADR_CIBLE))
+        TXT = unary_union([MAP, affinity.translate(adr, ax, ay)])
+        print(f"carte au tresor : {[round(v, 1) for v in MAP.bounds]} ; adresse en ({ax}, {ay})")
+        plate = TXT.buffer(.3)
+        for g in getattr(TXT, "geoms", [TXT]):
+            for r in nohole(g):
+                gp(r, "B.Cu")
+                gp(r, "B.Mask")
+    elif V == "D":    # plus de QR : texte "bricode.fr" en cuivre nu au dos
+        TXT = texte_cuivre("bricode.fr", 40.0, fx, QY + QS / 2)
+        plate = TXT.envelope.buffer(1.3)
+        for g in getattr(TXT, "geoms", [TXT]):
+            for r in nohole(g):
+                gp(r, "B.Cu")
+                gp(r, "B.Mask")
+        print("texte bricode.fr :", [round(v, 1) for v in TXT.bounds])
+    else:
+        q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0)
+        q.add_data(URL)
+        q.make(fit=True)
+        QM = q.get_matrix()
+        n, u = len(QM), QS / len(QM)
+        plate = box(QX - 1.3, QY - 1.3, QX + QS + 1.3, QY + QS + 1.3)
+        gp(plate, "B.Cu")
+        x0, y0, x1, y1 = plate.bounds                                          # vernis ouvert : modules clairs + cadre (4 bandes)
+        for g in [box(QX + (n - 1 - c) * u, QY + r * u, QX + (n - c) * u, QY + (r + 1) * u) for r in range(n) for c in range(n) if not QM[r][c]] \
+                + [box(x0, y0, x1, QY), box(x0, QY + QS, x1, y1), box(x0, QY, QX, QY + QS), box(QX + QS, QY, x1, QY + QS)]:
+            gp(g, "B.Mask")
     if V not in ("B", "C", "D"):                                                 # B, C, D : plus de place pour l'etiquette
         sk("SCAN - MODS", QX + QS / 2, QY - 2.4, 1.1, "B")
     if V == "D":    # lecteur d'identifiant des figurines (dos) : plage IO0 + plage GND (4 x 5 mm, entraxe 8 mm), pull-up 10k 1206 en dessous
@@ -345,15 +453,33 @@ static = dict(body=body, copper=ART0.buffer(.3) if PICTO and not GRAND else Poly
 tracks, vias, failed = route_tab.route(PADS, static, ("GND",) if V else (),   # ajoure : GND par les zones
                                       ("+3V3", "RST", "CS", "IO8") if KRAKEN else ())          # Kraken : +3V3 (jusqu'au BL de J3) d'abord, sinon RST/CS/IO8 bloques ou ilot GND
 STRIPES, ARTP = [], []
-
-
-def nohole(g):
-    """gr_poly sans trou : coupe en 2 par une verticale passant par le 1er trou, jusqu'a ce qu'il n'y en ait plus"""
-    if not g.interiors:
-        return [g]
-    c, (x0, y0, x1, y1) = g.interiors[0].centroid.x, g.bounds
-    return [r for h in (box(x0 - 1, y0 - 1, c, y1 + 1), box(c, y0 - 1, x1 + 1, y1 + 1))
-            for r in getattr(g.intersection(h), "geoms", [g.intersection(h)]) if r.geom_type == "Polygon" for r in nohole(r)]
+DECB = Polygon()
+if V == "D" and not MAN and not PICTO:      # decor matrice binaire (matrice-binaire.svg) : dos = cuivre nu autour du texte, devant = quelques morceaux libres
+    from shapely import affinity
+    bx0, by0, bx1, by1 = body.bounds
+    MB = matrice("../../matrice-binaire.svg", .3, body.bounds)
+    geo = lambda g: getattr(g, "geoms", [g])
+    obs = unary_union([plate.buffer(1.2), box(fx - 10.5, fy - 12.5, fx + 10.5, fy + 12.5).buffer(.3), *[Point(m).buffer(3.8) for m in MOUNT],
+                       *[route_tab.padgeom(p).buffer(1.8) for p in PADS if p["tht"] or not p.get("front")],
+                       *[LineString([(a, b), (c, d)]).buffer(wd / 2 + .6) for a, b, c, d, wd, ly, _ in tracks if ly == "B.Cu"],
+                       *[Point(x, y).buffer(.8) for x, y, _ in vias],
+                       *[box(x - len(t) * sz * .5 - .5, y - sz - .5, x + len(t) * sz * .5 + .5, y + sz + .5) for t, x, y, sz, sd in SILK if sd == "B"]])
+    ok = body.buffer(-1.2).difference(obs).buffer(.01)
+    # chiffres entiers seulement (pas de morceaux) ; un couloir sans chiffres toutes les 6 colonnes / 5 lignes garde le plan GND continu
+    DECB = unary_union([g for g in geo(MB) if g.within(ok) and int(g.centroid.x / 3.6) % 6 and int(g.centroid.y / 4.8) % 5])
+    for g in geo(DECB):
+        for r in nohole(g):
+            gp(r, "B.Cu")
+            gp(r, "B.Mask")
+    print(f"decor dos : {len(geo(DECB))} chiffres, {DECB.area:.0f} mm2")
+    okf = body.buffer(-1.6).difference(unary_union([
+        box(SX - 2, SY - 2, SX + M.SW + 2, SY + M.SH + 2), box(0, 0, 200, 33), *[Point(m).buffer(4.5) for m in MOUNT],     # devant : hors ecran, bande des stries
+        *[route_tab.padgeom(p).buffer(4 if p["ref"].startswith("SW") else 2.2) for p in PADS if p["tht"] or p.get("front")],
+        *[LineString([(a, b), (c, d)]).buffer(wd / 2 + .7) for a, b, c, d, wd, ly, _ in tracks if ly == "F.Cu"],
+        *[Point(x, y).buffer(1.1) for x, y, _ in vias],
+        *[box(x - len(t) * sz * .5 - 1, y - sz - 1, x + len(t) * sz * .5 + 1, y + sz + 1) for t, x, y, sz, sd in SILK if sd == "F"]])).buffer(.01)
+    ART0 = unary_union([g for g in geo(affinity.scale(MB, -1, 1, origin=((bx0 + bx1) / 2, 0))) if g.within(okf)])   # devant : lisible a l'endroit
+    print(f"decor devant : {len(geo(ART0))} chiffres")
 
 
 if not ART0.is_empty:   # dessin en cuivre nu (aussi sous l'ecran), hors trous, pastilles, pistes avant, vias, serigraphie
@@ -366,7 +492,7 @@ if not ART0.is_empty:   # dessin en cuivre nu (aussi sous l'ecran), hors trous, 
          *[box(x - len(t) * sz * .5 - .5, y - sz - .5, x + len(t) * sz * .5 + .5, y + sz + .5) for t, x, y, sz, sd in SILK if sd == "F"],
          *[box(xt - 2.8, yd - 1.6, xt - 1.8, yd + 1.6) for xt, _, yd in LEDS],
          *[box(x - 3, y - 5.4, x + 3, y - 2.9) for x, y in MOUNT]])).buffer(-.3).buffer(.3)     # pas de languettes < 0,6 mm
-    ARTP = [q.simplify(.01) for r in getattr(art, "geoms", [art]) if r.geom_type == "Polygon" and r.area > 3 for q in nohole(r)]
+    ARTP = [q.simplify(.01) for r in getattr(art, "geoms", [art]) if r.geom_type == "Polygon" and r.area > 1.5 for q in nohole(r)]
     for k, g in enumerate(ARTP):      # vernis ouvert + zone GND : le dessin fait partie du plan de masse (relie les ilots au lieu de les couper)
         pp = " ".join(f"(xy {x:.4f} {y:.4f})" for x, y in list(g.exterior.coords)[:-1])
         o.append(f'	(gr_poly (pts {pp}) (stroke (width 0) (type solid)) (fill yes) (layer "F.Mask") (uuid "{uid()}"))')
@@ -414,7 +540,7 @@ for (x0, y0, x1, y1, wd, ly, nt) in tracks:
 if V:       # GND par les zones des 2 faces : vias de couture (pas de 6 mm) partout ou ils tiennent, pour relier les ilots
     other = unary_union([LineString([(a, b), (c, d)]).buffer(wd / 2) for a, b, c, d, wd, _, nt in tracks]
                         + [route_tab.padgeom(p) for p in PADS if p["net"] != "GND" or p["tht"]] + [Point(x, y).buffer(.4) for x, y, _ in vias]
-                        + [plate, static["module"], *[Point(m).buffer(1.6) for m in MOUNT], *STRIPES, *ARTP])
+                        + [plate, DECB, static["module"], *[Point(m).buffer(1.6) for m in MOUNT], *STRIPES, *ARTP])
     zone = body.buffer(-1.2)
     for gx in range(2, 140, 6):
         for gy in range(2, 118, 6):
@@ -454,7 +580,9 @@ def apercu_svg():
         ly, other = ("F.Cu", "B.Cu") if side == "F" else ("B.Cu", "F.Cu")
         g.append(trk(other, "#06200f", .12))                                   # pistes de l'autre face, vues par transparence
         g.append(trk(ly, "#06200f", .45) + trk(ly, "#38b56d", .55))
-        if side == "B":                                                        # QR au dos (colonnes deja en miroir)
+        if side == "B" and TXT:
+            g.append(f'<path d="{"".join(M.path(t) for t in [*getattr(TXT, "geoms", [TXT]), *getattr(DECB, "geoms", [])])}" fill="url(#gold)" fill-rule="evenodd"/>')
+        elif side == "B":                                                      # QR au dos (colonnes deja en miroir)
             u = QS / len(QM)
             g.append(f'<rect x="{QX - 1.3}" y="{QY - 1.3}" width="{QS + 2.6}" height="{QS + 2.6}" fill="url(#gold)"/><g fill="#0b3b20">'
                      + "".join(f'<rect x="{QX + (len(QM) - 1 - c) * u:.3f}" y="{QY + r * u:.3f}" width="{u + .01:.3f}" height="{u + .01:.3f}"/>'

@@ -1,0 +1,26 @@
+** Drc report for c3-tft-meatboy-polygon-ajoure-D.kicad_pcb **
+** Created on 2026-11-23T14:56:01 **
+** Report includes: Errors, Warnings **
+
+** Found 2 DRC violations **
+[starved_thermal]: Connexion de frein thermique à la zone incomplète (couche F.Cu ; zone nbre min de rayons 2 ; réel 1)
+    Local override; error
+    @(1.5000 mm, 31.5191 mm): Zone [GND] on F.Cu, priority 0
+    @(44.2500 mm, 65.2000 mm): Pad 2 [GND] of SW2 on F.Cu
+[starved_thermal]: Connexion de frein thermique à la zone incomplète (couche B.Cu ; zone nbre min de rayons 2 ; réel 1)
+    Local override; error
+    @(1.5000 mm, 31.5191 mm): Zone [GND] on B.Cu, priority 0
+    @(85.5500 mm, 20.4200 mm): PTH pad 1 [GND] of J3
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

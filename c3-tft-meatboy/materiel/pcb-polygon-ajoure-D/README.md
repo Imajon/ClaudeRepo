@@ -25,3 +25,7 @@ Tout est libre : pas besoin d'acheter le kit.
 4. Le programme de la console est dans `../../` (firmware), les jeux sur https://bricode.fr.
 
 Le projet KiCad (`.kicad_pcb`, `.kicad_pro`) s'ouvre et se modifie avec KiCad 8 : changez la forme, le dos, les ajours, et partagez votre version.
+
+## Licence
+
+Carte sous licence CERN-OHL-S-2.0 (voir `LICENSE` et `LICENSE-CERN-OHL-S-2.0.txt` à la racine du dépôt) : libre de la fabriquer, la modifier et la vendre, à condition de partager vos modifications sous la même licence.

@@ -1475,6 +1475,10 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
       n.titre = String(b.titre || '').replace(/[<>]/g, '').trim().slice(0, 30) || n.titre; sauver(); return repondre(res, 200, espaceAnimateur(email));
     }
+    if (url === '/api/animateur/jeu') {               // charger un jeu (meme en attente) dans l'atelier pour l'essayer avant de valider
+      const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
+      return repondre(res, 200, n);
+    }
     if (url === '/api/animateur/valider') {           // jeu en attente (images perso ou signale) : vu par un humain, il part dans la communaute
       const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
       const etait = n.attente; delete n.attente; delete n.raison; delete n.prevenu; n.signale = []; n.valide = Date.now(); sauver();

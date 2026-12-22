@@ -31,6 +31,11 @@ const lien = param => { const m = [...fs.readFileSync(JOURNAL, 'utf8').matchAll(
   assert.equal(e2.st, 200); assert.equal(e2.pseudo, e1.pseudo);
   assert.equal((await api('/api/code', { code: codes[1].c, pseudo: e1.pseudo })).st, 409, 'pseudo pris');
   assert.equal((await api('/api/animateur/groupe', { nom: 'x' }, e1.jeton)).st, 401, 'un enfant n\'est pas animateur');
+  // jeu en attente : l'animateur le charge pour l'essayer, un enfant non
+  const pub = await api('/api/niveaux', { pseudo: e1.pseudo, jeton: e1.jeton, titre: 'En attente', script: 'print("x")' }); assert.equal(pub.st, 200);
+  const ch = await api('/api/animateur/jeu', { id: pub.id }, c.session);
+  assert.equal(ch.st, 200); assert.ok(ch.attente, 'jeu en attente'); assert.equal(ch.niv.script, 'print("x")');
+  assert.equal((await api('/api/animateur/jeu', { id: pub.id }, e1.jeton)).st, 401, 'un enfant ne charge pas');
   esp = await api('/api/animateur/codesuppr', { code: g.code, c: codes[0].c }, c.session);
   assert.equal(esp.groupes[0].codes.length, 2);
   assert.equal((await api('/api/code', { code: codes[0].c })).st, 401, 'code supprimé');

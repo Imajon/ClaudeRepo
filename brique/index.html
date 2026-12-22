@@ -3587,7 +3587,7 @@ async function rendreAnim(donnees) {
         ${n.images?.length ? `<span class="apercus" data-apercu="${n.id}"></span>` : ''}
         ${n.script ? `<details><summary>📜 Lire le programme (${nl} ligne${nl > 1 ? 's' : ''})</summary><pre>${esc(n.script)}</pre></details>` : ''}
       </div>
-      <div class="verif-actions"><button class="valide" data-valider="${n.id}" title="J'ai regardé : le jeu part dans la communauté">✓ Valider</button><button class="refuse" data-masquer="${n.id}" data-etat="1" title="Le jeu n'ira pas dans la communauté">🚫 Refuser</button></div>
+      <div class="verif-actions"><button class="sec" data-chargerjeu="${n.id}" title="L'ouvrir dans l'atelier pour l'essayer ou l'envoyer sur la console">🎮 Charger</button><button class="valide" data-valider="${n.id}" title="J'ai regardé : le jeu part dans la communauté">✓ Valider</button><button class="refuse" data-masquer="${n.id}" data-etat="1" title="Le jeu n'ira pas dans la communauté">🚫 Refuser</button></div>
     </article>`;
   };
   const aModerer = d.aModerer ? `<section class="verifs ${d.aModerer.length ? 'plein' : ''}"><h2>🛡 À valider — créateurs hors groupe <span class="badge ${d.aModerer.length ? 'ko' : ''}">${d.aModerer.length}</span></h2>
@@ -3692,6 +3692,7 @@ animGroupes.onclick = async e => {
     if (t.dataset.agev) rendreAnim(await api('api/animateur/age', { code: t.closest('[data-age]').dataset.age, age: t.dataset.agev }, session));
     if (t.dataset.masquer) rendreAnim(await api('api/animateur/masquer', { id: t.dataset.masquer, masque: t.dataset.etat === '1' }, session));
     if (t.dataset.note) rendreAnim(await api('api/animateur/note', { id: t.dataset.note }, session));
+    if (t.dataset.chargerjeu) return jouerNiveau(await api('api/animateur/jeu', { id: t.dataset.chargerjeu }, session));
     if (t.dataset.valider) rendreAnim(await api('api/animateur/valider', { id: t.dataset.valider }, session));
     if (t.dataset.mdp) { e.preventDefault(); if (confirm(`Donner un nouveau mot de passe à « ${t.dataset.mdp} » ?`)) { const r = await api('api/animateur/mdp', { pseudo: t.dataset.mdp }, session); alert(`Mot de passe provisoire de ${t.dataset.mdp} : ${r.mdp}\n\nÀ lui donner : il se connecte avec, puis peut le garder.`); rendreAnim(r); } return; }
     if (t.dataset.liberer) { e.preventDefault(); if (confirm(`Libérer le pseudo « ${t.dataset.liberer} » ?`)) rendreAnim(await api('api/animateur/liberer', { pseudo: t.dataset.liberer }, session)); }

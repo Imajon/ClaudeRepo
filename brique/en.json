@@ -1219,6 +1219,7 @@
   "· signalé par {1} joueur{2}": "· reported by {1} player{2}",
   "<br>{1}⏳ en attente : {2}{3}</b>{4}": "<br>{1}⏳ pending: {2}{3}</b>{4}",
   "J'ai regardé : le jeu part dans la communauté": "I’ve checked: the game goes to the community",
+  "L'ouvrir dans l'atelier pour l'essayer ou l'envoyer sur la console": "Open it in the workshop to try it or send it to the console",
   "✓ Valider": "✓ Approve",
   "<b>{1}</b> <small>par {2} · {3}</small>": "<b>{1}</b> <small>by {2} · {3}</small>",
   "🚫 Masquer": "🚫 Hide",

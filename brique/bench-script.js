@@ -1,7 +1,7 @@
 // Banc d'essai du mode script : quelle methode Mistral cree / modifie le mieux, le plus vite, pour le moins de tokens ?
 // MISTRAL_API_KEY=... node bench-script.js [methodes=mistral,large,medium,devstral] [repetitions=1] [cas=tous, ex. m1,m3] [serie=script]
-//   mistral  = la methode du site (liste de points, plan, mistral-large reecrit tout, codestral corrige 2 fois, relecture)
-//   large    = mistral-large-2512 en remplacements (contexte-mistral.md, 1 correction) ; medium (3.5) et devstral = pareil ; sonnet = reference (ANTHROPIC_API_KEY)
+//   mistral  = la methode du site (liste de points, plan, mistral-5-flash (MODELE_IA de server.js) reecrit tout, codestral corrige 2 fois, relecture)
+//   large    = le meme modele en remplacements (contexte-mistral.md, 1 correction) ; medium (3.5) et devstral = pareil ; sonnet = reference (ANTHROPIC_API_KEY)
 // Lance server.js en local (port au hasard, donnees bench/<serie>-data.json : plusieurs series peuvent tourner en meme temps), envoie les demandes comme la page (/api/script),
 // puis un juge (Large 4) lit le code : demande faite ? note /10. Resultats : bench/<serie>-resultats.json + bench/<serie>/<methode>/<cas>-<rep>.be
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
@@ -62,7 +62,7 @@ const med = a => a.length ? a.sort((x, y) => x - y)[a.length >> 1] : '-';
   const cas = CAS.filter(c => !filtre || filtre.includes(c[0]));
   fs.mkdirSync(B, { recursive: true }); fs.writeFileSync(DATA, '{}');
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT, DATA, DB_HOST: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
-  await new Promise(ok => srv.stdout.on('data', d => /Brique sur/.test(d) && ok()));
+  await new Promise(ok => srv.stdout.on('data', d => /(Brique|Bricode) sur/.test(d) && ok()));
   const res = [];
   for (let rep = 1; rep <= reps; rep++) for (const [c, base, texte] of cas) for (const methode of methodes) {   // methodes entrelacees : meme heure, memes conditions
     const id = `${methode}-${c}-${rep}`;

@@ -1,7 +1,7 @@
 // Banc d'essai du mode script : quelle methode Mistral cree / modifie le mieux, le plus vite, pour le moins de tokens ?
 // MISTRAL_API_KEY=... node bench-script.js [methodes=mistral,large,medium,devstral] [repetitions=1] [cas=tous, ex. m1,m3] [serie=script]
 //   mistral  = la methode du site (liste de points, plan, mistral-5-flash (MODELE_IA de server.js) reecrit tout, codestral corrige 2 fois, relecture)
-//   large    = le meme modele en remplacements (contexte-mistral.md, 1 correction) ; medium (3.5) et devstral = pareil ; sonnet = reference (ANTHROPIC_API_KEY)
+//   large    = mistral-5-nano (MODELE_VITE) en remplacements (contexte-mistral.md, 1 correction) ; medium (3.5) et devstral = pareil ; sonnet = reference (ANTHROPIC_API_KEY)
 // Lance server.js en local (port au hasard, donnees bench/<serie>-data.json : plusieurs series peuvent tourner en meme temps), envoie les demandes comme la page (/api/script),
 // puis un juge (Large 4) lit le code : demande faite ? note /10. Resultats : bench/<serie>-resultats.json + bench/<serie>/<methode>/<cas>-<rep>.be
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');

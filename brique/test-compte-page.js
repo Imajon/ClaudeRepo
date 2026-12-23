@@ -10,6 +10,11 @@ const compte = async (email, pseudo) => { await api('/api/inscription', { email,
   const id = { pseudo: kid.pseudo, jeton: kid.jeton };
   assert.equal((await api('/api/compte', { pseudo: kid.pseudo, jeton: 'faux' })).st, 401);
   const c = await api('/api/compte', id); assert.equal(c.pseudo, kid.pseudo); assert.equal(c.email, 'kid' + t + '@test.fr'); assert.equal(c.mdp, true);
+  // pastille Communauté : la date du dernier jeu vu suit le compte et ne recule pas
+  assert.equal((await api('/api/commu-vu', id)).vu, 0);
+  assert.equal((await api('/api/commu-vu', { ...id, vu: 5000 })).vu, 5000);
+  assert.equal((await api('/api/commu-vu', { ...id, vu: 10 })).vu, 5000);
+  assert.equal((await api('/api/commu-vu', { pseudo: kid.pseudo, jeton: 'faux', vu: 9000 })).st, 401);
   // jeux publiés : liste, puis rouvrir
   assert.equal((await api('/api/mesjeux', id)).jeux.length, 0);
   const p = await api('/api/niveaux', { ...id, titre: 'Mon jeu', script: 'print("salut")' }); assert.equal(p.st, 200);

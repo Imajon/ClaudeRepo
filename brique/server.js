@@ -1664,6 +1664,10 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     return repondre(res, 200, { pseudo: j.pseudo, email: j.email || '', code: j.code || '', mdp: !!(j.mdp || j.secret), cree: j.cree, notifPublie: !!j.notifPublie, groupe: db.groupes.find(g => g.code === j.groupe)?.nom || '',
       nonLus: f ? f.messages.filter(m => m.de === 'equipe' && m.t > (f.lu || 0)).length : 0 });
   }
+  if (url === '/api/commu-vu') {                       // pastille du menu Communaute : date du dernier jeu vu par ce compte (sans vu : lecture)
+    const vu = Math.min(+b.vu || 0, Date.now()); if (vu > (j.commuVu || 0)) { j.commuVu = vu; sauver(); }
+    return repondre(res, 200, { vu: j.commuVu || 0 });
+  }
   if (url === '/api/compte/notif') {                   // mail quand un de mes jeux en attente est valide (compte avec e-mail seulement)
     if (!j.email) return repondre(res, 400, { erreur: 'Il faut un compte avec e-mail pour recevoir une notification.' });
     j.notifPublie = !!b.actif; sauver(); return repondre(res, 200, { notifPublie: j.notifPublie });

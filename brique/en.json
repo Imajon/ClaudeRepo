@@ -443,6 +443,7 @@
   "Câble USB-C <b>de données</b>": "USB-C <b>data</b> cable",
   "Pas un câble de charge seule": "Not a charge-only cable",
   "<b>Outils :</b> fer à souder (~330 °C), étain, pince coupante, multimètre (conseillé), lunettes de protection.": "<b>Tools:</b> soldering iron (~330 °C), solder, side cutters, multimeter (recommended), safety glasses.",
+  "<b>Pas encore équipé ?</b> Exemple de kit de soudure pour débuter : {1}fer Flintronic réglable de 200 à 480 °C, avec interrupteur (Amazon)</a>. Règle-le vers 330 °C.": "<b>No tools yet?</b> A starter soldering kit, for example: {1}Flintronic iron, adjustable from 200 to 480 °C, with on/off switch (Amazon)</a>. Set it to about 330 °C.",
   "<b>Pour programmer :</b> un ordinateur avec Chrome, Edge ou Firefox.": "<b>For programming:</b> a computer with Chrome, Edge or Firefox.",
   "Câblage des broches": "Pin wiring",
   "Câblage <b>standard</b>, celui du firmware principal : chaque fil relie une broche de l'écran ou d'un bouton à une broche de l'ESP32-C3.": "<b>Standard</b> wiring, the one used by the main firmware: each wire links a pin of the screen or a button to a pin of the ESP32-C3.",

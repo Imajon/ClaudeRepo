@@ -4188,7 +4188,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   }
   scCode.oninput = () => { colorer(); majMettre(); }; scCode.onscroll = suivre;
   const mettreCode = t => { scCode.value = t; colorer(); majMettre(); };
-  let iaEnCours = false;
+  let iaEnCours = false, branchee = false;               // branchee : la console est reliée en ce moment
   let seance = null;                                     // pendant une demande à l'IA : l'historique des étapes [{t, d, f}] (début, fin en ms)
   const majSeance = () => { scOccupe.querySelector('ol').innerHTML = (seance || []).map(e => `<li${e.f ? ' class="fait"' : ''}>${e.f ? '✓' : '▸'} ${esc(e.t)}<span>${Math.floor(((e.f || performance.now()) - e.d) / 1000)} s</span></li>`).join(''); };
   const occupe = (t, detail = '') => {                   // le message au centre : ce que fait la page
@@ -4340,7 +4340,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   rendreImages();
   function majMettre() {                                 // grisé : pas de programme ou l'IA écrit (renvoyer le même reste possible : console redémarrée, plantée ou changée)
     scJeux.disabled = scNouveau.disabled = scNiveauCommun.disabled = scRenommer.disabled = scZero.disabled = iaEnCours;   // l'IA écrit dans ce jeu : on n'en change pas
-    const deja = !iaEnCours && !!etat.script && etat.surConsole === etat.essais.length && scCode.value === etat.script;   // cette version tourne déjà sur la console
+    const deja = branchee && !iaEnCours && !!etat.script && etat.surConsole === etat.essais.length && scCode.value === etat.script;   // cette version tourne déjà sur la console (débranchée : on peut toujours cliquer, un message le dit)
     scMettre.disabled = scMettre2.disabled = iaEnCours || !scCode.value.trim() || deja;
     scMettre.textContent = scMettre2.textContent = deja ? '✅ Déjà sur la console' : '📟 Envoyer sur la console';
     scPublier.disabled = scPublier2.disabled = iaEnCours || !etat.script || !!etat.erreur || etat.surConsole !== etat.essais.length;   // grisé tant que ce jeu n'est pas sur la console (et sans erreur) : c'est ce que publierScript exige
@@ -4416,11 +4416,15 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
       catch { break; } finally { lecteur.releaseLock(); }
     }
   }
-  async function ecrire(octets) { const w = port.writable.getWriter(); try { await w.write(octets); } finally { w.releaseLock(); } }
+  async function ecrire(octets) {                        // console figée : l'écriture ne finirait jamais, on abandonne après 5 s
+    const w = port.writable.getWriter(); let t;
+    try { await Promise.race([w.write(octets), new Promise((_, non) => { t = setTimeout(() => { w.abort().catch(() => {}); non(new Error('console figée')); }, 5000); })]); }
+    finally { clearTimeout(t); w.releaseLock(); }
+  }
   async function fermer() { const p = port; port = null; try { await lecteur?.cancel(); } catch {} try { await p?.close(); } catch {} dire(''); brancheTxt(false); }
   // deux prises : écartées = pas connectée, emboîtées = connectée
   const prises = ok => `<svg class="prises" viewBox="0 0 48 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 10h5"/><rect x="6" y="4" width="9" height="12" rx="2"/><path d="M15 7h${ok ? 7 : 4}M15 13h${ok ? 7 : 4}"/><rect x="${ok ? 22 : 29}" y="4" width="9" height="12" rx="2"/><path d="M${ok ? 31 : 38} 10h${ok ? 16 : 9}"/></g></svg>`;
-  const brancheTxt = ok => { scBrancher.innerHTML = prises(ok); scBrancher.title = scBrancher.ariaLabel = ok ? 'Console connectée' : 'Connecter ma console'; scBrancher.classList.toggle('connecte', ok); scEtat.textContent = ok ? 'Console connectée' : 'Console déconnectée'; scEtat.classList.toggle('ok', ok); cBrancher.textContent = ok ? '✓ Console connectée' : '🔌 Connecter ma console'; cBrancher.disabled = ok; };   // le bouton laisse place à l'état
+  const brancheTxt = ok => { scBrancher.innerHTML = prises(ok); scBrancher.title = scBrancher.ariaLabel = ok ? 'Console connectée' : 'Connecter ma console'; scBrancher.classList.toggle('connecte', ok); scEtat.textContent = ok ? 'Console connectée' : 'Console déconnectée'; scEtat.classList.toggle('ok', ok); cBrancher.textContent = ok ? '✓ Console connectée' : '🔌 Connecter ma console'; cBrancher.disabled = ok; branchee = ok; majMettre(); };   // le bouton laisse place à l'état
   async function relier(p) {                             // ouvre le port, demande la version ; true = console avec le moteur de jeu
     occupe('🔌 Je cherche ta console…');
     try { return await relier0(p); } finally { occupe(); }
@@ -4445,7 +4449,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   }
   navigator.serial?.addEventListener('disconnect', e => { if (e.target === port) fermer(); });   // câble débranché : les boutons « Connecter » reviennent
   cBrancher.onclick = () => { relance = cBrancher.onclick; return choisirPort(); };   // Communauté : relie sans rien envoyer
-  dlgAlerteCo.onclick = () => { dlgAlerte.close(); vue === 'commu' && relance ? relance() : scBrancher.click(); };   // depuis le message : choisir la console tout de suite (le jeu part dès qu'elle est reliée)
+  dlgAlerteCo.onclick = async () => { dlgAlerte.close(); if (await choisirPort()) vue === 'commu' && relance ? relance() : scMettre.onclick(); };   // depuis le message : choisir la console tout de suite (le jeu part dès qu'elle est reliée)
   scBrancher.onclick = async () => {
     if (!('serial' in navigator)) return dire('Ce navigateur ne sait pas parler à la console : ouvre la page dans Chrome ou Edge.', false);
     try {
@@ -4455,14 +4459,25 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     } catch (e) { await fermer(); dire(e.name === 'NotFoundError' ? 'Aucune console choisie.' : 'Câble débranché ou port occupé (ferme l\'IDE Arduino, l\'autre onglet ou la fenêtre d\'installation).', false); }
   };
   scInstallBtn.addEventListener('click', () => { if (port) fermer(); }, true);   // l'installation a besoin du port
+  async function prete() {                               // avant tout envoi : console reliée, sinon toujours un message au centre
+    if (port || await auto()) return true;
+    if (!('serial' in navigator)) dire('Ce navigateur ne sait pas parler à la console : ouvre la page dans Chrome ou Edge.', false);
+    else if (!dlgAlerte.open) dire('Ta console n’est pas connectée : branche-la en USB, puis connecte-la ici pour envoyer ton jeu.', false, true);   // déjà ouverte : auto() a dit pourquoi (pas de moteur)
+    return false;
+  }
   async function envoyer(prog) {                         // "SCRIPT <octets>" puis le programme ; la console répond OK ou ERR
-    if (!port && !(await auto())) {
-      dire('Ta console n’est pas connectée : branche-la en USB, puis connecte-la ici pour envoyer ton jeu.', false, true);
+    if (!(await prete())) {
       return 'Pas encore sur la console : appuie sur « 📟 Envoyer sur la console ».';
     }
     occupe('📟 J\'envoie ton jeu sur la console…');
-    try { return await envoyer0(prog); } finally { occupe(); }
+    let pb;
+    try { pb = await envoyer0(prog); if (pb === MUETTE) await fermer(); }   // muette : on lâche le port, le prochain envoi repart de zéro
+    catch { pb = 'Câble débranché pendant l\'envoi : rebranche la console et réessaie.'; await fermer(); }
+    finally { occupe(); }
+    if (pb) dire(pb, false, !port);                      // jamais d'échec sans message
+    return pb;
   }
+  const MUETTE = 'La console ne répond pas : rebranche-la.';
   async function envoyer0(prog) {
     const ver = etat.essais.length;                      // numéro de version : affiché 5 s en bas de l'écran de la console, pour comparer avec l'historique
     let octets = new TextEncoder().encode(prog + `
@@ -4484,7 +4499,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
       if (l.includes('pas garde') && e) { e.console += ' ⚠️ La console est pleine (12 jeux) : elle ne le garde pas. Supprimes-en un sur la console (Jouer, puis P3 tenu sur un jeu).'; sauver(); rendre(); }
       return ''; }
     if (l) await pause(400);                             // ERR : l'erreur arrive par finErreur() (300 ms)
-    return l ? '' : 'La console ne répond pas : rebranche-la.';
+    return l ? '' : MUETTE;
   }
   async function mesurer() {                             // 4,5 s de mesures "STAT" : la fluidité est donnée à l'IA à la prochaine demande (une erreur pendant ce temps arrive par finErreur)
     const vus = []; statVue = l => vus.push(l); dire('⏱ Je mesure la fluidité du jeu…'); occupe('⏱ Je vérifie que ton jeu tourne bien…', 'quelques secondes');
@@ -4651,7 +4666,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   }
   const retirerImage = role => { const k = (etat.images || []).findIndex(m => m.role === role); if (k >= 0) { sources.delete(etat.images[k]); etat.images.splice(k, 1); imagesChangees(); } };
   function rendreBulles() {
-    scBulles.classList.toggle('hide', mode !== 'petits'); if (mode !== 'petits') return;
+    scBulles.classList.toggle('hide', mode !== 'petits'); if (mode !== 'petits') { if (!iaEnCours) { scGo.disabled = false; scGo.classList.remove('pret'); } return; }   // Libre : le gris « jeu prêt » des bulles ne doit pas rester
     scBulles.classList.toggle('attend', cherche); if (!iaEnCours) { scGo.disabled = existant ? !retenues.length : fabrique === sig(); scGo.classList.toggle('pret', scGo.disabled); scGo.textContent = scGo.disabled ? '✅ Ton jeu est prêt !' : '✨ Fabriquer mon jeu'; }   // fabriqué : le bouton devient gris et dit « prêt » à la place de « Fabriquer »
     const cle = courant + '|' + (idees ? 1 : 0) + '|' + (props[courant] || []).map(b => b.bouton).join(), anime = !cherche && cle !== vu;
     if (!cherche) vu = cle;                              // les bulles de l'IA arrivent en fondu, l'une après l'autre (et seulement si la liste change)
@@ -4783,7 +4798,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     scCompris.textContent = AIDE_SUITE;   // « Ton jeu est prêt ! » est sur le bouton
     etat.essais.push({ demande: scDemande.value || '(bulles)', auto: false, explication: '', console: '', date: Date.now(), lignes: script.split('\n').length, script });
     majAide(true); fait = true; serie = 0; idees = false; menu = false; courant = premier(); ouvrirAuto(); sauver(); rendre();   // on reste sur « comment » (la suite du jeu), « Changer un choix » ouvre la liste
-    const pb = await envoyer(script); scGo.disabled = fabrique === sig();
+    const pb = await envoyer(script); scGo.disabled = mode === 'petits' && fabrique === sig();
     if (pb) { etat.essais.at(-1).console = pb; etat.essais.at(-1).consoleOk = false; sauver(); rendre(); }
   }
   // ---------- Placer à la main (jeux de plateforme) : l'enfant déplace les plateformes, les étoiles et les monstres du niveau 1 ; le résultat part dans le jeu (etat.edit -> JeuxBulles.assembler) ----------
@@ -4974,11 +4989,11 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     return etat.surConsole === etat.essais.length && !etat.erreur;
   };
   scMettre2.onclick = () => scMettre.click();
-  scMettre.onclick = async () => {                     // envoie le programme affiché (de l'IA ou modifié à la main) ; pas encore de console : ce clic ouvre le choix du port
-    if (!(await choisirPort())) return;
+  scMettre.onclick = async () => {                     // envoie le programme affiché (de l'IA ou modifié à la main) ; pas encore de console : un message le dit, avec le bouton pour la connecter
+    if (!(await prete())) return;
     garderMain();                                        // modifié à la main : nouvelle version
     scMettre.disabled = scMettre2.disabled = true; let pb;
-    try { pb = await envoyer(etat.script); } catch { pb = 'Câble débranché pendant l\'envoi : rebranche la console et réessaie.'; await fermer(); } finally { majMettre(); }   // sinon le bouton restait grisé pour de bon
+    try { pb = await envoyer(etat.script); } finally { majMettre(); }   // sinon le bouton restait grisé pour de bon
     if (pb) { const e = etat.essais.at(-1); if (e) { e.console = pb; e.consoleOk = false; } sauver(); rendre(); }
     else await corriger();
   };

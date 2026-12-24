@@ -1205,7 +1205,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== SUPPORT : notice d'assemblage et de prise en main ===== -->
-<main id="support" class="anim support hide" data-version="1.8">
+<main id="support" class="anim support hide" data-version="1.9">
   <div class="sh-hero page-hero">
     <p class="sh-sur">Support · montage et prise en main</p>
     <h2 class="sh-titre">Besoin d'info ?<br>C'est ici.</h2>
@@ -1562,6 +1562,7 @@ body{overflow-x:clip}                                           /* la bande 100v
       <tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr>
       <tr><td>Écran noir ou blanc</td><td>Fil SCL/SDA/DC/CS inversé, ou soudure sèche</td><td>Comparer au tableau, refaire les soudures de l'écran</td></tr>
       <tr><td>Un bouton ne répond pas</td><td>Patte non soudée ou pas reliée à GND</td><td>Ressouder, tester au multimètre</td></tr>
+      <tr><td>Un bouton fait redémarrer la console</td><td>Pont d'étain entre la broche du bouton et le 3V3 ou le RESET</td><td>Voir « Le bouton gauche fait redémarrer la console », juste en dessous</td></tr>
       <tr><td>L'ESP32 chauffe</td><td>Pont entre 3V3 et GND</td><td>Débrancher tout de suite, chercher le pont</td></tr>
       <tr><td>Aucun port proposé</td><td>Câble de charge seule</td><td>Changer de câble USB</td></tr>
       <tr><td>« Port occupé »</td><td>IDE Arduino ou moniteur série ouvert</td><td>Les fermer, réessayer</td></tr>
@@ -1571,6 +1572,24 @@ body{overflow-x:clip}                                           /* la bande 100v
       <tr><td>Téléversement échoue</td><td>Liaison USB capricieuse</td><td>Maintenir BOOT en branchant, ou <code>esptool --no-stub</code></td></tr>
       <tr><td>Recherche d'icônes vide</td><td>Filtre réseau de l'école</td><td>Autoriser <code>api.iconify.design</code></td></tr>
     </table></div>
+  </section>
+  <section data-groupe="pb">
+    <h2>Le bouton gauche fait redémarrer la console</h2>
+    <p><b>Cause probable :</b> une pointe d'étain sur la soudure GPIO2 de l'ESP32, la broche du bouton gauche. Si elle touche le 3V3 ou le RESET, appuyer sur le bouton les relie à la masse (GND) et la console redémarre.</p>
+    <div class="galerie">
+      <figure><a href="images/panne-gauche-gpio2.jpg" target="_blank" rel="noopener"><img src="images/panne-gauche-gpio2.jpg" alt="Gros plan de l'ESP32 : la soudure GPIO2 est entourée en rouge" width="1280" height="1260" loading="lazy" style="object-fit:contain"></a><figcaption><b>La soudure à regarder</b>GPIO2, 3e en partant du haut à gauche : une pointe d'étain part vers la puce.</figcaption></figure>
+      <figure><a href="images/panne-gauche-dos.jpg" target="_blank" rel="noopener"><img src="images/panne-gauche-dos.jpg" alt="Le dos de la console, avec l'ESP32 soudé" width="1600" height="1204" loading="lazy" style="object-fit:contain"></a><figcaption><b>Le dos</b>L'ESP32 et ses deux rangées de soudures.</figcaption></figure>
+      <figure><a href="images/panne-gauche-face.jpg" target="_blank" rel="noopener"><img src="images/panne-gauche-face.jpg" alt="La face de la console, avec l'écran et les trois boutons" width="1600" height="1204" loading="lazy" style="object-fit:contain"></a><figcaption><b>La face</b>L'écran et les trois boutons.</figcaption></figure>
+      <figure><a href="images/panne-gauche-boutons.jpg" target="_blank" rel="noopener"><img src="images/panne-gauche-boutons.jpg" alt="Gros plan des soudures des deux petits boutons" width="1360" height="1040" loading="lazy" style="object-fit:contain"></a><figcaption><b>Les petits boutons</b>Vérifier aussi qu'aucun pont d'étain ne relie deux pattes.</figcaption></figure>
+      <figure><a href="images/panne-gauche-ecran.jpg" target="_blank" rel="noopener"><img src="images/panne-gauche-ecran.jpg" alt="Gros plan des huit soudures de l'écran" width="500" height="1500" loading="lazy" style="object-fit:contain"></a><figcaption><b>Les soudures de l'écran</b>Chercher les ponts entre deux broches voisines.</figcaption></figure>
+    </div>
+    <ol>
+      <li><b>Débrancher l'USB.</b></li>
+      <li><b>Tester au multimètre</b>, en continuité et sans appuyer sur le bouton : GPIO2 avec 3V3, puis GPIO2 avec chaque patte du petit bouton RST. Il ne doit y avoir aucun bip.</li>
+      <li><b>Refaire la soudure</b>, avec un adulte : un peu de flux, retirer l'excès à la tresse, supprimer la pointe.</li>
+      <li><b>Vérifier à la loupe</b> qu'il ne reste pas d'étain vers la puce, puis refaire le test du multimètre avant de rebrancher.</li>
+    </ol>
+    <p class="aide">Si ça bipe, ne plus appuyer sur ce bouton console branchée. Si le redémarrage n'arrive que dans un seul jeu, c'est plutôt le programme du jeu.</p>
   </section>
   <section data-groupe="pb">
     <h2>Fiche de test au multimètre (console V1)</h2>

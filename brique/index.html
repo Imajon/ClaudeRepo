@@ -48,7 +48,7 @@
 body{margin:0;min-height:100vh;color:var(--txt);font:16px/1.45 system-ui,"Segoe UI",sans-serif;background:var(--deco),var(--bg)}
 header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--head);position:sticky;top:0;z-index:5;backdrop-filter:blur(6px);flex-wrap:wrap}
 .theme{width:40px;height:40px;padding:0;font-size:18px;flex:none}
-header .logo{margin:0;font:800 22px/1 var(--mono);letter-spacing:4px;padding:8px 12px;border:2px solid var(--acc);border-radius:6px;position:relative}   /* le logo comme une puce : bord et pattes */
+header .logo{margin:0;color:inherit;text-decoration:none;font:800 22px/1 var(--mono);letter-spacing:4px;padding:8px 12px;border:2px solid var(--acc);border-radius:6px;position:relative}   /* le logo comme une puce : bord et pattes */
 header .logo::before,header .logo::after{content:"";position:absolute;left:8px;right:8px;height:4px;background:repeating-linear-gradient(90deg,var(--pad) 0 4px,transparent 4px 9px)}
 header .logo::before{top:-6px}header .logo::after{bottom:-6px}
 header .logo span{color:var(--acc)}
@@ -616,7 +616,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </head>
 <body>
 <header>
-  <div class="logo">BRI<span>CODE</span></div>
+  <a class="logo" href="/" title="Accueil" onclick="afficher('accueil');scrollTo(0,0);return false">BRI<span>CODE</span></a>
   <button id="burger" aria-label="Menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('ouvert'))">☰</button>
   <nav class="mode" onclick="if(event.target.closest('button')){this.parentNode.classList.remove('ouvert');burger.setAttribute('aria-expanded',false)}">
     <button id="vAccueil" class="on" title="Accueil" style="font-weight:900">B</button>

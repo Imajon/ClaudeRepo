@@ -515,7 +515,16 @@ canvas.pix,img.pix{image-rendering:pixelated;background:repeating-conic-gradient
 #accueil .sh-apres .cta{margin-top:10px !important}
 body{overflow-x:clip}                                           /* la bande 100vw ne fait pas défiler la page de côté */
 :root:not([data-theme="dark"]) body:has(#accueil:not(.hide)),:root:not([data-theme="dark"]) body:has(#boutique:not(.hide)),:root:not([data-theme="dark"]) body:has(#partis:not(.hide)),:root:not([data-theme="dark"]) body:has(#propos:not(.hide)){background:#fff}   /* thème clair : accueil et boutique sur blanc, la photo se fond dans la page */
-.pastille-ia{display:inline-block;max-width:100%;padding:7px 16px;border:0;border-radius:99px;background:#d92d20;color:#fff;font-family:inherit;font-size:15px;line-height:1.35;font-weight:700;text-align:center}button.pastille-ia{cursor:pointer}button.pastille-ia:hover{background:#b42318}   /* nouveauté du moteur de jeu : accueil et Créer */
+.etoile-ia{position:absolute;z-index:3;width:var(--t,170px);height:var(--t,170px);padding:0;border:0;background:none;font-family:inherit;color:#fff;filter:drop-shadow(0 6px 10px #0005);animation:etoileFlotte 4s ease-in-out infinite alternate}button.etoile-ia{cursor:pointer}   /* annonce du moteur de jeu (accueil et Créer) : étoile de promotion flottante, hors du flux, avec une pluie de 0 et de 1 */
+.etoile-ia .et-fond{position:absolute;inset:0;overflow:hidden;background:radial-gradient(#e5352b,#b3180f);clip-path:polygon(50.0% 0.0%,57.3% 8.6%,67.1% 3.0%,71.0% 13.6%,82.1% 11.7%,82.2% 23.0%,93.3% 25.0%,89.5% 35.6%,99.2% 41.3%,92.0% 50.0%,99.2% 58.7%,89.5% 64.4%,93.3% 75.0%,82.2% 77.0%,82.1% 88.3%,71.0% 86.4%,67.1% 97.0%,57.3% 91.4%,50.0% 100.0%,42.7% 91.4%,32.9% 97.0%,29.0% 86.4%,17.9% 88.3%,17.8% 77.0%,6.7% 75.0%,10.5% 64.4%,0.8% 58.7%,8.0% 50.0%,0.8% 41.3%,10.5% 35.6%,6.7% 25.0%,17.8% 23.0%,17.9% 11.7%,29.0% 13.6%,32.9% 3.0%,42.7% 8.6%)}
+.etoile-ia i{position:absolute;top:0;left:calc(var(--i)*12.5% + 2%);width:1ch;font:700 12px/16px var(--mono);word-break:break-all;color:#ffd9a0;opacity:.42;animation:etoilePluie calc(5s + var(--d)*1s) linear infinite}
+.etoile-ia i::before{content:"010110000110011001001100010110000110011001001100"}
+.etoile-ia .et-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;line-height:1.1;font-weight:800;font-size:calc(var(--t,170px)*.075);text-shadow:0 1px 3px #7a0d06,0 0 6px #7a0d06}.etoile-ia .et-txt b{font-size:1.5em;font-weight:900}
+@keyframes etoilePluie{from{transform:translateY(-50%)}to{transform:none}}@keyframes etoileFlotte{from{transform:rotate(-9deg)}to{transform:translateY(-8px) rotate(-5deg)}}
+#accueil .etoile-ia{--t:120px;top:0;left:calc(50% + 250px)}@media (min-width:1300px){#accueil .etoile-ia{--t:170px;top:20px;left:calc(50% + 450px)}}#vueScript .etoile-ia{--t:140px;top:66px;right:24px}
+#vueScript .agent:has(#scHist:not(.cache),#scCodeCarte:not(.hide),#scVers:not(:empty)) .etoile-ia{display:none}   /* jamais par-dessus l'historique, les versions ou le code */
+@media (max-width:760px){#accueil .etoile-ia{--t:104px;top:auto;bottom:-64vw;left:auto;right:0}#vueScript .etoile-ia{--t:96px;top:136px;right:2px}}
+@media (prefers-reduced-motion:reduce){.etoile-ia,.etoile-ia i{animation:none}}
 .sh-sur{margin:0;color:var(--hot);font-weight:600;font-size:17px}
 /* titre de l'accueil : glitch de console (deux copies decalees magenta / cyan, tranches qui sautent), quelques fractions de seconde toutes les ~4 s */
 .glitch{position:relative}
@@ -637,11 +646,11 @@ body{overflow-x:clip}                                           /* la bande 100v
 
 <!-- ===== ACCUEIL : comme une page produit, quatre chapitres : titre/photo/prix, l'histoire, assembler sa console, créer ses jeux (le reste : vue PARTIS PRIS) ===== -->
 <small id="vTmp" style="position:fixed;top:2px;left:4px;z-index:9999;font:10px var(--mono);opacity:.6;pointer-events:none"></small>   <!-- provisoire : version du site en haut à gauche -->
-<main id="accueil" data-version="1.36">
+<main id="accueil" data-version="1.37">
 <div class="shop">
   <!-- le titre d'abord, la photo remonte légèrement dessous pour être visible dès l'arrivée (à fond perdu, blanc sur blanc) -->
   <div class="sh-hero">
-    <p style="margin:0 0 14px"><button class="pastille-ia" onclick="afficher('creer')">✨ Nouveau moteur de jeu : Mistral 5 Flash · Mode Libre plus efficace</button></p>
+    <button class="etoile-ia" onclick="afficher('creer')"><div class="et-fond" aria-hidden="true"><i style="--i:0;--d:1"></i><i style="--i:1;--d:4"></i><i style="--i:2;--d:2"></i><i style="--i:3;--d:5"></i><i style="--i:4;--d:0"></i><i style="--i:5;--d:3"></i><i style="--i:6;--d:1.5"></i><i style="--i:7;--d:4.5"></i></div><div class="et-txt"><span>Nouveau moteur</span><b>Mistral 5 Flash</b><span>Mode Libre</span><span>plus efficace</span></div></button>
     <h1 class="sh-titre glitch" data-text="Moins de pixels,&#10;plus de génie.">Moins de pixels,<br>plus de génie.</h1>
     <p class="acc-sous-titre">Le cadeau qu'on construit soi-même, et qui permet d'apprendre à te servir d'une IA en t'amusant.</p>
     <p class="acc-savoirs"><a class="sec" href="#assembler">En savoir plus sur la console</a><a class="sec" href="#creer-jeux">En savoir plus sur les jeux</a></p>
@@ -2101,7 +2110,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.42">
+<main id="vueScript" class="hide" data-version="1.43">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
@@ -2110,7 +2119,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <button class="sec theme" title="Mode sombre / mode clair">🌙</button>
     <span class="niveau-coin"><span class="mute">Mode :</span><span id="niveauScolaire" class="mode" title="Ton degré de liberté. Bulles : tu touches des bulles, sans écrire. Libre : tu décris tout avec tes mots, et « 💡 Aide-moi » te propose des idées."><button id="mPetits">🫧 Bulles</button><button id="mLibre">✍️ Libre</button></span></span>   <!-- degré de liberté : choisi ici, ou par l'animateur pour son groupe ; les bulles par défaut -->
     <h2>Agent IA <span class="ref" style="margin-left:6px">tu décris, l'IA écrit le programme</span><span class="ia-limite">🎮 Création de jeux · pour débuter</span><span class="ia-info" tabindex="0" role="button" aria-label="Pourquoi cet agent est limité ?">?<span class="ia-bulle" role="tooltip">Cet agent est fait pour débuter : il ne sait créer que des jeux pour ta console. Décris le jeu que tu imagines, l'IA écrit le programme, et tu peux le changer autant de fois que tu veux. Il ne répond pas aux autres demandes.</span></span></h2>
-    <p style="margin:6px 0 0"><span class="pastille-ia">✨ Nouveau moteur de jeu : Mistral 5 Flash · Mode Libre plus efficace</span></p>
+    <div class="etoile-ia"><div class="et-fond" aria-hidden="true"><i style="--i:0;--d:1"></i><i style="--i:1;--d:4"></i><i style="--i:2;--d:2"></i><i style="--i:3;--d:5"></i><i style="--i:4;--d:0"></i><i style="--i:5;--d:3"></i><i style="--i:6;--d:1.5"></i><i style="--i:7;--d:4.5"></i></div><div class="et-txt"><span>Nouveau moteur</span><b>Mistral 5 Flash</b><span>Mode Libre</span><span>plus efficace</span></div></div>
     <div id="scVers" class="vers"></div>   <!-- onglets : la première version + les 3 dernières, un clic y revient -->
     <button id="scVoirHist" class="sec" style="font-size:1rem;padding:10px 18px;margin:8px 0 0;align-self:flex-start">🕘 Voir l'historique</button>
     <div id="scHist" class="hist cache"><p class="vide">Ce que tu demandes, ce que l'IA a fait et ce que la console en dit apparaîtront ici.</p></div>

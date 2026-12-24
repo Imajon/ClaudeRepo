@@ -1899,5 +1899,12 @@
   "Ajoute un ennemi qui me poursuit": "Add an enemy that chases me",
   "Mets de la neige et un sol qui glisse": "Add snow and slippery ground",
   "Je veux trois vies et des cœurs à ramasser": "I want three lives and hearts to collect",
-  "Fais accélérer le jeu tous les dix points": "Make the game speed up every ten points"
+  "Fais accélérer le jeu tous les dix points": "Make the game speed up every ten points",
+  "J'ai fini de parler": "I’m done talking",
+  "Appuie sur le micro quand tu as fini.": "Tap the mic when you’re done.",
+  "La console n\\'a pas reçu le jeu : branche-la en USB (Chrome ou Edge) puis réessaie.": "The console did not get the game: plug it in by USB (Chrome or Edge), then try again.",
+  "✓ Console connectée": "✓ Console connected",
+  "Ta console n\\'a pas encore le moteur de jeu : installe-le avec le bouton « Installer » de la page Créer.": "Your console does not have the game engine yet: install it with the “Install” button on the Create page.",
+  "J\\'écris ce que tu as dit…": "Writing down what you said…",
+  "Je t\\'écoute, parle !": "I’m listening, go ahead!"
 }

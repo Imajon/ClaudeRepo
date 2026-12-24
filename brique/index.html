@@ -421,6 +421,17 @@ button{transition:transform .15s,filter .15s,border-color .15s,box-shadow .15s}b
 .occupe ol{flex-basis:100%;margin:4px 0 0;padding:8px 0 0;border-top:1px solid var(--line);list-style:none;font-size:15px}.occupe ol:empty{display:none}
 .voile{position:fixed;inset:0;z-index:49;backdrop-filter:grayscale(1) blur(2px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='rgba(201,154,60,.45)' stroke-width='2'%3E%3Cpath d='M0 44h64l22 22h70l22-22h42M44 220v-54l22-22V88M150 0v34l22 22v44l-22 22v98M0 160h24l22 22h48M110 220v-30l18-18h92'/%3E%3Cg fill='rgba(201,154,60,.45)' stroke='none'%3E%3Ccircle cx='66' cy='144' r='5'/%3E%3Ccircle cx='150' cy='34' r='5'/%3E%3Ccircle cx='94' cy='182' r='5'/%3E%3Ccircle cx='128' cy='172' r='4'/%3E%3C/g%3E%3Ccircle cx='172' cy='100' r='7'/%3E%3Ccircle cx='86' cy='66' r='6'/%3E%3C/svg%3E") 0 0/220px 220px,rgba(10,30,18,.55)}   /* page grisée sous un masque de pistes de cuivre pendant que l'IA travaille */
 .occupe.hide+.voile{display:none}
+body:has(#vueScript.hide) :is(.occupe.ia,.occupe.ia+.voile){display:none}   /* l'IA travaille : seule la page Créer est masquée ; connexion et envoi se voient partout */
+#dlgMicro{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;box-shadow:none;box-sizing:border-box;background:var(--bg);text-align:center}   /* on parle : le micro au centre, le site caché */
+#dlgMicro[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+#dlgMicro p{margin:0}#dlgMicroTxt{font-size:1.6em;font-weight:700}
+#dlgMicroFin{position:relative;width:170px;height:170px;margin:30px;padding:0;border:0;border-radius:50%;background:var(--acc);color:var(--bg);cursor:pointer}
+#dlgMicroFin svg{position:relative;width:84px;height:84px;display:block;margin:auto}
+#dlgMicroFin::before,#dlgMicroFin::after{content:"";position:absolute;inset:-34px;border-radius:50%;border:6px solid var(--acc);opacity:0;animation:onde 1.8s ease-out infinite;pointer-events:none}#dlgMicroFin::after{animation-delay:.9s}
+#dlgMicro.ecrit #dlgMicroFin{background:var(--panel2);color:var(--acc);cursor:default}
+#dlgMicro.ecrit #dlgMicroFin::before{inset:-12px;opacity:1;border-color:var(--line);border-top-color:var(--acc);animation:tourne .9s linear infinite}#dlgMicro.ecrit #dlgMicroFin::after{display:none}
+@media (prefers-reduced-motion:reduce){#dlgMicroFin::before,#dlgMicroFin::after{animation:none}#dlgMicro.ecrit #dlgMicroFin::before{animation-duration:3s}}
+.c-titre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.c-titre h2{margin:0}#cBrancher:disabled{border-color:var(--ok);color:var(--ok);font-weight:700;cursor:default}
 .occupe:has(ol:not(:empty)){width:min(460px,calc(100vw - 32px))}.occupe button{pointer-events:auto}
 .occupe li{display:flex;justify-content:space-between;gap:16px;padding:2px 0}.occupe li.fait{color:var(--mute)}.occupe li span{font-variant-numeric:tabular-nums}
 .occupe .rond{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:tourne .8s linear infinite;flex:none}
@@ -956,7 +967,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== COMMUNAUTÉ : créations, classement, joueurs ===== -->
-<main id="commu" class="commu hide" data-version="1.8">
+<main id="commu" class="commu hide" data-version="1.9">
   <div class="sh-hero page-hero">
     <p class="sh-sur">Communauté · jeux, parties, classement</p>
     <h2 class="sh-titre">Ici tu crées,<br>tu partages, tu découvres.</h2>
@@ -969,7 +980,7 @@ body{overflow-x:clip}                                           /* la bande 100v
   </nav>
   <!-- les jeux déjà créés, tout de suite sous le sommaire -->
   <div id="chargeMsg" class="hide" role="status"></div>
-  <section id="nouvSec" class="c-new"><h2>🎮 Jeux de la communauté</h2><div id="nouveaux" class="cartes"></div></section>
+  <section id="nouvSec" class="c-new"><div class="c-titre"><h2>🎮 Jeux de la communauté</h2><button id="cBrancher" class="sec">🔌 Connecter ma console</button></div><div id="nouveaux" class="cartes"></div></section>
   <!-- bandeau du haut : les chiffres et qui joue en ce moment, sur toute la largeur -->
   <section class="c-stats">
     <div id="atelierBan" class="atelierBan hide"></div>
@@ -1970,6 +1981,12 @@ body{overflow-x:clip}                                           /* la bande 100v
   </form>
 </dialog>
 
+<dialog id="dlgMicro" aria-labelledby="dlgMicroTxt">
+  <button type="button" id="dlgMicroFin" title="J'ai fini de parler" aria-label="J'ai fini de parler" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+  <p id="dlgMicroTxt" role="status"></p>
+  <p id="dlgMicroAide" class="aide">Appuie sur le micro quand tu as fini.</p>
+  <button type="button" id="dlgMicroNon" class="sec">Annuler</button>
+</dialog>
 <dialog id="dlgAlerte" style="text-align:center">
   <h2 id="dlgAlerteIco">⚠️</h2>
   <p id="dlgAlerteTxt" style="font-size:1.15em;line-height:1.4"></p>
@@ -2112,7 +2129,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.44">
+<main id="vueScript" class="hide" data-version="1.45">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
@@ -2199,8 +2216,8 @@ body{overflow-x:clip}                                           /* la bande 100v
     <div id="scJauge" class="sc-jauge" title="La place des images dans la console"><span></span></div>
     <pre id="scJournal" class="hide"></pre>
   </section>
-  <div id="scOccupe" class="occupe hide" role="status" aria-live="polite"><canvas class="cosmo" width="200" height="130" aria-hidden="true"></canvas><span class="rond"></span><b></b><small></small><button id="scAnnuler" class="sec hide">✋ Annuler</button><ol></ol></div><div class="voile"></div>   <!-- ce que fait la page en ce moment (IA, envoi, vérification) -->
 </main>
+<div id="scOccupe" class="occupe hide" role="status" aria-live="polite"><canvas class="cosmo" width="200" height="130" aria-hidden="true"></canvas><span class="rond"></span><b></b><small></small><button id="scAnnuler" class="sec hide">✋ Annuler</button><ol></ol></div><div class="voile"></div>   <!-- ce que fait la page en ce moment (IA, envoi, vérification) -->
 
 <footer class="pied">                             <!-- pied de page : plan du site -->
   <div class="pied-in">
@@ -3561,6 +3578,7 @@ idees.onchange = async e => {                            // animateur connecté 
   if (v === 'x' && !confirm('Supprimer cette idée ?')) return rafraichir();
   try { rendreIdees((await api('api/animateur/idee', v === 'x' ? { id, supprimer: true } : { id, statut: v }, session)).idees); } catch (err) { alert(err.message); }
 };
+let relance = null;                                       // Communauté : ce que refait « Connecter ma console » du message d'alerte (le dernier envoi raté)
 let ouvrirScript, jouerCommun, majCommun, chargerJeuConsole;                                     // défini par le mode script : un jeu Berry publié
 function jouerNiveau(n) {
   if (n.niv.script) return ouvrirScript(n);
@@ -3588,10 +3606,14 @@ document.addEventListener('click', async e => {
   if (b.dataset.id) return jouerNiveau(n);                // Éditer : une copie dans Créer
   // Charger : le jeu part direct sur la console ; pas encore reliée = la fenêtre de choix du port s'ouvre (le clic compte comme geste)
   if (!n.niv.script) { jouerNiveau(n); return envoyer.click(); }   // ancien jeu à réglages : même chose depuis Créer
+  chargerDirect(n);
+});
+async function chargerDirect(n) {
+  relance = () => chargerDirect(n);
   const ok = await chargerJeuConsole(n);
   chargeMsg.textContent = ok ? `✓ « ${n.titre} » est sur ta console.` : 'La console n\'a pas reçu le jeu : branche-la en USB (Chrome ou Edge) puis réessaie.';
   chargeMsg.classList.remove('hide'); clearTimeout(chargeMsg.t); chargeMsg.t = setTimeout(() => chargeMsg.classList.add('hide'), 6000);
-});
+}
 // ---------- Jeu commun : un seul jeu de plateforme (jeu-commun.be, de base dans la console), niveau après niveau ; « Prendre » copie un niveau dans Créer sans quitter la page ----------
 let JC_BASE = [];                                         // les niveaux d'origine (signés Bricode) : lus dans jeu-commun.be, le même fichier que la console a de base
 const jcMoteur = fetch('jeu-commun.be').then(r => r.ok ? r.text() : Promise.reject());
@@ -4398,7 +4420,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   async function fermer() { const p = port; port = null; try { await lecteur?.cancel(); } catch {} try { await p?.close(); } catch {} dire(''); brancheTxt(false); }
   // deux prises : écartées = pas connectée, emboîtées = connectée
   const prises = ok => `<svg class="prises" viewBox="0 0 48 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 10h5"/><rect x="6" y="4" width="9" height="12" rx="2"/><path d="M15 7h${ok ? 7 : 4}M15 13h${ok ? 7 : 4}"/><rect x="${ok ? 22 : 29}" y="4" width="9" height="12" rx="2"/><path d="M${ok ? 31 : 38} 10h${ok ? 16 : 9}"/></g></svg>`;
-  const brancheTxt = ok => { scBrancher.innerHTML = prises(ok); scBrancher.title = scBrancher.ariaLabel = ok ? 'Console connectée' : 'Connecter ma console'; scBrancher.classList.toggle('connecte', ok); scEtat.textContent = ok ? 'Console connectée' : 'Console déconnectée'; scEtat.classList.toggle('ok', ok); };   // le bouton laisse place à l'état
+  const brancheTxt = ok => { scBrancher.innerHTML = prises(ok); scBrancher.title = scBrancher.ariaLabel = ok ? 'Console connectée' : 'Connecter ma console'; scBrancher.classList.toggle('connecte', ok); scEtat.textContent = ok ? 'Console connectée' : 'Console déconnectée'; scEtat.classList.toggle('ok', ok); cBrancher.textContent = ok ? '✓ Console connectée' : '🔌 Connecter ma console'; cBrancher.disabled = ok; };   // le bouton laisse place à l'état
   async function relier(p) {                             // ouvre le port, demande la version ; true = console avec le moteur de jeu
     occupe('🔌 Je cherche ta console…');
     try { return await relier0(p); } finally { occupe(); }
@@ -4407,14 +4429,23 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     port = p; await port.open({ baudRate: 115200 }); ecouter();
     const v = await new Promise(ok => { versionVue = ok; setTimeout(() => ok(''), 1500); ecrire(new TextEncoder().encode('VERSION\n')); }); versionVue = null;
     if (v.startsWith('BERRY')) { versionNum = +(v.match(/b(\d+)/) || [])[1] || 0; brancheTxt(true); dire(''); return true; }
-    dire('Ta console n\'a pas encore le moteur de jeu : installe-le avec le bouton « Installer ».', false); return false;
+    dire('Ta console n\'a pas encore le moteur de jeu : installe-le avec le bouton « Installer » de la page Créer.', false); return false;
   }
   async function auto() {                                // une console déjà autorisée sur ce site (choisie avant, ou mise à jour ici) : reliée sans clic
     if (port || !('serial' in navigator)) return !!port;
     for (const p of await navigator.serial.getPorts()) { try { if (await relier(p)) return true; await fermer(); } catch { port = null; } }
     return false;
   }
-  dlgAlerteCo.onclick = () => { dlgAlerte.close(); scBrancher.click(); };   // depuis le message : choisir la console tout de suite (le jeu part dès qu'elle est reliée)
+  async function choisirPort() {                         // console déjà reliée, déjà autorisée, ou à choisir dans la fenêtre du navigateur ; true = prête
+    if (port || await auto()) return true;
+    if (!('serial' in navigator)) { dire('Ce navigateur ne sait pas parler à la console : ouvre la page dans Chrome ou Edge.', false); return false; }
+    try { if (await relier(await navigator.serial.requestPort())) return true; await fermer(); }
+    catch (e) { await fermer(); dire(e.name === 'NotFoundError' ? 'Aucune console choisie.' : 'Câble débranché ou port occupé (ferme l\'IDE Arduino, l\'autre onglet ou la fenêtre d\'installation).', false, true); }
+    return false;
+  }
+  navigator.serial?.addEventListener('disconnect', e => { if (e.target === port) fermer(); });   // câble débranché : les boutons « Connecter » reviennent
+  cBrancher.onclick = () => { relance = cBrancher.onclick; return choisirPort(); };   // Communauté : relie sans rien envoyer
+  dlgAlerteCo.onclick = () => { dlgAlerte.close(); vue === 'commu' && relance ? relance() : scBrancher.click(); };   // depuis le message : choisir la console tout de suite (le jeu part dès qu'elle est reliée)
   scBrancher.onclick = async () => {
     if (!('serial' in navigator)) return dire('Ce navigateur ne sait pas parler à la console : ouvre la page dans Chrome ou Edge.', false);
     try {
@@ -4849,27 +4880,31 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     scCompris.textContent = "Relis la phrase, change-la si tu veux, puis appuie sur « Envoyer à l'IA ».";
   };
   majAide();
-  // micro : appuyer pour parler, réappuyer pour finir (60 s au plus) ; le son part au serveur (Voxtral), le texte s'ajoute au champ
-  let micro = null;
+  // micro : le site est masqué (#dlgMicro), on parle, on touche le micro pour finir (60 s au plus) ; le son part au serveur (Voxtral), le texte s'ajoute au champ
+  let micro = null;                                      // l'enregistrement en cours, puis sa transcription ; null = fini ou annulé
+  dlgMicroFin.onclick = () => { if (micro?.state === 'recording') micro.stop(); };
+  dlgMicroNon.onclick = dlgMicro.oncancel = () => { const m = micro; micro = null; dlgMicro.close(); if (m?.state === 'recording') m.stop(); };   // Annuler ou Échap : le son est jeté (pas onclose : il peut arriver trop tard)
   scMicro.onclick = async () => {
-    if (micro) return micro.stop();
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return scCompris.textContent = 'Ce navigateur ne sait pas utiliser le micro : écris ta demande.';
-    let flux; try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    let flux; scMicro.disabled = true;
+    try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch { return scCompris.textContent = '🎙 Micro refusé ou introuvable : autorise-le (icône à gauche de l\'adresse), ou écris ta demande.'; }
+    finally { scMicro.disabled = false; }
     const morceaux = [], rec = micro = new MediaRecorder(flux); rec.ondataavailable = e => morceaux.push(e.data);
     const fin = setTimeout(() => rec.stop(), 60000);
+    const finir = t => { if (micro !== rec) return false; micro = null; dlgMicro.close(); scCompris.textContent = t; return true; };   // false = annulé entre-temps
     rec.onstop = async () => {
-      clearTimeout(fin); flux.getTracks().forEach(t => t.stop()); micro = null;
-      scMicro.textContent = '⏳ J\'écoute…'; scMicro.disabled = true;
+      clearTimeout(fin); flux.getTracks().forEach(t => t.stop()); if (micro !== rec) return;
+      dlgMicro.classList.add('ecrit'); dlgMicroTxt.textContent = 'J\'écris ce que tu as dit…'; dlgMicroAide.style.visibility = 'hidden';
       try {
         const son = new Blob(morceaux, { type: rec.mimeType }), b64 = await new Promise(ok => { const l = new FileReader(); l.onload = () => ok(l.result.split(',')[1]); l.readAsDataURL(son); });
         const { texte } = await api('api/voix', { audio: b64, type: rec.mimeType, ...ident() });
-        if (texte) { scDemande.value = (scDemande.value.trim() + ' ' + texte).trim(); scCompris.textContent = 'Relis ton texte, puis appuie sur « Envoyer à l\'IA ».'; scDemande.focus(); }
-        else scCompris.textContent = '🎙 Je n\'ai rien entendu : parle plus près du micro.';
-      } catch (e) { scCompris.textContent = e.message === 'IA non configuree' ? 'L\'IA n\'est pas branchée sur ce serveur.' : e.message; }
-      finally { scMicro.textContent = '🎙 Parler'; scMicro.disabled = false; }
+        if (!finir(texte ? 'Relis ton texte, puis appuie sur « Envoyer à l\'IA ».' : '🎙 Je n\'ai rien entendu : parle plus près du micro.') || !texte) return;
+        scDemande.value = (scDemande.value.trim() + ' ' + texte).trim(); scDemande.focus();
+      } catch (e) { finir(e.message === 'IA non configuree' ? 'L\'IA n\'est pas branchée sur ce serveur.' : e.message); }
     };
-    rec.start(); scMicro.textContent = '⏹ J\'ai fini'; scCompris.textContent = '🎙 Parle… puis appuie sur « J\'ai fini ».';
+    dlgMicro.classList.remove('ecrit'); dlgMicroTxt.textContent = 'Je t\'écoute, parle !'; dlgMicroAide.style.visibility = '';
+    rec.start(); scCompris.textContent = ''; dlgMicro.showModal();
   };
   scZero.onclick = () => {                               // efface ce chantier (le jeu gardé dans la console se supprime sur la console)
     if (!confirm(`Supprimer « ${etat.nom} » ? Le programme et tes essais seront effacés.`)) return;
@@ -4940,11 +4975,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   };
   scMettre2.onclick = () => scMettre.click();
   scMettre.onclick = async () => {                     // envoie le programme affiché (de l'IA ou modifié à la main) ; pas encore de console : ce clic ouvre le choix du port
-    if (!port && !(await auto())) {
-      if (!('serial' in navigator)) return dire('Ce navigateur ne sait pas parler à la console : ouvre la page dans Chrome ou Edge.', false);
-      try { if (!(await relier(await navigator.serial.requestPort()))) return; }
-      catch (e) { await fermer(); return dire(e.name === 'NotFoundError' ? 'Aucune console choisie.' : 'Câble débranché ou port occupé (ferme l\'IDE Arduino, l\'autre onglet ou la fenêtre d\'installation).', false); }
-    }
+    if (!(await choisirPort())) return;
     garderMain();                                        // modifié à la main : nouvelle version
     scMettre.disabled = scMettre2.disabled = true; let pb;
     try { pb = await envoyer(etat.script); } catch { pb = 'Câble débranché pendant l\'envoi : rebranche la console et réessaie.'; await fermer(); } finally { majMettre(); }   // sinon le bouton restait grisé pour de bon
@@ -5045,6 +5076,7 @@ accVoirCommu.onclick = () => afficher('commu');
 accVoirDefi.onclick = accBlagueDefi.onclick = () => { afficher('commu'); document.querySelector('.c-defi').scrollIntoView(); };
 const voirNiveaux = () => { afficher('commu'); rendreCommun(); communSec.scrollIntoView({ behavior: 'smooth' }); };   // la liste des niveaux, sans quitter la page
 jcJouer.onclick = async () => {                          // « Mettre le jeu entier à jour sur ma console » : direct, console reliée ou à relier
+  relance = jcJouer.onclick;
   jcMsg.innerHTML = '<span style="color:var(--mute)">Branche ta console en USB : si elle n\'est pas encore reliée, choisis-la dans la fenêtre qui s\'ouvre.</span>';
   try {
     const script = await jcEntier();

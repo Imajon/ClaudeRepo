@@ -50,6 +50,7 @@ header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:
 .theme{width:40px;height:40px;padding:0;font-size:18px;flex:none}
 header .logo{margin:0;color:inherit;text-decoration:none;font:800 22px/1 var(--mono);letter-spacing:4px;padding:8px 12px;border:2px solid var(--acc);border-radius:6px;position:relative}   /* le logo comme une puce : bord et pattes */
 header .logo::before,header .logo::after{content:"";position:absolute;left:8px;right:8px;height:4px;background:repeating-linear-gradient(90deg,var(--pad) 0 4px,transparent 4px 9px)}
+#insta{display:flex;padding:6px;color:var(--txt)}#insta:hover{color:var(--acc)}@media (max-width:480px),(min-width:1101px) and (max-width:1300px){#insta{display:none}}   /* seulement quand il y a la place : ni téléphone, ni menu complet serré */
 header .logo::before{top:-6px}header .logo::after{bottom:-6px}
 header .logo span{color:var(--acc)}
 header .pseudo{margin-left:auto}
@@ -640,6 +641,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <div class="compte-menu" style="min-width:280px;padding:10px"><textarea id="remTxt" rows="4" maxlength="500" style="width:100%" placeholder="Un bug, une idée, un texte pas clair… sur cette page. Pas de nom ni de mail."></textarea>
       <button id="remOk" class="sec" style="margin-top:6px">Envoyer</button> <small id="remMsg"></small></div></details>
   <a id="langue" href="en" title="English version" onclick="location.href=this.href+location.hash;return false" style="padding:6px;color:var(--txt);font:700 13px var(--mono);text-decoration:none">EN</a>   <!-- version anglaise : /en, traduite par en.js (qui change ce lien en FR) -->
+  <a id="insta" href="https://www.instagram.com/bricode_console/" target="_blank" rel="noopener" title="Instagram @bricode_console" aria-label="Instagram @bricode_console"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
   <details id="compte" class="compte"><summary id="compteTete">👤 Mon compte</summary><div id="compteMenu" class="compte-menu"></div></details>   <!-- en haut à droite, comme un site classique : créateur (pseudo) et client (commandes) -->
   <button id="vPanier" class="sec">🧺 Panier<b id="panierNb"></b></button>
 </header>

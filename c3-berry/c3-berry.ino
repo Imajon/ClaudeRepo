@@ -26,14 +26,31 @@
 
 #define GC_RATE 130                              // le ramasse-miettes de Berry passe quand l'usage a grandi de 30 % (200 = doubler : creux du tas = 2 x la memoire vivante) ; plus bas = plus de pauses
 #define BERRY_VERSION "b13"                  // la page Brique la demande ("VERSION") ; a incrementer a chaque firmware publie
+#if CONFIG_IDF_TARGET_ESP32                      // depannage : C3 grille remplace par un ESP32-WROOM (DevKit) relie par fils, voir ../brique/notice-remplacement-wroom.html ; compiler-wroom.bat
+#define TFT_SCLK 14
+#define TFT_MOSI 13
+#define TFT_CS   15
+#define TFT_DC   26
+#define TFT_RST  27
+#define SND_PIN  4
+#define FORME_PIN 34
+#define SPI_HZ   40000000                        // fils volants : 40 MHz (20 si l'image est brouillee) ; le C3 soude sur la carte tient 80
+#else
 #define TFT_SCLK 4
 #define TFT_MOSI 6
 #define TFT_CS   7
 #define TFT_DC   5
 #define TFT_RST  10
 #define SND_PIN  9
+#define FORME_PIN 0
+#define SPI_HZ   80000000
+#endif
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);             // 8 Ko par defaut : debordement mesure en chargeant drift.be (l'analyseur de Berry est recursif)
+#if CONFIG_IDF_TARGET_ESP32
+const int BTN[3] = { 32, 33, 25 };              // G, D, P3
+#else
 const int BTN[3] = { 2, 1, 3 };                 // G, D, P3 (INPUT_PULLUP : appuye = 0)
+#endif
 #define W  320
 #define H  240
 #define BH 60                                    // hauteur d'une bande
@@ -54,7 +71,7 @@ bool dmaDebut() {                                // apres tft.init : le bus SPI 
   SPI.end();
   spi_bus_config_t bc = {}; bc.mosi_io_num = TFT_MOSI; bc.miso_io_num = -1; bc.sclk_io_num = TFT_SCLK; bc.quadwp_io_num = -1; bc.quadhd_io_num = -1; bc.max_transfer_sz = W * 30 * 2;
   if (spi_bus_initialize(SPI2_HOST, &bc, SPI_DMA_CH_AUTO) != ESP_OK) return false;
-  spi_device_interface_config_t dc = {}; dc.clock_speed_hz = 80000000; dc.spics_io_num = -1; dc.queue_size = 4;
+  spi_device_interface_config_t dc = {}; dc.clock_speed_hz = SPI_HZ; dc.spics_io_num = -1; dc.queue_size = 4;
   if (spi_bus_add_device(SPI2_HOST, &dc, &dev) != ESP_OK) { dev = nullptr; return false; }
   pinMode(TFT_CS, OUTPUT); pinMode(TFT_DC, OUTPUT); return true;
 }
@@ -410,7 +427,7 @@ static int f_temps(bvm *v) { be_pushreal(v, millis() / 1000.0f); be_return(v); }
 static const float RPU = 22000.0f;
 static int f_forme(bvm *v) {
   static uint32_t t0 = 0; static int r = 0;
-  if (millis() - t0 > 100) { t0 = millis(); uint32_t s = 0; for (int i = 0; i < 8; i++) s += analogReadMilliVolts(0); float mv = s / 8.0f; r = mv >= 3000 ? 0 : (int)(RPU * mv / (3300.0f - mv)); }
+  if (millis() - t0 > 100) { t0 = millis(); uint32_t s = 0; for (int i = 0; i < 8; i++) s += analogReadMilliVolts(FORME_PIN); float mv = s / 8.0f; r = mv >= 3000 ? 0 : (int)(RPU * mv / (3300.0f - mv)); }
   be_pushint(v, r); be_return(v);
 }
 static int f_hasard(bvm *v) { be_pushint(v, random(I(v, 1), I(v, 2) + 1)); be_return(v); }
@@ -528,11 +545,13 @@ void ecoute() {
 void setup() {
   Serial.setRxBufferSize(4096);                 // un script arrive d'un coup
   Serial.begin(115200);
+#if !CONFIG_IDF_TARGET_ESP32                     // USB natif du C3 seulement ; le WROOM passe par une puce USB-serie
   Serial.setTxTimeoutMs(0);                      // sans programme qui lit le port USB, ecrire bloquait le jeu (~10 img/s) : on perd le texte au lieu d'attendre
+#endif
   for (int k = 0; k < 3; k++) pinMode(BTN[k], INPUT_PULLUP);
-  analogSetPinAttenuation(0, ADC_11db);
+  analogSetPinAttenuation(FORME_PIN, ADC_11db);
   SPI.begin(TFT_SCLK, -1, TFT_MOSI, TFT_CS);
-  tft.init(240, 320); tft.setRotation(1); tft.setSPISpeed(80000000);
+  tft.init(240, 320); tft.setRotation(1); tft.setSPISpeed(SPI_HZ);
   buf[0] = (uint16_t *)heap_caps_malloc(W * BH * 2, MALLOC_CAP_DMA); buf[1] = (uint16_t *)heap_caps_malloc(W * BH * 2, MALLOC_CAP_DMA);
   if (!dmaDebut()) Serial.println("ERR pas de DMA");
   LittleFS.begin(true);

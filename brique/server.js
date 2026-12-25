@@ -1189,10 +1189,10 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
     res.writeHead(200, { 'Content-Type': type, 'Content-Length': taille, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' }); return fs.createReadStream(f).pipe(res);
   }
   if (req.method === 'GET' && (url === '/script' || url === '/script.html')) { res.writeHead(302, { Location: '/#creer' }); return res.end(); }   // ancienne page du mode script : c'est maintenant la vue Créer
-  const fwb = req.method === 'GET' && url.match(/^\/firmware-berry\/(manifest\.json|bootloader\.bin|partitions\.bin|boot_app0\.bin|console\.bin)$/);
+  const fwb = req.method === 'GET' && url.match(/^\/(firmware-berry|firmware-wroom)\/(manifest\.json|bootloader\.bin|partitions\.bin|boot_app0\.bin|console\.bin)$/);
   if (fwb) {                                            // firmware c3-berry (mode script) : depose par c3-berry/publier.py
-    res.writeHead(200, { 'Content-Type': fwb[1].endsWith('.json') ? 'application/json' : 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    return fs.createReadStream(path.join(__dirname, 'firmware-berry', fwb[1])).pipe(res);
+    res.writeHead(200, { 'Content-Type': fwb[2].endsWith('.json') ? 'application/json' : 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    return fs.createReadStream(path.join(__dirname, fwb[1], fwb[2])).pipe(res);
   }
   if (req.method === 'GET' && url === '/api/exemples') return repondre(res, 200, anglais() ? JEUX_BRIQUE.map(j => ({ ...j, titre: tr(j.titre), desc: tr(j.desc) })) : JEUX_BRIQUE);   // les jeux d'exemple (exemples/*.be), a prendre depuis la Communaute
   if (req.method === 'GET' && url === '/jeu-commun.be') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'jeu-commun.be')).pipe(res); }   // le jeu commun (plateforme de la premiere console), sans niveau
@@ -1211,6 +1211,7 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
     return res.end(buf);
   }
   if (req.method === 'GET' && url === '/liens') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'liens.html')).pipe(res); }   // page multi-liens pour les bios Instagram
+  if (req.method === 'GET' && (url === '/wroom' || url === '/wroom.pdf')) { const pdf = url.endsWith('.pdf'); res.writeHead(200, { 'Content-Type': pdf ? 'application/pdf' : 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'notice-remplacement-wroom.' + (pdf ? 'pdf' : 'html'))).pipe(res); }   // depannage : C3 remplace par un ESP32-WROOM (installation + notice)
   if (req.method === 'GET' && url === '/moteur-bulles') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'moteur-bulles.html')).pipe(res); }   // page du moteur de bulles (en ligne aussi : la cle Mistral reste cote serveur)
   if (req.method === 'GET' && url === '/arbres-foret.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'arbres-foret.js')).pipe(res); }
   if (req.method === 'GET' && url === '/bestiaire.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(__dirname, 'bestiaire.js')).pipe(res); }

@@ -1,0 +1,29 @@
+{
+ "name": "Console Bricode v57.0 / moteur b13",
+ "version": "b13",
+ "console": "v57.0",
+ "new_install_prompt_erase": false,
+ "builds": [
+  {
+   "chipFamily": "ESP32",
+   "parts": [
+    {
+     "path": "bootloader.bin",
+     "offset": 4096
+    },
+    {
+     "path": "partitions.bin",
+     "offset": 32768
+    },
+    {
+     "path": "boot_app0.bin",
+     "offset": 57344
+    },
+    {
+     "path": "console.bin",
+     "offset": 65536
+    }
+   ]
+  }
+ ]
+}

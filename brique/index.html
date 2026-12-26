@@ -282,6 +282,8 @@ header .compte{margin:0 0 0 auto;width:auto}header .compte summary{color:var(--t
 }
 dialog{background:var(--panel);color:var(--txt);border:0;border-radius:14px;padding:20px;box-shadow:var(--glow),0 20px 60px rgba(0,0,0,.6);max-width:min(420px,92vw)}
 dialog::backdrop{background:rgba(5,2,15,.7)}
+#dlgBienvenue{text-align:center}#dlgBienvenue h2{margin:0 0 8px}#dlgBienvenue section{all:unset;display:block}#dlgBienvenue section.hide{display:none}#dlgBienvenue section::before,#dlgBienvenue section::after{content:none}#dlgBienvenue button:not(.sec){background:var(--acc);color:var(--onacc);border:0;border-radius:12px;padding:10px 18px;font:700 1rem system-ui,"Segoe UI",sans-serif;cursor:pointer}
+#dlgBienvenue.visite{margin-bottom:20px}#dlgBienvenue.visite::backdrop{background:rgba(5,2,15,.3)}   /* visite : la fenêtre descend, la page présentée reste visible derrière */
 .champ{display:flex;flex-direction:column;gap:4px;margin:10px 0}
 .champ input{width:100%}
 .anim{max-width:1000px;margin:0 auto;padding:16px;display:flex;flex-direction:column;align-items:stretch;gap:16px}.anim>*{min-width:0}
@@ -531,7 +533,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 .etoile-ia .et-fond{position:absolute;inset:0;overflow:hidden;background:radial-gradient(#e5352b,#b3180f);clip-path:polygon(50.0% 0.0%,57.3% 8.6%,67.1% 3.0%,71.0% 13.6%,82.1% 11.7%,82.2% 23.0%,93.3% 25.0%,89.5% 35.6%,99.2% 41.3%,92.0% 50.0%,99.2% 58.7%,89.5% 64.4%,93.3% 75.0%,82.2% 77.0%,82.1% 88.3%,71.0% 86.4%,67.1% 97.0%,57.3% 91.4%,50.0% 100.0%,42.7% 91.4%,32.9% 97.0%,29.0% 86.4%,17.9% 88.3%,17.8% 77.0%,6.7% 75.0%,10.5% 64.4%,0.8% 58.7%,8.0% 50.0%,0.8% 41.3%,10.5% 35.6%,6.7% 25.0%,17.8% 23.0%,17.9% 11.7%,29.0% 13.6%,32.9% 3.0%,42.7% 8.6%)}
 .etoile-ia i{position:absolute;top:0;left:calc(var(--i)*12.5% + 2%);width:1ch;font:700 12px/16px var(--mono);word-break:break-all;color:#ffd9a0;opacity:.42;animation:etoilePluie calc(5s + var(--d)*1s) linear infinite}
 .etoile-ia i::before{content:"010110000110011001001100010110000110011001001100"}
-.etoile-ia .et-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;line-height:1.1;font-weight:800;font-size:calc(var(--t,170px)*.075);text-shadow:0 1px 3px #7a0d06,0 0 6px #7a0d06}.etoile-ia .et-txt b{font-size:1.5em;font-weight:900}
+.etoile-ia .et-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;line-height:1.1;font-weight:800;font-size:calc(var(--t,170px)*.085);text-shadow:0 1px 3px #7a0d06,0 0 6px #7a0d06}.etoile-ia .et-txt b{font-size:1.7em;font-weight:900}
 @keyframes etoilePluie{from{transform:translateY(-50%)}to{transform:none}}@keyframes etoileFlotte{from{transform:rotate(-9deg)}to{transform:translateY(-8px) rotate(-5deg)}}
 #accueil .etoile-ia{--t:120px;top:0;left:calc(50% + 250px)}@media (min-width:1300px){#accueil .etoile-ia{--t:170px;top:20px;left:calc(50% + 450px)}}#vueScript .etoile-ia{--t:140px;top:66px;right:24px}
 #vueScript .agent:has(#scHist:not(.cache),#scCodeCarte:not(.hide),#scVers:not(:empty)) .etoile-ia{display:none}   /* jamais par-dessus l'historique, les versions ou le code */
@@ -659,11 +661,11 @@ body{overflow-x:clip}                                           /* la bande 100v
 
 <!-- ===== ACCUEIL : comme une page produit, quatre chapitres : titre/photo/prix, l'histoire, assembler sa console, créer ses jeux (le reste : vue PARTIS PRIS) ===== -->
 <small id="vTmp" style="position:fixed;top:2px;left:4px;z-index:9999;font:10px var(--mono);opacity:.6;pointer-events:none"></small>   <!-- provisoire : version du site en haut à gauche -->
-<main id="accueil" data-version="1.37">
+<main id="accueil" data-version="1.38">
 <div class="shop">
   <!-- le titre d'abord, la photo remonte légèrement dessous pour être visible dès l'arrivée (à fond perdu, blanc sur blanc) -->
   <div class="sh-hero">
-    <button class="etoile-ia" onclick="afficher('creer')"><div class="et-fond" aria-hidden="true"><i style="--i:0;--d:1"></i><i style="--i:1;--d:4"></i><i style="--i:2;--d:2"></i><i style="--i:3;--d:5"></i><i style="--i:4;--d:0"></i><i style="--i:5;--d:3"></i><i style="--i:6;--d:1.5"></i><i style="--i:7;--d:4.5"></i></div><div class="et-txt"><span>Nouveau moteur</span><b>Mistral 5 Flash</b><span>Mode Libre</span><span>plus efficace</span></div></button>
+    <button class="etoile-ia" onclick="afficher('creer')"><div class="et-fond" aria-hidden="true"><i style="--i:0;--d:1"></i><i style="--i:1;--d:4"></i><i style="--i:2;--d:2"></i><i style="--i:3;--d:5"></i><i style="--i:4;--d:0"></i><i style="--i:5;--d:3"></i><i style="--i:6;--d:1.5"></i><i style="--i:7;--d:4.5"></i></div><div class="et-txt"><span>Nouveau modèle<br>de l'IA française</span><b>Mistral<br>5 Flash</b></div></button>
     <h1 class="sh-titre glitch" data-text="Moins de pixels,&#10;plus de génie.">Moins de pixels,<br>plus de génie.</h1>
     <p class="acc-sous-titre">Le cadeau qu'on construit soi-même, et qui permet d'apprendre à te servir d'une IA en t'amusant.</p>
     <p class="acc-savoirs"><a class="sec" href="#assembler">En savoir plus sur la console</a><a class="sec" href="#creer-jeux">En savoir plus sur les jeux</a></p>
@@ -2000,6 +2002,37 @@ body{overflow-x:clip}                                           /* la bande 100v
   </form>
 </dialog>
 
+<!-- ===== BIENVENUE : première arrivée sur l'accueil, puis la visite (une étape par page, affichée derrière) ===== -->
+<dialog id="dlgBienvenue" aria-label="Bienvenue sur Bricode">
+  <section>
+    <h2>👋 Bienvenue sur Bricode !</h2>
+    <p>Ici, tu inventes tes propres jeux vidéo avec l'aide d'une IA, et tu y joues sur ta console. Par quoi veux-tu commencer ?</p>
+    <div class="actions"><button type="button" data-bv="creer" autofocus>🛠 Créer mon jeu</button><button type="button" class="sec" data-bv="suite">🧭 Découvrir le site</button></div>
+    <p style="margin:12px 0 0"><button type="button" class="sec" data-bv="fin">Juste regarder</button></p>
+  </section>
+  <section data-vue="creer" class="hide">
+    <small class="mute">Étape 1 sur 4</small>
+    <h2>🛠 Créer</h2>
+    <p>C'est ici que tu fabriques ton jeu. En mode Bulles, tu touches des bulles, sans écrire. En mode Libre, tu décris ton idée avec tes mots. L'IA écrit le programme, et tu l'envoies sur ta console.</p>
+  </section>
+  <section data-vue="commu" class="hide">
+    <small class="mute">Étape 2 sur 4</small>
+    <h2>🏆 Communauté</h2>
+    <p>Les jeux créés par les autres sont ici. Tu peux les essayer sur ta console, partager les tiens et ajouter un niveau au jeu commun.</p>
+  </section>
+  <section data-vue="support" class="hide">
+    <small class="mute">Étape 3 sur 4</small>
+    <h2>🧰 Support</h2>
+    <p>Besoin d'aide ? Tu y trouves le montage de la console, le tuto pour la brancher et envoyer un jeu, et les solutions quand quelque chose ne marche pas.</p>
+  </section>
+  <section data-vue="profs" class="hide">
+    <small class="mute">Étape 4 sur 4</small>
+    <h2>📚 Atelier</h2>
+    <p>Pour les profs et les animateurs : de quoi préparer un atelier Bricode avec un groupe.</p>
+  </section>
+  <div id="bvNav" class="actions hide"><button type="button" class="sec" data-bv="fin">Fermer</button><button type="button" id="bvSuite" data-bv="suite">Suivant</button><button type="button" id="bvCreer" class="hide" data-bv="creer">🛠 Créer mon jeu</button></div>
+</dialog>
+
 <dialog id="dlgMicro" aria-labelledby="dlgMicroTxt">
   <button type="button" id="dlgMicroFin" title="J'ai fini de parler" aria-label="J'ai fini de parler" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
   <p id="dlgMicroTxt" role="status"></p>
@@ -2148,7 +2181,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.45">
+<main id="vueScript" class="hide" data-version="1.46">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
     <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
@@ -2157,7 +2190,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <button class="sec theme" title="Mode sombre / mode clair">🌙</button>
     <span class="niveau-coin"><span class="mute">Mode :</span><span id="niveauScolaire" class="mode" title="Ton degré de liberté. Bulles : tu touches des bulles, sans écrire. Libre : tu décris tout avec tes mots, et « 💡 Aide-moi » te propose des idées."><button id="mPetits">🫧 Bulles</button><button id="mLibre">✍️ Libre</button></span></span>   <!-- degré de liberté : choisi ici, ou par l'animateur pour son groupe ; les bulles par défaut -->
     <h2>Agent IA <span class="ref" style="margin-left:6px">tu décris, l'IA écrit le programme</span><span class="ia-limite">🎮 Création de jeux · pour débuter</span><span class="ia-info" tabindex="0" role="button" aria-label="Pourquoi cet agent est limité ?">?<span class="ia-bulle" role="tooltip">Cet agent est fait pour débuter : il ne sait créer que des jeux pour ta console. Décris le jeu que tu imagines, l'IA écrit le programme, et tu peux le changer autant de fois que tu veux. Il ne répond pas aux autres demandes.</span></span></h2>
-    <div class="etoile-ia"><div class="et-fond" aria-hidden="true"><i style="--i:0;--d:1"></i><i style="--i:1;--d:4"></i><i style="--i:2;--d:2"></i><i style="--i:3;--d:5"></i><i style="--i:4;--d:0"></i><i style="--i:5;--d:3"></i><i style="--i:6;--d:1.5"></i><i style="--i:7;--d:4.5"></i></div><div class="et-txt"><span>Nouveau moteur</span><b>Mistral 5 Flash</b><span>Mode Libre</span><span>plus efficace</span></div></div>
+    <div class="etoile-ia"><div class="et-fond" aria-hidden="true"><i style="--i:0;--d:1"></i><i style="--i:1;--d:4"></i><i style="--i:2;--d:2"></i><i style="--i:3;--d:5"></i><i style="--i:4;--d:0"></i><i style="--i:5;--d:3"></i><i style="--i:6;--d:1.5"></i><i style="--i:7;--d:4.5"></i></div><div class="et-txt"><span>Nouveau modèle<br>de l'IA française</span><b>Mistral<br>5 Flash</b></div></div>
     <div id="scVers" class="vers"></div>   <!-- onglets : la première version + les 3 dernières, un clic y revient -->
     <button id="scVoirHist" class="sec" style="font-size:1rem;padding:10px 18px;margin:8px 0 0;align-self:flex-start">🕘 Voir l'historique</button>
     <div id="scHist" class="hist cache"><p class="vide">Ce que tu demandes, ce que l'IA a fait et ce que la console en dit apparaîtront ici.</p></div>
@@ -5088,6 +5121,20 @@ function afficher(v) {
   scrollTo(0, 0);
 }
 vAccueil.onclick = () => afficher('accueil');
+// ---------- Bienvenue (première visite) ----------
+function bienvenue() {                                  // une seule fois par navigateur, sur l'accueil seulement : un lien direct (support, créer…) sait déjà où il va
+  if (vue !== 'accueil' || moi || document.querySelector('dialog[open]')) return;
+  try { if (localStorage.getItem('brique-bienvenue')) return; localStorage.setItem('brique-bienvenue', '1'); } catch { return; }   // stockage refusé : jamais, plutôt qu'à chaque visite
+  dlgBienvenue.showModal();
+}
+dlgBienvenue.onclick = e => {
+  const b = e.target.closest('[data-bv]')?.dataset.bv; if (!b) return;
+  if (b !== 'suite') { dlgBienvenue.close(); if (b === 'creer') afficher('creer'); return; }
+  const etapes = [...dlgBienvenue.querySelectorAll('section')], n = etapes.findIndex(x => !x.classList.contains('hide')) + 1, fin = n === etapes.length - 1;
+  etapes.forEach((x, i) => x.classList.toggle('hide', i !== n));
+  dlgBienvenue.classList.add('visite'); bvNav.classList.remove('hide'); bvSuite.classList.toggle('hide', fin); bvCreer.classList.toggle('hide', !fin);
+  afficher(etapes[n].dataset.vue); (fin ? bvCreer : bvSuite).focus();
+};
 vCommu.onclick = () => afficher('commu'); vCreer.onclick = ctaCreer.onclick = () => afficher('creer'); vBoutique.onclick = () => afficher('boutique'); vSupport.onclick = () => afficher('support'); vPanier.onclick = () => afficher('panier');
 vApropos.onclick = () => afficher('propos');
 accueil.addEventListener('click', e => {               // liens « en savoir plus » des chapitres : vers la page Partis pris ou une autre vue
@@ -5133,7 +5180,7 @@ vTmp.textContent = siteVersion.textContent.replace('site ', '');   // provisoire
 majMoi();
 if (['commu', 'creer', 'moncompte', 'anim', 'boutique', 'panier', 'support', 'profs', 'partis', 'propos', 'cgv', 'reglement'].includes(location.hash.slice(1))) vue = location.hash.slice(1); else if (vueDeAdresse()) vue = vueDeAdresse();   // vue gardée dans l'adresse (#creer…)
 if (vue === 'boutique' || vue === 'panier') vue = 'accueil';   // boutique fermée : ni lien ni adresse directe
-connexionParLien().then(async fait => fait || await retourBoutique() || afficher(vue));   // vue d'accueil : la présentation du projet
+connexionParLien().then(async fait => fait || await retourBoutique() || (afficher(vue), bienvenue()));   // vue d'accueil : la présentation du projet
 rafraichir(); setInterval(rafraichir, 15000);
 // vidéo du kit : se lance (et se colore) à moitié à l'écran, pause dès qu'on en sort. Position relue 4 fois par seconde plutôt qu'au scroll :
 // certains navigateurs (intégrés aux applis, défilement dans un conteneur) ne signalent ni le scroll ni l'IntersectionObserver

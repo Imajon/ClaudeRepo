@@ -405,7 +405,7 @@ function quotasParMail() {
 }
 function espaceAnimateur(email) {
   const test = (process.env.STRIPE_SECRET_KEY || '').startsWith('sk_test') ? 'test/' : '';
-  return { email, quotas: ADMINS.includes(email) ? quotasParMail() : undefined, usage: ADMINS.includes(email) ? statsUsage() : undefined, notes: ADMINS.includes(email) ? (db.notes || []).slice().reverse() : undefined, actifs: ADMINS.includes(email) ? listeActifs() : undefined, aModerer: ADMINS.includes(email) ? db.niveaux.filter(n => n.attente === 'admin' && !n.masque).map(aVerifier) : undefined,   // createurs hors groupe : l'admin du site verifie
+  return { email, quotas: ADMINS.includes(email) ? quotasParMail() : undefined, usage: ADMINS.includes(email) ? statsUsage() : undefined, visites: ADMINS.includes(email) ? Visites.resume(db.visites || {}, aujourdhui()) : undefined, notes: ADMINS.includes(email) ? (db.notes || []).slice().reverse() : undefined, actifs: ADMINS.includes(email) ? listeActifs() : undefined, aModerer: ADMINS.includes(email) ? db.niveaux.filter(n => n.attente === 'admin' && !n.masque).map(aVerifier) : undefined,   // createurs hors groupe : l'admin du site verifie
     support: ADMINS.includes(email) ? Object.values(db.support || {}).filter(f => f.messages.length).map(f => ({ pseudo: f.pseudo, messages: f.messages.slice(-30), aRepondre: f.messages.at(-1).de === 'moi', t: f.messages.at(-1).t }))
       .sort((a, b) => b.aRepondre - a.aRepondre || b.t - a.t).slice(0, 50) : undefined,   // chat du support : celles qui attendent une reponse d'abord
     commandes: ADMINS.includes(email) ? db.commandes.filter(c => c.statut !== 'attente').sort((a, b) => b.cree - a.cree)   // admin boutique
@@ -483,6 +483,13 @@ function trace(k, texte) {
   const jours = Object.keys(db.usage).sort(); if (jours.length > 90) delete db.usage[jours[0]];
   if (texte) { (db.prompts ||= []).push({ t: Date.now(), k, d: court(texte, 200) }); if (db.prompts.length > 300) db.prompts.shift(); }
   sauver();
+}
+const Visites = require('./visites.js');
+let visitesASauver = null;
+function compterVisite(req, page) {                      // une page publique servie ; sauvegarde groupee (30 s) : sauver() reecrit toute la base
+  const utm = new URLSearchParams(req.url.split('?')[1] || '').get('utm_source') || '';
+  if (Visites.compter(db.visites ||= {}, { jour: aujourdhui(), page, ip: ipDe(req), ua: req.headers['user-agent'], ref: req.headers.referer, utm, hote: req.headers.host }))
+    visitesASauver ||= setTimeout(() => { visitesASauver = null; sauver(); }, 30000);
 }
 function statsUsage() {
   const jours = Object.keys(db.usage || {}).sort().slice(-7), tot = {};
@@ -1206,6 +1213,7 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
     }
     const rel = (() => { try { return decodeURIComponent(url.slice(8)); } catch { return '\0'; } })() || 'index.html', buf = lireEtabli(rel);
     if (!buf) return repondre(res, 404, { erreur: 'introuvable' });
+    compterVisite(req, url === '/index.html' ? '/' : url);
     const ext = path.extname(rel).toLowerCase();
     res.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.be': 'text/plain; charset=utf-8' }[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'private, no-cache' : 'private, max-age=3600', 'X-Robots-Tag': 'noindex' });
     return res.end(buf);

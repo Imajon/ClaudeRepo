@@ -1026,7 +1026,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== BOUTIQUE (présentation épurée) ===== -->
-<main id="boutique" class="shop hide" data-version="1.11">
+<main id="boutique" class="shop hide" data-version="1.12">
   <div class="sh-hero">
     <h2 class="sh-titre">Un kit simple, à deux,<br>ou un support pédagogique clé en main.</h2>
     <p class="sh-ulule">🚀 Notre campagne Ulule démarre très bientôt : <a href="https://fr.ulule.com/bricode/" target="_blank" rel="noopener" style="color:var(--acc)">découvrir la campagne ›</a></p>
@@ -1110,6 +1110,7 @@ body{overflow-x:clip}                                           /* la bande 100v
         <li>Aucun mot de passe, aucun cookie publicitaire, aucun traceur.</li>
       </ul></div>
     </div>
+    <p>Nous comptons les visites du site sans cookie : seulement des totaux par jour (pages ouvertes, site de provenance), gardés 90 jours. Votre adresse IP n'est jamais enregistrée pour cela.</p>
     <h4>Qui détient quoi</h4>
     <ul>
       <li><b>Stripe</b> (paiement, certifié PCI-DSS) : carte, nom, téléphone, e-mail pour le reçu. C'est Stripe qui garde les preuves de paiement exigées par la loi.</li>
@@ -3771,8 +3772,16 @@ async function rendreAnim(donnees) {
     <div class="liste">${d.actifs.map(a => `<div class="rang"><div class="qui"><div><b>${esc(a.nom)}</b> <small>${a.type === 'animateur' ? 'animateur' : esc(a.groupe || 'sans groupe')}</small>${Date.now() - a.vu < 6e5 ? ' <span class="badge">● en ligne</span>' : ''}</div>
       <small>vu ${depuis(a.vu)} · 7 jours : ${a.nco} connexion${a.nco > 1 ? 's' : ''}, ${a.ngen} génération${a.ngen > 1 ? 's' : ''}</small>
       <details><summary>Horaires</summary><small>Connexions : ${a.co.slice().reverse().map(hm).join(' · ') || '—'}<br>Générations : ${a.gen.slice().reverse().map(hm).join(' · ') || '—'}</small></details></div></div>`).join('') || '<span class="vide">Personne pour le moment.</span>'}</div></section>` : '';
+  const V = d.visites, somme = (n, k) => V.jours.slice(0, n).reduce((t, j) => t + j[k], 0), maxV = V ? Math.max(1, ...V.jours.map(j => j.u)) : 1;
+  const topV = l => l.map(([k, n]) => `<span class="chip">${esc(k)} <b>${n}</b></span>`).join('') || '<span class="vide">Rien pour le moment.</span>';
+  const visites = V ? `<section><h2>📈 Visites du site</h2>
+    <p style="margin:0 0 6px">Aujourd'hui : <b>${V.jours[0].u}</b> · 7 jours : <b>${somme(7, 'u')}</b> · 30 jours : <b>${somme(30, 'u')}</b> <small>(${somme(30, 'v')} pages ouvertes)</small></p>
+    <div style="display:flex;align-items:flex-end;gap:3px;height:80px" role="img" aria-label="Visites par jour sur 30 jours">${V.jours.slice().reverse().map(j => `<span title="${j.d.split('-').reverse().slice(0, 2).join('/')} : ${j.u} visites, ${j.v} pages" style="flex:1;min-height:2px;height:${100 * j.u / maxV}%;background:currentColor;opacity:.6;border-radius:2px 2px 0 0"></span>`).join('')}</div>
+    <h3>D'où ils viennent (30 jours)</h3><div class="chips">${topV(V.sources)}</div>
+    <h3>Pages ouvertes en arrivant (30 jours)</h3><div class="chips">${topV(V.pages)}</div>
+    <p class="aide">Une visite = une personne, une fois par jour. Sans cookie ; robots écartés. Une classe derrière la même connexion peut compter pour une seule visite.</p></section>` : '';
   animVerifs.innerHTML = aModerer;   // tout en haut : c'est ce qui attend l'admin
-  animGroupes.innerHTML = support + notes + actifs + quotas + d.groupes.map(g => `<section>
+  animGroupes.innerHTML = support + visites + notes + actifs + quotas + d.groupes.map(g => `<section>
     <h2><b>${esc(g.nom)}</b></h2>
     ${g.niveaux.some(n => n.attente && !n.masque) ? `<div class="verifs plein"><h3>⏳ À valider (${g.niveaux.filter(n => n.attente && !n.masque).length})</h3>${g.niveaux.filter(n => n.attente && !n.masque).sort((a, b) => b.cree - a.cree).map(carteVerif).join('')}</div>` : ''}
     <h3>🔑 Codes des enfants (${g.codes.length})</h3>

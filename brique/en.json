@@ -1942,5 +1942,10 @@
   "C'est ici que tu fabriques ton jeu. En mode Bulles, tu touches des bulles, sans écrire. En mode Libre, tu décris ton idée avec tes mots. L'IA écrit le programme, et tu l'envoies sur ta console.": "This is where you make your game. In Bubbles mode, you tap bubbles, no writing needed. In Free mode, you describe your idea in your own words. The AI writes the program, and you send it to your console.",
   "Les jeux créés par les autres sont ici. Tu peux les essayer sur ta console, partager les tiens et ajouter un niveau au jeu commun.": "The games made by others are here. You can try them on your console, share yours and add a level to the shared game.",
   "Besoin d'aide ? Tu y trouves le montage de la console, le tuto pour la brancher et envoyer un jeu, et les solutions quand quelque chose ne marche pas.": "Need help? Here you will find how to assemble the console, the tutorial to plug it in and send a game, and fixes for when something does not work.",
-  "Pour les profs et les animateurs : de quoi préparer un atelier Bricode avec un groupe.": "For teachers and group leaders: what you need to prepare a Bricode workshop with a group."
+  "Pour les profs et les animateurs : de quoi préparer un atelier Bricode avec un groupe.": "For teachers and group leaders: what you need to prepare a Bricode workshop with a group.",
+  "Nous comptons les visites du site sans cookie : seulement des totaux par jour (pages ouvertes, site de provenance), gardés 90 jours. Votre adresse IP n'est jamais enregistrée pour cela.": "We count site visits without cookies: only daily totals (pages opened, referring site), kept for 90 days. Your IP address is never stored for this.",
+  "📈 Visites du site": "📈 Site visits",
+  "Visites par jour sur 30 jours": "Visits per day over 30 days",
+  "D'où ils viennent (30 jours)": "Where they come from (30 days)",
+  "Pages ouvertes en arrivant (30 jours)": "Pages opened on arrival (30 days)"
 }

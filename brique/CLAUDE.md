@@ -20,6 +20,7 @@ Site de l'atelier : les enfants (9-14 ans) décrivent un jeu, l'IA (Mistral) le 
   - **Après avoir changé ou ajouté un texte français : `node en.js`** (liste les textes sans traduction et les entrées qui ne servent plus, vérifie que les scripts de la page anglaise compilent), puis compléter `en.json`.
   - Ne pas traduire un mot seul qui sert aussi de clé dans le code (`'trous'`, `'plafond'`…) : la même entrée s'applique partout. Pas de `'`, `"` ni `` ` `` dans une traduction : `’` et `“ ”`.
 - `etabli/` (non versionné) + `etabli.enc` : l'Établi perso de l'admin (copie de l'artifact claude.ai), servi sur `/etabli/` derrière la session admin (`ADMIN_EMAILS`). GitHub Pages sert tout le dépôt : seul `etabli.enc` (AES-256-GCM, clé `ETABLI_KEY` sur Render, ligne `etabli : …` de `2026/code.txt`) est commité. Après avoir modifié `etabli/` : `node etabli-pack.js`. Test : `node test-etabli-pack.js`.
+- `visites.js` : compteur de visites maison (sans cookie, totaux par jour dans `db.visites`, 90 jours), affiché dans l'espace animateur de l'admin, onglet « Visites du site ». Test : `node test-visites.js`.
 - `version.txt` : numéro du site (`75` → affiché v1.75).
 - `bump-sections.js` : au commit, monte le `data-version` de chaque `<main>` touché (affiché « section v1.x » en pied de page). Hook à installer une fois par clone : `node brique/bump-sections.js --installer`.
 

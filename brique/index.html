@@ -3787,6 +3787,9 @@ async function rendreAnim(donnees) {
     <div class="liste">${d.voix.modules.map(m => `<div class="rang"><div class="qui"><div><b>Module ${esc(m.id)}</b></div><small>${m.vu ? 'dernière demande ' + depuis(m.vu) : 'pas encore utilisé'}</small></div><button class="jouer" data-modcouper="${esc(m.id)}">✕ Débrancher du compte</button></div>`).join('') || '<span class="vide">Aucun module relié à ton compte.</span>'}</div>
     <div class="icRow" style="margin-top:6px"><button class="sec" data-modcreer="1">🔑 Relier un module</button></div>
     <p data-modcle hidden>Dans le moniteur série du module (115200 bauds), envoie cette ligne. Elle ne sera plus affichée : <br><code style="user-select:all;overflow-wrap:anywhere"></code></p>
+    <h3>🎮 Jeux du module (${d.voix.jeux.length})</h3>
+    <div class="liste">${d.voix.jeux.map(x => `<div class="rang"><div class="qui"><div><b>${esc(x.nom)}</b></div><small>${depuis(x.maj)} · version ${x.v} · ${x.lignes} lignes</small></div>
+      <button class="jouer" data-modouvrir="${esc(x.id)}" title="Ouvre une copie du jeu dans Créer">✏️ Ouvrir</button><button class="jouer" data-modoublier="${esc(x.id)}" title="Effacer ce jeu du compte">🗑</button></div>`).join('') || '<span class="vide">Tes prochains jeux dits au module arriveront ici, avec leur nom.</span>'}</div>
     <h3>Historique</h3>
     <div class="liste">${d.voix.liste.map(v => `<div class="rang"><div class="qui"><div><b>${esc(v.dit)}</b></div>
       <small>${hm(v.t)}${v.debut ? (v.modif ? ' · modification' : ' · nouveau jeu') : ''}${v.ms ? ` · ${Math.round(v.ms / 1000)} s` : ''}${v.lignes ? ` · ${v.lignes} lignes` : ''}${v.corrections ? ` · ${v.corrections} correction${v.corrections > 1 ? 's' : ''}` : ''}</small>
@@ -3876,7 +3879,9 @@ animGroupes.onclick = async e => {
       const p = animGroupes.querySelector('[data-modcle]'); p.querySelector('code').textContent = 'CLE ' + r.cle; p.hidden = false; return;
     }
     if (t.dataset.modcouper && confirm('Débrancher ce module de ton compte ? Il faudra une nouvelle clé pour le relier.')) return rendreAnim(await api('api/animateur/module', { action: 'couper', id: t.dataset.modcouper }, session));
-    if (t.dataset.modvider && confirm('Effacer tout l’historique du module voix ? Les jeux gardés ici seront perdus.')) return rendreAnim(await api('api/animateur/module', { action: 'vider' }, session));
+    if (t.dataset.modvider && confirm('Effacer tout l’historique du module voix ? Les jeux du module restent gardés.')) return rendreAnim(await api('api/animateur/module', { action: 'vider' }, session));
+    if (t.dataset.modouvrir) return jouerNiveau(await api('api/animateur/module', { action: 'ouvrir', id: t.dataset.modouvrir }, session));
+    if (t.dataset.modoublier && confirm('Effacer ce jeu de ton compte ? Il reste sur les consoles qui l’ont déjà.')) return rendreAnim(await api('api/animateur/module', { action: 'oublier', id: t.dataset.modoublier }, session));
     if (t.dataset.modjeu) return jouerNiveau(await api('api/animateur/module', { action: 'jeu', id: t.dataset.modjeu }, session));
     if (t.dataset.note) rendreAnim(await api('api/animateur/note', { id: t.dataset.note }, session));
     if (t.dataset.chargerjeu) return jouerNiveau(await api('api/animateur/jeu', { id: t.dataset.chargerjeu }, session));

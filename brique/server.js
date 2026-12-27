@@ -520,6 +520,15 @@ function voixDebut(m, b) {                              // une demande part a l'
   else { if (!v || v.debut || v.dit !== court(b.texte, 500)) v = voixNoter(m, b.texte); v.modif = !!court(b.script, 1); v.debut = Date.now(); }
   return v;
 }
+// db.voixJeux = les jeux du module, sous leur nom : la derniere version de chacun, gardee jusqu'a ce que l'admin l'efface. b.jeu = numero du jeu dans le module, b.nom = son nom.
+// ponytail: pas de plafond (un seul admin, ~10 Ko par jeu), une table a part si ca grossit
+function voixJeu(m, b, fin) {
+  if (!fin.script || !b.nom) return;
+  const jeux = db.voixJeux ||= [], ici = m.h.slice(0, 8), num = Math.floor(+b.jeu) || 0, modif = !!court(b.script, 1);   // sans programme de depart : toujours un jeu de plus, meme si le nom est deja pris
+  let x = modif && jeux.findLast(x => x.m === ici && x.num === num);
+  if (!x) jeux.push(x = { id: aleatoire(6), m: ici, num, email: m.email, cree: Date.now(), v: 0 });
+  Object.assign(x, { nom: court(b.nom, 30), script: fin.script, maj: Date.now(), v: x.v + 1 });
+}
 function voixFin(v, fin) {
   v.ms = Date.now() - v.debut; delete v.pb; delete v.resultat;
   if (fin.script) { v.script = fin.script; if (!v.corrections) v.explication = court(fin.explication, 600); }
@@ -527,6 +536,7 @@ function voixFin(v, fin) {
   sauver();
 }
 const espaceVoix = email => ({ modules: (db.modules || []).filter(m => m.email === email).map(m => ({ id: m.h.slice(0, 8), cree: m.cree, vu: m.vu })),
+  jeux: (db.voixJeux || []).filter(x => x.email === email).map(({ script, email, ...x }) => ({ ...x, lignes: script.split('\n').length })).sort((a, b) => b.maj - a.maj),
   liste: (db.voix || []).filter(v => v.email === email).map(({ script, email, ...v }) => ({ ...v, lignes: script ? script.split('\n').length : 0 })).reverse() });
 function clesQuota(req, b) {                             // [cle, max du jour] ; groupe '' = createurs libres : pas de plafond commun
   const j = joueurDe(b), a = !j && (animateurDe(req) || moduleDe(req)?.email);
@@ -1360,15 +1370,16 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
     const images = (Array.isArray(b.images) ? b.images : []).slice(0, 16).map((m, i) => `image ${i + 1} : ${String(m?.nom || 'image').replace(/[<>"]/g, '').slice(0, 20)}, ${+m?.l || 0} x ${+m?.h || 0} pixels, ${+m?.n || 1} image(s) d'animation`);
     const args = [b.texte.slice(0, 1500), typeof b.script === 'string' ? b.script : '', typeof b.erreur === 'string' ? b.erreur.slice(0, 600) : '', avant, b.auto === true, images];
     const suivi = module_ && voixDebut(module_, b);
+    if (module_ && b.nom && !args[1]) args[0] += `\nLe jeu s'appelle « ${court(b.nom, 30)} » : c'est le titre a afficher.`;
     const faire = MODELES[b.methode] ? (a, f) => methodeContexte(b.methode, a, f)   // essais devstral / sonnet, corrections d'erreur de la console comprises
       : b.methode === 'claude' && !b.auto ? methodeClaude : scriptVerifie;   // essai : la methode Claude (?methode=claude dans l'adresse de la page)
     if (b.flux) {                                     // flux : le texte de l'IA au fur et a mesure, puis "\0" + la reponse verifiee
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
       let fin; try { fin = await faire(args, d => res.write(d)); } catch (e) { console.error(e.message); fin = { erreur: 'L\'IA ne répond pas' + (MODELES[b.methode] ? ' (' + e.message.slice(0, 200) + ')' : '') }; }   // essais : la cause, pour regler
-      if (suivi) voixFin(suivi, fin);
+      if (suivi) { voixJeu(module_, b, fin); voixFin(suivi, fin); }
       return res.end('\0' + JSON.stringify({ ...fin, ...(fin.erreur ? { erreur: tr(fin.erreur) } : {}), modele: modeleScript(b) }));
     }
-    try { const fin = await faire(args); if (suivi) voixFin(suivi, fin); return repondre(res, 200, { ...fin, modele: modeleScript(b) }); }
+    try { const fin = await faire(args); if (suivi) { voixJeu(module_, b, fin); voixFin(suivi, fin); } return repondre(res, 200, { ...fin, modele: modeleScript(b) }); }
     catch (e) { console.error(e.message); if (suivi) voixFin(suivi, { erreur: 'L\'IA ne répond pas' }); return repondre(res, 502, { erreur: 'L\'IA ne répond pas' }); }
   }
   if (url === '/api/choix') {                         // bouton « 💡 Aide-moi » de Créer (tranche guidée) : un jeu cité ou le programme actuel -> 3 boutons
@@ -1469,7 +1480,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const r = await fetch('https://api.mistral.ai/v1/audio/transcriptions', { method: 'POST', signal: AbortSignal.timeout(30000), headers: { Authorization: 'Bearer ' + process.env.MISTRAL_API_KEY }, body: f });
       if (!r.ok) throw new Error('Voxtral ' + r.status + ' ' + (await r.text()).slice(0, 200));
       const j = await r.json(); compter(j.usage?.total_tokens);
-      const texte = String(j.text || '').trim(); if (module_ && texte) { voixNoter(module_, texte); sauver(); }
+      const texte = String(j.text || '').trim(); if (module_ && texte && !b.nom) { voixNoter(module_, texte); sauver(); }
       return repondre(res, 200, { texte });
     } catch (e) { console.error(e.message); return repondre(res, 502, { erreur: 'Je n\'ai pas réussi à t\'écouter : réessaie, ou écris.' }); }
   }
@@ -1578,6 +1589,8 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     if (url === '/api/animateur/module' && ADMINS.includes(email)) {   // module voix : creer / couper une cle, relire un jeu, effacer l'historique
       if (b.action === 'creer') { const cle = aleatoire(16); (db.modules ||= []).push({ h: empreinte(cle), email, cree: Date.now(), vu: 0 }); sauver(); return repondre(res, 200, { ...espaceAnimateur(email), cle }); }   // montree une seule fois
       if (b.action === 'jeu') { const v = (db.voix || []).find(v => v.id === b.id && v.email === email && v.script); return v ? repondre(res, 200, { titre: v.dit.slice(0, 30), pseudo: 'Module voix', code: '', niv: { script: v.script } }) : repondre(res, 404, { erreur: 'jeu introuvable' }); }
+      if (b.action === 'ouvrir') { const x = (db.voixJeux || []).find(x => x.id === b.id && x.email === email); return x ? repondre(res, 200, { titre: x.nom, pseudo: 'Module voix', code: '', niv: { script: x.script } }) : repondre(res, 404, { erreur: 'jeu introuvable' }); }
+      if (b.action === 'oublier') db.voixJeux = (db.voixJeux || []).filter(x => x.email !== email || x.id !== b.id);
       if (b.action === 'couper') db.modules = (db.modules || []).filter(m => m.email !== email || m.h.slice(0, 8) !== b.id);
       if (b.action === 'vider') db.voix = (db.voix || []).filter(v => v.email !== email);
       sauver(); return repondre(res, 200, espaceAnimateur(email));

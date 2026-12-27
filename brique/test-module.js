@@ -41,9 +41,17 @@ const appel = async (u, corps, tete = {}) => { const r = await fetch(B + u, { me
   l = (await voir()).liste; assert.equal(l.length, 3, 'même phrase redemandée : nouvelle ligne'); assert.equal(l[0].modif, true);
   assert.equal((await appel('/api/animateur/module', { action: 'jeu', id: l[0].id }, A)).niv.script, r.script);
   assert.ok((await appel('/api/animateur', null, A)).quotas.lignes.find(x => x.email === 'admin@test.fr').perso.j > 0, 'tokens comptés sur l\'admin');
+  assert.equal((await voir()).jeux.length, 0, 'sans nom : rien dans les jeux');
+  const avantNom = (await voir()).liste.length; await appel('/api/voix', { ...son, nom: true }, M); assert.equal((await voir()).liste.length, avantNom, 'dire le nom ne note pas de demande');
+  const jeu = (nom, num, script) => appel('/api/script', { texte: 'un chat', nom, jeu: num, script, flux: true }, M);
+  await jeu('Chat volant', 4, ''); await jeu('Chat volant', 4, r.script); await jeu('Chat volant', 5, '');
+  let g = (await voir()).jeux; assert.equal(g.length, 2, 'modifier = même jeu, nouveau jeu = un de plus même avec le même nom'); assert.deepEqual(g.map(x => x.v).sort(), [1, 2]); assert.equal(g[0].script, undefined);
+  const o = await appel('/api/animateur/module', { action: 'ouvrir', id: g[0].id }, A); assert.equal(o.titre, 'Chat volant'); assert.equal(o.niv.script, r.script);
+  assert.equal((await appel('/api/animateur/module', { action: 'ouvrir', id: g[0].id }, P)).niv, undefined, 'réservé à l\'admin');
+  assert.equal((await appel('/api/animateur/module', { action: 'oublier', id: g[0].id }, A)).voix.jeux.length, 1);
   for (let i = 0; i < 6; i++) await Promise.all(Array.from({ length: 10 }, () => appel('/api/voix', son, M)));
   assert.ok((await voir()).liste.length <= 60);
-  assert.equal((await appel('/api/animateur/module', { action: 'vider' }, A)).voix.liste.length, 0);
+  const vide = (await appel('/api/animateur/module', { action: 'vider' }, A)).voix; assert.equal(vide.liste.length, 0); assert.equal(vide.jeux.length, 1, 'les jeux restent');
   assert.equal((await appel('/api/animateur/module', { action: 'couper', id: h(cle).slice(0, 8) }, A)).voix.modules.length, 0);
   assert.equal((await appel('/api/voix', son, M)).st, 401, 'clé coupée');
   console.log('module voix : tout passe');

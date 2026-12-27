@@ -405,7 +405,7 @@ function quotasParMail() {
 }
 function espaceAnimateur(email) {
   const test = (process.env.STRIPE_SECRET_KEY || '').startsWith('sk_test') ? 'test/' : '';
-  return { email, quotas: ADMINS.includes(email) ? quotasParMail() : undefined, usage: ADMINS.includes(email) ? statsUsage() : undefined, visites: ADMINS.includes(email) ? Visites.resume(db.visites || {}, aujourdhui()) : undefined, notes: ADMINS.includes(email) ? (db.notes || []).slice().reverse() : undefined, actifs: ADMINS.includes(email) ? listeActifs() : undefined, aModerer: ADMINS.includes(email) ? db.niveaux.filter(n => n.attente === 'admin' && !n.masque).map(aVerifier) : undefined,   // createurs hors groupe : l'admin du site verifie
+  return { email, quotas: ADMINS.includes(email) ? quotasParMail() : undefined, usage: ADMINS.includes(email) ? statsUsage() : undefined, visites: ADMINS.includes(email) ? Visites.resume(db.visites || {}, aujourdhui()) : undefined, voix: ADMINS.includes(email) ? espaceVoix(email) : undefined, notes: ADMINS.includes(email) ? (db.notes || []).slice().reverse() : undefined, actifs: ADMINS.includes(email) ? listeActifs() : undefined, aModerer: ADMINS.includes(email) ? db.niveaux.filter(n => n.attente === 'admin' && !n.masque).map(aVerifier) : undefined,   // createurs hors groupe : l'admin du site verifie
     support: ADMINS.includes(email) ? Object.values(db.support || {}).filter(f => f.messages.length).map(f => ({ pseudo: f.pseudo, messages: f.messages.slice(-30), aRepondre: f.messages.at(-1).de === 'moi', t: f.messages.at(-1).t }))
       .sort((a, b) => b.aRepondre - a.aRepondre || b.t - a.t).slice(0, 50) : undefined,   // chat du support : celles qui attendent une reponse d'abord
     commandes: ADMINS.includes(email) ? db.commandes.filter(c => c.statut !== 'attente').sort((a, b) => b.cree - a.cree)   // admin boutique
@@ -501,8 +501,35 @@ function conso(k) {                                      // la ligne du compte, 
   if (c.jour !== jour) { c.jour = jour; c.j = 0; }
   return c;
 }
+// module voix (ESP-module-voix/) : relie au compte admin par une cle (en-tete X-Module) qui ne donne acces qu'a l'IA et a ce journal ; on n'en garde que l'empreinte.
+// db.voix = les 60 dernieres demandes : phrase, reponse de l'IA, programme, puis ce que la console en a fait. Le son n'est jamais garde.
+// ponytail: 60 programmes dans la base commune (~300 Ko), une table a part si on en veut plus
+function moduleDe(req) {
+  const c = req.headers['x-module'], m = c && (db.modules || []).find(m => m.h === empreinte(c));
+  return m && ADMINS.includes(m.email) ? m : null;
+}
+const voixDerniere = m => (db.voix || []).filter(v => v.m === m.h.slice(0, 8)).at(-1);
+function voixNoter(m, dit) {
+  const v = { id: aleatoire(6), t: Date.now(), m: m.h.slice(0, 8), email: m.email, dit: court(dit, 500), corrections: 0 };
+  (db.voix ||= []).push(v); if (db.voix.length > 60) db.voix.shift();
+  m.vu = v.t; return v;
+}
+function voixDebut(m, b) {                              // une demande part a l'IA : la phrase deja dictee, une nouvelle, ou la correction de la derniere
+  let v = voixDerniere(m);
+  if (b.auto && v) { v.corrections++; v.erreur = court(b.erreur, 600); }
+  else { if (!v || v.debut || v.dit !== court(b.texte, 500)) v = voixNoter(m, b.texte); v.modif = !!court(b.script, 1); v.debut = Date.now(); }
+  return v;
+}
+function voixFin(v, fin) {
+  v.ms = Date.now() - v.debut; delete v.pb; delete v.resultat;
+  if (fin.script) { v.script = fin.script; if (!v.corrections) v.explication = court(fin.explication, 600); }
+  else v.pb = court(fin.erreur || fin.refus, 300) || 'aucun programme';
+  sauver();
+}
+const espaceVoix = email => ({ modules: (db.modules || []).filter(m => m.email === email).map(m => ({ id: m.h.slice(0, 8), cree: m.cree, vu: m.vu })),
+  liste: (db.voix || []).filter(v => v.email === email).map(({ script, email, ...v }) => ({ ...v, lignes: script ? script.split('\n').length : 0 })).reverse() });
 function clesQuota(req, b) {                             // [cle, max du jour] ; groupe '' = createurs libres : pas de plafond commun
-  const j = joueurDe(b), a = !j && animateurDe(req);
+  const j = joueurDe(b), a = !j && (animateurDe(req) || moduleDe(req)?.email);
   if (j) return { j, cles: [['j:' + j.pseudo.toLowerCase(), QUOTA.joueur], ...(j.groupe ? [['g:' + j.groupe, QUOTA.groupe]] : [])] };
   return { a, cles: a ? [['a:' + a, QUOTA.animateur]] : [['ip:' + ipDe(req), QUOTA.essai]] };
 }
@@ -1145,7 +1172,45 @@ function lireEtabli(rel) {
 }
 const posteLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '');   // banc du moteur de bulles : jamais en ligne (Render : l'adresse du site n'est pas localhost)
 const origineEtabli = req => /^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claude\.com|claudeusercontent\.com)$/.test(req.headers.origin || '') ? req.headers.origin : '';   // l'Etabli (artifact) peut appeler le banc de bulles de ce poste ; aucune autre page web
+// Etabli, onglet Reseaux sociaux : les videos faites pour les reseaux (montage-tiktok/, instagram/) listees, epinglees, supprimees (deplacees dans reseaux-corbeille/). Ce poste seulement : jamais en ligne.
+const RESEAUX_JSON = path.join(__dirname, 'reseaux-videos.json'), RESEAUX_CORBEILLE = path.join(__dirname, 'reseaux-corbeille');
+const videoReseau = p => typeof p === 'string' && /^(montage-tiktok|instagram)\/[^/\\\x00]+\.mp4$/.test(p) ? path.join(__dirname, p) : null;
+const epinglesReseau = () => { try { return JSON.parse(fs.readFileSync(RESEAUX_JSON, 'utf8')).epingles.filter(p => typeof p === 'string'); } catch { return []; } };
+async function routeReseaux(req, res, url) {
+  const o = origineEtabli(req), cors = o ? { 'Access-Control-Allow-Origin': o, 'Vary': 'Origin' } : {};
+  if (req.headers.origin && !o && req.headers.origin !== 'http://' + req.headers.host) { res.writeHead(403); return res.end(); }   // aucune autre page web que l'Etabli (ni CSRF depuis un site tiers)
+  const json = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', ...cors }); res.end(JSON.stringify(obj)); };
+  if (req.method === 'OPTIONS') { res.writeHead(o ? 204 : 403, o ? { ...cors, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Private-Network': 'true' } : {}); return res.end(); }
+  const q = new URLSearchParams(req.url.split('?')[1] || '');
+  if (req.method === 'GET' && url === '/api/reseaux/videos') {
+    const ep = epinglesReseau(), liste = [];
+    for (const d of ['montage-tiktok', 'instagram']) for (const f of fs.existsSync(path.join(__dirname, d)) ? fs.readdirSync(path.join(__dirname, d)) : []) {
+      if (!/\.mp4$/i.test(f)) continue; const s = fs.statSync(path.join(__dirname, d, f)); liste.push({ p: d + '/' + f, taille: s.size, date: s.mtimeMs, epingle: ep.includes(d + '/' + f) });
+    }
+    return json(200, liste);
+  }
+  if (req.method === 'GET' && url === '/api/reseaux/fichier') {    // lecture par morceaux (Range) : indispensable pour la vignette et la barre de lecture
+    const f = videoReseau(q.get('p')); if (!f || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+    const t = fs.statSync(f).size, m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    let a = 0, b = t - 1; if (m && (m[1] || m[2])) { if (m[1]) { a = +m[1]; if (m[2]) b = Math.min(+m[2], t - 1); } else a = Math.max(0, t - +m[2]); }
+    if (a > b || a >= t) { res.writeHead(416, { 'Content-Range': 'bytes */' + t }); return res.end(); }
+    res.writeHead(m ? 206 : 200, { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1, ...m && { 'Content-Range': `bytes ${a}-${b}/${t}` }, 'Cache-Control': 'no-cache', ...cors });
+    return fs.createReadStream(f, { start: a, end: b }).pipe(res);
+  }
+  if (req.method === 'POST' && /^\/api\/reseaux\/(epingler|supprimer)$/.test(url)) {
+    if (!/^application\/json/.test(req.headers['content-type'] || '')) return json(415, { erreur: 'json attendu' });
+    let b; try { b = await lireJSON(req, 2048); } catch { return json(400, { erreur: 'requete illisible' }); }
+    const f = videoReseau(b.p); if (!f || !fs.existsSync(f)) return json(404, { erreur: 'video introuvable' });
+    let ep = epinglesReseau().filter(p => p !== b.p);
+    if (url.endsWith('/epingler')) { if (b.v) ep.push(b.p); }
+    else { fs.mkdirSync(RESEAUX_CORBEILLE, { recursive: true }); fs.renameSync(f, path.join(RESEAUX_CORBEILLE, b.p.replace('/', '__'))); }
+    fs.writeFileSync(RESEAUX_JSON, JSON.stringify({ epingles: ep }, null, 1));
+    return json(200, { ok: true });
+  }
+  return json(404, { erreur: 'introuvable' });
+}
 const serveur = http.createServer(async (req, res) => {
+  if (req.url.startsWith('/api/reseaux/') && posteLocal(req)) return routeReseaux(req, res, req.url.split('?')[0]);
   if (req.url.startsWith('/en/') && req.url.split('?')[0] !== '/en/' && !PAGES.some(p => p[1] && req.url.split('?')[0] === '/en/' + p[1])) req.url = req.url.slice(3);   // /en/images/x.jpg, /en/api/… : les adresses relatives de la page anglaise (/en/boutique) retombent sur les mêmes fichiers
   const url = req.url.split('?')[0];
   if (url === '/api/moteur-bulles' && req.method === 'OPTIONS' && posteLocal(req)) {   // preflight du navigateur (CORS + acces reseau prive)
@@ -1175,6 +1240,7 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
       res.writeHead(301, { Location: (autreDomaine ? PUBLIC_URL : '') + url.replace(/(.)\/+$/, '$1') + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '') }); return res.end();
     }
     const en = !!(mp && mp[1]);
+    compterVisite(req, url === '/index.html' ? '/' : url);
     let html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
     if (en) html = (pageEn[0] === html ? pageEn : pageEn = [html, En.traduire(html)])[1];
     html = pagePubliqueSeo(html, en, pg === true ? null : pg);
@@ -1213,7 +1279,6 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
     }
     const rel = (() => { try { return decodeURIComponent(url.slice(8)); } catch { return '\0'; } })() || 'index.html', buf = lireEtabli(rel);
     if (!buf) return repondre(res, 404, { erreur: 'introuvable' });
-    compterVisite(req, url === '/index.html' ? '/' : url);
     const ext = path.extname(rel).toLowerCase();
     res.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.be': 'text/plain; charset=utf-8' }[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'private, no-cache' : 'private, max-age=3600', 'X-Robots-Tag': 'noindex' });
     return res.end(buf);
@@ -1256,6 +1321,12 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
   if (req.method !== 'POST' || !url.startsWith('/api/')) return repondre(res, 404, { erreur: 'introuvable' });
   if (tropDeRequetes(ipDe(req))) return repondre(res, 429, { erreur: 'Doucement ! Réessaie dans une minute.' });
   let b; try { b = await lireJSON(req, url === '/api/voix' ? 2e6 : url === '/api/chantiers' ? 1e6 : 131072); } catch { return repondre(res, 400, { erreur: 'requête illisible' }); }   // voix : ~1 min de son en base64
+  const module_ = moduleDe(req);
+  if (req.headers['x-module'] && !module_) return repondre(res, 401, { erreur: 'Module plus relié au compte : refais une clé.' });
+  if (url === '/api/module/resultat') {               // le module voix dit ce que la console a fait du dernier jeu
+    const v = module_ && voixDerniere(module_); if (!v?.script || !['ok', 'plante', 'attente'].includes(b.resultat)) return repondre(res, 400, { erreur: 'rien à noter' });
+    v.resultat = b.resultat; if (b.erreur) v.erreur = court(b.erreur, 600); module_.vu = Date.now(); sauver(); return repondre(res, 200, { ok: true });
+  }
   const TEXTE_DE = { '/api/script': 'texte', '/api/ia': 'texte', '/api/choix': 'texte', '/api/quiz': 'sujet' };   // les routes IA : un compteur, et ce que l'enfant a ecrit
   if (url === '/api/evt') { const k = court(b.k, 40).replace(/[^\w:.-]/g, '_'); if (/^bulle:/.test(k)) trace(k); return repondre(res, 200, { ok: true }); }   // clic sur une bulle (la page ne l'envoie qu'ici)
   if (url in TEXTE_DE) trace(url.slice(5), court(b[TEXTE_DE[url]], 200)); else if (['/api/bulles', '/api/paroles', '/api/voix'].includes(url)) trace(url.slice(5) + (url === '/api/bulles' ? ':' + court(b.axe, 12) : ''));
@@ -1288,15 +1359,17 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
     const avant = (Array.isArray(b.avant) ? b.avant : []).filter(x => typeof x === 'string').slice(-6).map(x => x.slice(0, 300));
     const images = (Array.isArray(b.images) ? b.images : []).slice(0, 16).map((m, i) => `image ${i + 1} : ${String(m?.nom || 'image').replace(/[<>"]/g, '').slice(0, 20)}, ${+m?.l || 0} x ${+m?.h || 0} pixels, ${+m?.n || 1} image(s) d'animation`);
     const args = [b.texte.slice(0, 1500), typeof b.script === 'string' ? b.script : '', typeof b.erreur === 'string' ? b.erreur.slice(0, 600) : '', avant, b.auto === true, images];
+    const suivi = module_ && voixDebut(module_, b);
     const faire = MODELES[b.methode] ? (a, f) => methodeContexte(b.methode, a, f)   // essais devstral / sonnet, corrections d'erreur de la console comprises
       : b.methode === 'claude' && !b.auto ? methodeClaude : scriptVerifie;   // essai : la methode Claude (?methode=claude dans l'adresse de la page)
     if (b.flux) {                                     // flux : le texte de l'IA au fur et a mesure, puis "\0" + la reponse verifiee
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
       let fin; try { fin = await faire(args, d => res.write(d)); } catch (e) { console.error(e.message); fin = { erreur: 'L\'IA ne répond pas' + (MODELES[b.methode] ? ' (' + e.message.slice(0, 200) + ')' : '') }; }   // essais : la cause, pour regler
+      if (suivi) voixFin(suivi, fin);
       return res.end('\0' + JSON.stringify({ ...fin, ...(fin.erreur ? { erreur: tr(fin.erreur) } : {}), modele: modeleScript(b) }));
     }
-    try { return repondre(res, 200, { ...await faire(args), modele: modeleScript(b) }); }
-    catch (e) { console.error(e.message); return repondre(res, 502, { erreur: 'L\'IA ne répond pas' }); }
+    try { const fin = await faire(args); if (suivi) voixFin(suivi, fin); return repondre(res, 200, { ...fin, modele: modeleScript(b) }); }
+    catch (e) { console.error(e.message); if (suivi) voixFin(suivi, { erreur: 'L\'IA ne répond pas' }); return repondre(res, 502, { erreur: 'L\'IA ne répond pas' }); }
   }
   if (url === '/api/choix') {                         // bouton « 💡 Aide-moi » de Créer (tranche guidée) : un jeu cité ou le programme actuel -> 3 boutons
     if (!process.env.MISTRAL_API_KEY) return repondre(res, 503, { erreur: 'IA non configuree' });
@@ -1396,7 +1469,8 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const r = await fetch('https://api.mistral.ai/v1/audio/transcriptions', { method: 'POST', signal: AbortSignal.timeout(30000), headers: { Authorization: 'Bearer ' + process.env.MISTRAL_API_KEY }, body: f });
       if (!r.ok) throw new Error('Voxtral ' + r.status + ' ' + (await r.text()).slice(0, 200));
       const j = await r.json(); compter(j.usage?.total_tokens);
-      return repondre(res, 200, { texte: String(j.text || '').trim() });
+      const texte = String(j.text || '').trim(); if (module_ && texte) { voixNoter(module_, texte); sauver(); }
+      return repondre(res, 200, { texte });
     } catch (e) { console.error(e.message); return repondre(res, 502, { erreur: 'Je n\'ai pas réussi à t\'écouter : réessaie, ou écris.' }); }
   }
   if (url === '/api/quota') return repondre(res, 200, { ...etatQuota(req, b), modele: modeleScript(b) });   // jauge de tokens de la page
@@ -1500,6 +1574,13 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     }
     if (url === '/api/animateur/note' && ADMINS.includes(email)) {   // l'admin efface une note traitée
       db.notes = (db.notes || []).filter(n => n.id !== b.id); sauver(); return repondre(res, 200, espaceAnimateur(email));
+    }
+    if (url === '/api/animateur/module' && ADMINS.includes(email)) {   // module voix : creer / couper une cle, relire un jeu, effacer l'historique
+      if (b.action === 'creer') { const cle = aleatoire(16); (db.modules ||= []).push({ h: empreinte(cle), email, cree: Date.now(), vu: 0 }); sauver(); return repondre(res, 200, { ...espaceAnimateur(email), cle }); }   // montree une seule fois
+      if (b.action === 'jeu') { const v = (db.voix || []).find(v => v.id === b.id && v.email === email && v.script); return v ? repondre(res, 200, { titre: v.dit.slice(0, 30), pseudo: 'Module voix', code: '', niv: { script: v.script } }) : repondre(res, 404, { erreur: 'jeu introuvable' }); }
+      if (b.action === 'couper') db.modules = (db.modules || []).filter(m => m.email !== email || m.h.slice(0, 8) !== b.id);
+      if (b.action === 'vider') db.voix = (db.voix || []).filter(v => v.email !== email);
+      sauver(); return repondre(res, 200, espaceAnimateur(email));
     }
     if (url === '/api/animateur/idee') {              // suivi des idees : idee -> prevu -> fait, ou suppression
       const s = db.souhaits.find(s => s.id === b.id); if (!s) return repondre(res, 404, { erreur: 'idée introuvable' });

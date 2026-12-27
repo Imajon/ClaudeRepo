@@ -3780,8 +3780,21 @@ async function rendreAnim(donnees) {
     <h3>D'où ils viennent (30 jours)</h3><div class="chips">${topV(V.sources)}</div>
     <h3>Pages ouvertes en arrivant (30 jours)</h3><div class="chips">${topV(V.pages)}</div>
     <p class="aide">Une visite = une personne, une fois par jour. Sans cookie ; robots écartés. Une classe derrière la même connexion peut compter pour une seule visite.</p></section>` : '';
+  const etatVoix = v => v.pb ? '⚠️ ' + esc(v.pb) : !v.debut ? '🎙️ Dite, pas validée' : !v.lignes ? '⏳ L’IA n’a pas encore répondu'
+    : v.resultat === 'ok' ? '✅ Le jeu tourne sur la console' : v.resultat === 'plante' ? '💥 Le jeu plante sur la console' : v.resultat === 'attente' ? '📟 Jeu écrit, pas encore sur la console' : '📟 Jeu écrit, pas de nouvelles de la console';
+  const voix = d.voix ? `<section><h2>🎙️ Module voix (${d.voix.liste.length})</h2>
+    <p class="aide" style="margin-top:0">Ce que tu dis au module, ce que l’IA répond et ce que la console en fait. Les 60 dernières demandes sont gardées, jamais le son.</p>
+    <div class="liste">${d.voix.modules.map(m => `<div class="rang"><div class="qui"><div><b>Module ${esc(m.id)}</b></div><small>${m.vu ? 'dernière demande ' + depuis(m.vu) : 'pas encore utilisé'}</small></div><button class="jouer" data-modcouper="${esc(m.id)}">✕ Débrancher du compte</button></div>`).join('') || '<span class="vide">Aucun module relié à ton compte.</span>'}</div>
+    <div class="icRow" style="margin-top:6px"><button class="sec" data-modcreer="1">🔑 Relier un module</button></div>
+    <p data-modcle hidden>Dans le moniteur série du module (115200 bauds), envoie cette ligne. Elle ne sera plus affichée : <br><code style="user-select:all;overflow-wrap:anywhere"></code></p>
+    <h3>Historique</h3>
+    <div class="liste">${d.voix.liste.map(v => `<div class="rang"><div class="qui"><div><b>${esc(v.dit)}</b></div>
+      <small>${hm(v.t)}${v.debut ? (v.modif ? ' · modification' : ' · nouveau jeu') : ''}${v.ms ? ` · ${Math.round(v.ms / 1000)} s` : ''}${v.lignes ? ` · ${v.lignes} lignes` : ''}${v.corrections ? ` · ${v.corrections} correction${v.corrections > 1 ? 's' : ''}` : ''}</small>
+      <div>${etatVoix(v)}</div>${v.explication ? `<div><small>L’IA : ${esc(v.explication)}</small></div>` : ''}${v.erreur ? `<details><summary>Erreur de la console</summary><pre style="white-space:pre-wrap">${esc(v.erreur)}</pre></details>` : ''}</div>
+      ${v.lignes ? `<button class="jouer" data-modjeu="${esc(v.id)}" title="Ouvre une copie du jeu dans Créer">✏️ Ouvrir</button>` : ''}</div>`).join('') || '<span class="vide">Rien pour le moment.</span>'}</div>
+    ${d.voix.liste.length ? '<button class="sec" data-modvider="1" style="margin-top:6px">🗑 Effacer l’historique</button>' : ''}</section>` : '';
   animVerifs.innerHTML = aModerer;   // tout en haut : c'est ce qui attend l'admin
-  animGroupes.innerHTML = support + visites + notes + actifs + quotas + d.groupes.map(g => `<section>
+  animGroupes.innerHTML = support + voix + visites + notes + actifs + quotas + d.groupes.map(g => `<section>
     <h2><b>${esc(g.nom)}</b></h2>
     ${g.niveaux.some(n => n.attente && !n.masque) ? `<div class="verifs plein"><h3>⏳ À valider (${g.niveaux.filter(n => n.attente && !n.masque).length})</h3>${g.niveaux.filter(n => n.attente && !n.masque).sort((a, b) => b.cree - a.cree).map(carteVerif).join('')}</div>` : ''}
     <h3>🔑 Codes des enfants (${g.codes.length})</h3>
@@ -3810,7 +3823,7 @@ async function rendreAnim(donnees) {
     <div class="liste">${g.niveaux.filter(n => !n.attente || n.masque).sort((a, b) => b.cree - a.cree).map(n => `<div class="rang ${n.masque ? 'masque' : ''}"><div class="qui"><div><b>${esc(n.titre)}</b> <small>par ${esc(n.pseudo)}</small></div>
       <small>${depuis(n.cree)} · ${n.parties} partie${n.parties > 1 ? 's' : ''}${n.masque ? ' · masqué' : ''}</small></div>
       ${validerBtn(n)}<button class="jouer" data-masquer="${n.id}" data-etat="${n.masque ? 0 : 1}">${n.masque ? '👁 Remontrer' : '🚫 Masquer'}</button></div>`).join('') || '<span class="vide">Aucun niveau pour l\'instant.</span>'}</div>
-  </section>`).join('') || support + notes + actifs + quotas;
+  </section>`).join('') || support + voix + visites + notes + actifs + quotas;
   ongletsAnim();
   const enAttente = [...(d.aModerer || []), ...d.groupes.flatMap(g => g.niveaux)].filter(n => n.attente);
   for (const el of animGroupes.querySelectorAll('[data-apercu]')) {
@@ -3858,6 +3871,13 @@ animGroupes.onclick = async e => {
     if (t.dataset.nouveaucode) { e.preventDefault(); if (confirm('Changer le code du groupe ? L’ancien ne marchera plus.')) rendreAnim(await api('api/animateur/code', { code: t.dataset.nouveaucode }, session)); }
     if (t.dataset.agev) rendreAnim(await api('api/animateur/age', { code: t.closest('[data-age]').dataset.age, age: t.dataset.agev }, session));
     if (t.dataset.masquer) rendreAnim(await api('api/animateur/masquer', { id: t.dataset.masquer, masque: t.dataset.etat === '1' }, session));
+    if (t.dataset.modcreer) {
+      const r = await api('api/animateur/module', { action: 'creer' }, session); await rendreAnim(r);
+      const p = animGroupes.querySelector('[data-modcle]'); p.querySelector('code').textContent = 'CLE ' + r.cle; p.hidden = false; return;
+    }
+    if (t.dataset.modcouper && confirm('Débrancher ce module de ton compte ? Il faudra une nouvelle clé pour le relier.')) return rendreAnim(await api('api/animateur/module', { action: 'couper', id: t.dataset.modcouper }, session));
+    if (t.dataset.modvider && confirm('Effacer tout l’historique du module voix ? Les jeux gardés ici seront perdus.')) return rendreAnim(await api('api/animateur/module', { action: 'vider' }, session));
+    if (t.dataset.modjeu) return jouerNiveau(await api('api/animateur/module', { action: 'jeu', id: t.dataset.modjeu }, session));
     if (t.dataset.note) rendreAnim(await api('api/animateur/note', { id: t.dataset.note }, session));
     if (t.dataset.chargerjeu) return jouerNiveau(await api('api/animateur/jeu', { id: t.dataset.chargerjeu }, session));
     if (t.dataset.valider) rendreAnim(await api('api/animateur/valider', { id: t.dataset.valider }, session));

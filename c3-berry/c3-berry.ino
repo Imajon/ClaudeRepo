@@ -25,7 +25,7 @@
 #include "jeu_commun.h"                          // JEU_COMMUN : le jeu commun Brique, de base dans Jouer (genere par publier.py depuis ../brique/jeu-commun.be)
 
 #define GC_RATE 130                              // le ramasse-miettes de Berry passe quand l'usage a grandi de 30 % (200 = doubler : creux du tas = 2 x la memoire vivante) ; plus bas = plus de pauses
-#define BERRY_VERSION "b13"                  // la page Brique la demande ("VERSION") ; a incrementer a chaque firmware publie
+#define BERRY_VERSION "b14"                  // la page Brique la demande ("VERSION") ; a incrementer a chaque firmware publie
 #if CONFIG_IDF_TARGET_ESP32                      // depannage : C3 grille remplace par un ESP32-WROOM (DevKit) relie par fils, voir ../brique/notice-remplacement-wroom.html ; compiler-wroom.bat
 #define TFT_SCLK 14
 #define TFT_MOSI 13

@@ -29,8 +29,20 @@ bvalue* be_incrtop(bvm *vm);
   #define be_setjmp(env)        __builtin_setjmp(env)
   #define be_longjmp(env, v)    __builtin_longjmp(env, v)
 #else
+  #if defined(ESP_PLATFORM) && defined(__riscv)
+    /* Bricode, ESP32-C3 : le longjmp de la ROM declenche parfois a tort la protection de pile (console redemarree sur une erreur de jeu).
+       Protection et interruptions coupees le temps du saut, remises a l'arrivee. Essai : jeux/test-erreurs.be. */
+    #include "hal/assist_debug_ll.h"
+    static inline int be_atterri(void) {
+        assist_debug_ll_sp_spill_interrupt_clear(0); assist_debug_ll_sp_spill_monitor_enable(0);
+        __asm__ volatile("csrsi mstatus, 8"); return 1;
+    }
+    #define be_setjmp(env)      (setjmp(env) ? be_atterri() : 0)
+    #define be_longjmp(env, v)  do { __asm__ volatile("csrci mstatus, 8"); assist_debug_ll_sp_spill_monitor_disable(0); longjmp(env, v); } while (0)
+  #else
   #define be_setjmp(env)        setjmp(env)
   #define be_longjmp(env, v)    longjmp(env, v)
+  #endif
 #endif
 
 typedef jmp_buf bjmpbuf;

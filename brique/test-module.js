@@ -48,6 +48,11 @@ const appel = async (u, corps, tete = {}) => { const r = await fetch(B + u, { me
   let g = (await voir()).jeux; assert.equal(g.length, 2, 'modifier = même jeu, nouveau jeu = un de plus même avec le même nom'); assert.deepEqual(g.map(x => x.v).sort(), [1, 2]); assert.equal(g[0].script, undefined);
   const o = await appel('/api/animateur/module', { action: 'ouvrir', id: g[0].id }, A); assert.equal(o.titre, 'Chat volant'); assert.equal(o.niv.script, r.script);
   assert.equal((await appel('/api/animateur/module', { action: 'ouvrir', id: g[0].id }, P)).niv, undefined, 'réservé à l\'admin');
+  const lm = await appel('/api/module/jeux', {}, M); assert.deepEqual(lm.jeux.map(x => x.nom), ['Chat volant', 'Chat volant']); assert.equal(lm.jeux[0].script, undefined);
+  assert.equal((await appel('/api/module/jeux', { id: g[1].id }, M)).script, r.script); assert.equal((await appel('/api/module/jeux', { id: 'zz' }, M)).st, 404);
+  assert.equal((await appel('/api/module/jeux', {})).st, 401, 'sans clé'); assert.equal((await appel('/api/module/jeux', {}, A)).st, 401, 'réservé au module');
+  const v0 = g[1].v, rep = await appel('/api/script', { texte: 'plus vite', nom: 'Chat volant', jeu: 99, id: g[1].id, script: r.script, flux: true }, M);
+  assert.equal(rep.jeuId, g[1].id, 'jeu repris puis modifié : le même'); g = (await voir()).jeux; assert.equal(g.length, 2); assert.equal(g[0].id, rep.jeuId); assert.equal(g[0].v, v0 + 1);
   assert.equal((await appel('/api/animateur/module', { action: 'oublier', id: g[0].id }, A)).voix.jeux.length, 1);
   for (let i = 0; i < 6; i++) await Promise.all(Array.from({ length: 10 }, () => appel('/api/voix', son, M)));
   assert.ok((await voir()).liste.length <= 60);

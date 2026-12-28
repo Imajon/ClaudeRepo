@@ -1967,6 +1967,8 @@
   "Dans le moniteur série du module (115200 bauds), envoie cette ligne. Elle ne sera plus affichée : <br>{1}</code>": "In the module serial monitor (115200 baud), send this line. It will not be shown again: <br>{1}</code>",
   "Débrancher ce module de ton compte ? Il faudra une nouvelle clé pour le relier.": "Unlink this module from your account? You will need a new key to link it again.",
   "Effacer tout l’historique du module voix ? Les jeux du module restent gardés.": "Clear the whole voice module history? The module’s games are kept.",
+  "Relie d’abord le module à ton compte.": "Link the module to your account first.",
+  "Ce jeu n’est plus sur ton compte.": "This game is no longer on your account.",
   "Effacer ce jeu du compte": "Delete this game from the account",
   "{1}Tes prochains jeux dits au module arriveront ici, avec leur nom.</span>": "{1}The next games you tell the module will show up here, with their name.</span>",
   "🎮 Jeux du module ({1})": "🎮 Module games ({1})",

@@ -501,7 +501,7 @@ function conso(k) {                                      // la ligne du compte, 
   if (c.jour !== jour) { c.jour = jour; c.j = 0; }
   return c;
 }
-// module voix (ESP-module-voix/) : relie au compte admin par une cle (en-tete X-Module) qui ne donne acces qu'a l'IA et a ce journal ; on n'en garde que l'empreinte.
+// module voix (ESP-module-voix/) : relie au compte admin par une cle (en-tete X-Module) qui ne donne acces qu'a l'IA, a ce journal et aux jeux du module (les relire) ; on n'en garde que l'empreinte.
 // db.voix = les 60 dernieres demandes : phrase, reponse de l'IA, programme, puis ce que la console en a fait. Le son n'est jamais garde.
 // ponytail: 60 programmes dans la base commune (~300 Ko), une table a part si on en veut plus
 function moduleDe(req) {
@@ -520,14 +520,14 @@ function voixDebut(m, b) {                              // une demande part a l'
   else { if (!v || v.debut || v.dit !== court(b.texte, 500)) v = voixNoter(m, b.texte); v.modif = !!court(b.script, 1); v.debut = Date.now(); }
   return v;
 }
-// db.voixJeux = les jeux du module, sous leur nom : la derniere version de chacun, gardee jusqu'a ce que l'admin l'efface. b.jeu = numero du jeu dans le module, b.nom = son nom.
+// db.voixJeux = les jeux du module, sous leur nom : la derniere version de chacun, gardee jusqu'a ce que l'admin l'efface. b.id = le jeu modifie (rendu avec le programme), b.jeu = son numero dans le module (modules d'avant b.id), b.nom = son nom.
 // ponytail: pas de plafond (un seul admin, ~10 Ko par jeu), une table a part si ca grossit
 function voixJeu(m, b, fin) {
   if (!fin.script || !b.nom) return;
   const jeux = db.voixJeux ||= [], ici = m.h.slice(0, 8), num = Math.floor(+b.jeu) || 0, modif = !!court(b.script, 1);   // sans programme de depart : toujours un jeu de plus, meme si le nom est deja pris
-  let x = modif && jeux.findLast(x => x.m === ici && x.num === num);
+  let x = modif && (b.id ? jeux.find(x => x.id === b.id && x.email === m.email) : jeux.findLast(x => x.m === ici && x.num === num));
   if (!x) jeux.push(x = { id: aleatoire(6), m: ici, num, email: m.email, cree: Date.now(), v: 0 });
-  Object.assign(x, { nom: court(b.nom, 30), script: fin.script, maj: Date.now(), v: x.v + 1 });
+  Object.assign(x, { nom: court(b.nom, 30), script: fin.script, maj: Date.now(), v: x.v + 1 }); fin.jeuId = x.id;
 }
 function voixFin(v, fin) {
   v.ms = Date.now() - v.debut; delete v.pb; delete v.resultat;
@@ -1333,6 +1333,12 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
   let b; try { b = await lireJSON(req, url === '/api/voix' ? 2e6 : url === '/api/chantiers' ? 1e6 : 131072); } catch { return repondre(res, 400, { erreur: 'requête illisible' }); }   // voix : ~1 min de son en base64
   const module_ = moduleDe(req);
   if (req.headers['x-module'] && !module_) return repondre(res, 401, { erreur: 'Module plus relié au compte : refais une clé.' });
+  if (url === '/api/module/jeux') {                   // le module reprend un jeu du compte : la liste (40 derniers), ou avec id le programme
+    if (!module_) return repondre(res, 401, { erreur: 'Relie d’abord le module à ton compte.' });
+    const jeux = (db.voixJeux || []).filter(x => x.email === module_.email).sort((a, b) => b.maj - a.maj); module_.vu = Date.now();
+    if (!b.id) return repondre(res, 200, { jeux: jeux.slice(0, 40).map(x => ({ id: x.id, nom: x.nom })) });
+    const x = jeux.find(x => x.id === b.id); return x ? repondre(res, 200, { id: x.id, nom: x.nom, script: x.script }) : repondre(res, 404, { erreur: 'Ce jeu n’est plus sur ton compte.' });
+  }
   if (url === '/api/module/resultat') {               // le module voix dit ce que la console a fait du dernier jeu
     const v = module_ && voixDerniere(module_); if (!v?.script || !['ok', 'plante', 'attente'].includes(b.resultat)) return repondre(res, 400, { erreur: 'rien à noter' });
     v.resultat = b.resultat; if (b.erreur) v.erreur = court(b.erreur, 600); module_.vu = Date.now(); sauver(); return repondre(res, 200, { ok: true });

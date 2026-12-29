@@ -750,10 +750,13 @@ async function iaScript(texte, script, erreur, avant, auto, test, surMorceau, im
     demandes_precedentes: avant, ...(points?.length ? { points_a_faire: points } : {}), images_du_jeu: images?.length ? images : '(aucune : le jeu dessine avec rect, disque...)', demande: texte + (cite ? CADRE_JEU_CITE : '') }, auto ? 'codestral-latest' : process.env.MISTRAL_MODEL_SCRIPT || MODELE_IA, 180000, surMorceau, true, auto ? 0.2 : chaud ?? 0.4));   // ecriture plus libre (0.4), correction d'erreur precise (0.2)
   return finScript(r);
 }
+const SCRIPT_MAX = 35000;                              // caracteres d'un programme : 45 000 se charge sur la console, 50 000 non (28/12) ; marge pour les images et la radio ; meme valeur dans la page (majIAScript)
+const erreurIA = (e, cause) => e.clair ? e.message : 'L\'IA ne répond pas' + (cause ? ' (' + e.message.slice(0, 200) + ')' : '');   // clair : message ecrit pour l'enfant
 function finScript(r) {                                 // reponse decoupee -> programme nettoye + textes pour l'enfant (iaScript et methode Claude)
   const t = v => typeof v === 'string' ? v.trim() : '';
   let nouveau = t(r.script);
-  if (nouveau.length < 20 || nouveau.length > 30000) throw new Error('programme vide ou trop long');
+  if (nouveau.length < 20) throw new Error('programme vide');
+  if (nouveau.length > SCRIPT_MAX) throw Object.assign(new Error('Avec ce changement, ton jeu serait trop long : je n\'ai rien changé. Demande un ajout plus petit, ou enlève une partie dont tu ne te sers plus.'), { clair: true });
   nouveau = Reparer.texte(nouveau);                      // oublis frequents de l'IA (import math, and/or, max sans math., for ... step) corriges sans la rappeler
   if (GROS_MOTS.test(nouveau) || GROS_MOTS.test(t(r.explication))) return { refus: tr('Je ne peux pas mettre ça dans un jeu.') };
   return { script: nouveau, explication: t(r.explication).slice(0, 400), limite: t(r.limite).slice(0, 300), question: t(r.question).slice(0, 200), astuce: t(r.astuce).slice(0, 300) };
@@ -1370,7 +1373,7 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
   if (url === '/api/script') {                        // mode script : la demande, le programme actuel, ce que la console a dit -> nouveau programme
     if (!process.env[b.methode === 'sonnet' ? 'ANTHROPIC_API_KEY' : 'MISTRAL_API_KEY']) return repondre(res, 503, { erreur: 'IA non configuree' });
     if (typeof b.texte !== 'string' || !b.texte.trim()) return repondre(res, 400, { erreur: 'demande vide' });
-    if (typeof b.script === 'string' && b.script.length > 30000) return repondre(res, 400, { erreur: 'Ton programme est trop long pour que l\'IA le lise en entier : enlève des parties dont tu ne te sers plus, ou commence un nouveau jeu.' });   // le couper casserait le jeu sans prévenir
+    if (typeof b.script === 'string' && b.script.length > SCRIPT_MAX) return repondre(res, 400, { erreur: 'Ton programme est trop long pour que l\'IA le lise en entier : enlève des parties dont tu ne te sers plus, ou commence un nouveau jeu.' });   // le couper casserait le jeu sans prévenir
     const pas = quotaIA(req, b); if (pas) return repondre(res, 429, { erreur: pas });
     const avant = (Array.isArray(b.avant) ? b.avant : []).filter(x => typeof x === 'string').slice(-6).map(x => x.slice(0, 300));
     const images = (Array.isArray(b.images) ? b.images : []).slice(0, 16).map((m, i) => `image ${i + 1} : ${String(m?.nom || 'image').replace(/[<>"]/g, '').slice(0, 20)}, ${+m?.l || 0} x ${+m?.h || 0} pixels, ${+m?.n || 1} image(s) d'animation`);
@@ -1381,16 +1384,16 @@ Sitemap: ${PUBLIC_URL}/sitemap.xml
       : b.methode === 'claude' && !b.auto ? methodeClaude : scriptVerifie;   // essai : la methode Claude (?methode=claude dans l'adresse de la page)
     if (b.flux) {                                     // flux : le texte de l'IA au fur et a mesure, puis "\0" + la reponse verifiee
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
-      let fin; try { fin = await faire(args, d => res.write(d)); } catch (e) { console.error(e.message); fin = { erreur: 'L\'IA ne répond pas' + (MODELES[b.methode] ? ' (' + e.message.slice(0, 200) + ')' : '') }; }   // essais : la cause, pour regler
+      let fin; try { fin = await faire(args, d => res.write(d)); } catch (e) { console.error(e.message); fin = { erreur: erreurIA(e, MODELES[b.methode]) }; }   // essais : la cause, pour regler
       if (suivi) { voixJeu(module_, b, fin); voixFin(suivi, fin); }
       return res.end('\0' + JSON.stringify({ ...fin, ...(fin.erreur ? { erreur: tr(fin.erreur) } : {}), modele: modeleScript(b) }));
     }
     try { const fin = await faire(args); if (suivi) { voixJeu(module_, b, fin); voixFin(suivi, fin); } return repondre(res, 200, { ...fin, modele: modeleScript(b) }); }
-    catch (e) { console.error(e.message); if (suivi) voixFin(suivi, { erreur: 'L\'IA ne répond pas' }); return repondre(res, 502, { erreur: 'L\'IA ne répond pas' }); }
+    catch (e) { console.error(e.message); const erreur = erreurIA(e); if (suivi) voixFin(suivi, { erreur }); return repondre(res, 502, { erreur }); }
   }
   if (url === '/api/choix') {                         // bouton « 💡 Aide-moi » de Créer (tranche guidée) : un jeu cité ou le programme actuel -> 3 boutons
     if (!process.env.MISTRAL_API_KEY) return repondre(res, 503, { erreur: 'IA non configuree' });
-    const texte = typeof b.texte === 'string' ? b.texte.trim().slice(0, 300) : '', script = typeof b.script === 'string' && b.script.length <= 30000 ? b.script.trim() : '';
+    const texte = typeof b.texte === 'string' ? b.texte.trim().slice(0, 300) : '', script = typeof b.script === 'string' && b.script.length <= SCRIPT_MAX ? b.script.trim() : '';
     if (!texte && !script) return repondre(res, 400, { erreur: 'demande vide' });
     const pas = quotaIA(req, b); if (pas) return repondre(res, 429, { erreur: pas });
     try { return repondre(res, 200, await choixAide(texte, script)); }
@@ -1830,7 +1833,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
   if (url === '/api/niveaux') {                       // publier un jeu (commun=false) ou ajouter un niveau au jeu commun (commun=true)
     const titre = String(b.titre || '').replace(/[<>]/g, '').trim().slice(0, 30) || 'Sans titre';
     if (typeof b.script === 'string') {               // mode script : le programme Berry tel quel
-      if (!b.script.trim() || b.script.length > 30000) return repondre(res, 400, { erreur: 'programme vide ou trop long' });
+      if (!b.script.trim() || b.script.length > SCRIPT_MAX) return repondre(res, 400, { erreur: 'programme vide ou trop long' });
       const images = imagesValides(b.images); if (!images) return repondre(res, 400, { erreur: 'images invalides ou trop lourdes' });
       if (b.apercu && !apercuValide(b.apercu)) return repondre(res, 400, { erreur: 'image d\'aperçu invalide ou trop lourde' });
       const apercu = b.apercu || '', g = db.groupes.find(g => g.code === j.groupe);

@@ -78,23 +78,21 @@ h3{margin:14px 0 6px;font-size:14px;color:var(--mute);font-weight:600}
 /* ----- accueil communauté ----- */
 .commu{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding:16px;max-width:1400px;margin:0 auto}
 .commu>section{grid-column:span 4;min-width:0}
-.commu .c-stats,.commu .c-hero,.commu .c-recap{grid-column:1/-1}
+.commu .c-stats,.commu .c-hero{grid-column:1/-1}
 .commu>section{scroll-margin-top:72px}
-.c-recap [data-aller=nouvSec]{--ph:var(--acc)}
-.c-recap{display:flex;flex-wrap:wrap;gap:10px}
-.commu>.c-phare{--ph:var(--acc);grid-column:1/-1;border-top:8px solid var(--ph)}.commu>.c-phare.commun,.c-recap .commun{--ph:var(--hot)}   /* les deux parties phares : jeux complets (vert) et jeu commun (orange), chacune sa couleur, reprise dans le sommaire */
-.c-phare h2{font-size:clamp(24px,3.4vw,36px);line-height:1.15}.c-phare .ref{display:inline-block;margin-bottom:8px;padding:5px 10px;border-radius:999px;background:var(--ph);color:var(--bg)}.c-phare>.aide{margin:0 0 14px;max-width:80ch}
-.c-phare .cartes{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.c-phare .carte{border:2px solid transparent}.c-phare .carte:hover{border-color:var(--ph)}
+.commu>.page-hero{padding:8px 0 0}.commu .sh-titre{margin:0;font-size:clamp(24px,4vw,40px)}
+.commu>.c-phare{--ph:var(--acc);grid-column:span 6;display:flex;flex-direction:column;align-items:flex-start;border:3px solid var(--ph);border-top-width:10px}.commu>.c-phare.commun{--ph:var(--hot)}   /* jeux complets (vert) et jeu commun (orange), même taille, visibles en même temps */
+.c-phare h2{margin:8px 0 6px;font-size:clamp(22px,2.6vw,32px);line-height:1.15}.c-phare h2::before{display:none!important}.c-phare .nb{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--ph);color:var(--bg);font:700 .75em/1.4 var(--mono);vertical-align:2px}
+.c-phare .ref{padding:5px 10px;border-radius:999px;background:var(--ph);color:var(--bg)}.c-phare>.aide{margin:0 0 12px;min-height:3em}
+.ph-act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.ph-act button{margin:0;padding:10px 16px;font-size:16px;width:auto;flex:0 1 auto}.c-phare .bts{display:flex;flex-wrap:wrap;gap:4px}.c-phare .bts button{flex:1 1 auto;margin:0;padding:6px 4px;font-size:13px;white-space:nowrap}.c-phare.commun .big{background:var(--ph);color:var(--bg)}.c-phare .envoi{margin:0 0 8px;min-height:0}
+.c-phare .cartes{width:100%}.c-phare:not(.tout) .carte:nth-child(n+7){display:none}.voirtout{align-self:center;margin:14px 0 0}.c-phare:not(:has(.carte:nth-child(7))) .voirtout{display:none}
+.c-phare .cartes{grid-template-columns:repeat(3,minmax(0,1fr))}.c-phare .carte{border:2px solid transparent}.c-phare .carte:hover{border-color:var(--ph)}
 #commun .vig{position:relative}#commun .carte.joueur{border-color:var(--ph)}#commun .num{position:absolute;left:6px;top:6px;min-width:24px;padding:5px 7px;border-radius:8px;background:var(--ph);color:var(--bg);font:700 20px/1 var(--mono);text-align:center}   /* un niveau = une carte, son numéro bien visible ; ceux des joueurs sont encadrés */
 .c-phare .vig{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:rgba(0,0,0,.25)}
 .commu #nouvSec .vig .mini{max-width:100%;max-height:100%}#commun .vig .mini{width:100%;height:100%;object-fit:cover;object-position:bottom}
-.c-recap button{flex:1 1 auto;font:inherit;font-size:15px;border:0;border-radius:12px;padding:8px 14px;background:var(--soft);color:var(--txt);box-shadow:var(--glow);cursor:pointer;text-align:left}
-.c-recap button:hover{outline:2px solid var(--acc)}
-.c-recap .gros{border-top:5px solid var(--ph,var(--line));flex:1 1 220px;display:flex;flex-direction:column;gap:2px;padding:12px 16px}
-.c-recap .gros i{font:700 30px/1.1 var(--mono);font-style:normal;color:var(--acc2);text-shadow:var(--brille)}
-.c-recap .gros small{color:var(--mute)}
 .commu #tendSec,.commu #ideesSec{grid-column:span 6}.commu .c-defi,.commu #exSec{grid-column:1/-1}
 @media (max-width:1000px){.commu>section,.commu #tendSec,.commu #ideesSec{grid-column:1/-1}}
+@media (max-width:800px){.commu>.c-phare{grid-column:1/-1}.c-phare>.aide{min-height:0}}@media (max-width:600px){.c-phare .cartes{grid-template-columns:repeat(2,minmax(0,1fr))}.c-phare:not(.tout) .carte:nth-child(n+5){display:none}}
 .commu .c-intro{grid-column:1/-1}
 .intro-titre{margin:6px 0 16px;font-size:clamp(26px,4vw,40px);font-weight:800;line-height:1.1}
 .etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;position:relative}
@@ -960,29 +958,26 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== COMMUNAUTÉ : créations, classement, joueurs ===== -->
-<main id="commu" class="commu hide" data-version="1.10">
-  <div class="sh-hero page-hero">
-    <p class="sh-sur">Communauté · jeux, parties, classement</p>
-    <h2 class="sh-titre">Ici tu crées,<br>tu partages, tu découvres.</h2>
-  </div>
-  <!-- sommaire : chaque partie de la page en bref, un clic y descend -->
-  <nav id="recap" class="c-recap" aria-label="Sommaire de la Communauté">
-    <button class="gros" data-aller="nouvSec"><b>🎮 Jeux de la communauté</b><i id="rJeux">–</i><small id="rJeuxDer">&nbsp;</small></button>
-    <button class="gros commun" data-aller="communSec"><b>🧱 Niveaux du jeu commun</b><i id="rNiv">–</i><small id="rNivDer">&nbsp;</small></button>
-    <button class="gros" data-aller="defiSec"><b>🎯 Défi</b><i id="rDefi">–</i><small>de la console explorée</small></button>
-  </nav>
-  <!-- les deux parties phares, tout de suite sous le sommaire : les jeux complets, puis le jeu commun -->
+<main id="commu" class="commu hide" data-version="1.11">
+  <div class="sh-hero page-hero"><h2 class="sh-titre">Joue aux jeux des autres, ajoute le tien.</h2></div>
   <div id="chargeMsg" class="hide" role="status"></div>
-  <section id="nouvSec" class="c-phare"><div class="c-titre"><div><span class="ref">Des jeux complets</span><h2>🎮 Jeux de la communauté</h2></div><button id="cBrancher" class="sec">🔌 Connecter ma console</button></div><p class="aide">Chaque carte est un jeu entier, inventé par un joueur. Envoie-le sur ta console, ou change-le à ta façon.</p><div id="nouveaux" class="cartes"></div></section>
-  <!-- un seul jeu, un niveau par carte : l'autre couleur le distingue des jeux complets -->
-  <section id="communSec" class="c-phare commun"><div class="c-titre"><div><span class="ref">Un seul grand jeu, à plusieurs</span><h2>🧱 Le jeu commun</h2></div><button id="jcJouer" class="sec">🎮 Mettre le jeu entier à jour sur ma console</button></div><p class="aide">Un seul grand jeu de plateforme, déjà dans ta console : on grimpe jusqu'au drapeau, puis le niveau suivant, jusqu'au dernier. Chacun y ajoute un niveau signé de son pseudo : prends un niveau, change-le à ta façon et ajoute-le à la suite. Une personne de Bricode le regarde avant qu'il rejoigne le jeu.</p><div id="jcMsg" class="envoi" style="margin:0 0 8px"></div><div id="commun" class="cartes"></div></section>
+  <!-- les deux parties phares, côte à côte et tout en haut : les jeux complets (vert), le jeu commun (orange) ; les 6 plus récents, « Voir tout » montre le reste -->
+  <section id="nouvSec" class="c-phare">
+    <span class="ref">Des jeux complets</span><h2>🎮 Jeux de la communauté <span id="rJeux" class="nb">–</span></h2>
+    <p class="aide">Chaque carte est un jeu entier, inventé par un joueur. Envoie-le sur ta console, ou change-le à ta façon.</p>
+    <div class="ph-act"><button id="ctaCreer" class="big">✨ Créer mon jeu</button><button id="cBrancher" class="sec">🔌 Connecter ma console</button></div>
+    <div id="nouveaux" class="cartes"></div><button class="sec voirtout">Voir tout</button>
+  </section>
+  <section id="communSec" class="c-phare commun">
+    <span class="ref">Un seul grand jeu, à plusieurs</span><h2>🧱 Niveaux du jeu commun <span id="rNiv" class="nb">–</span></h2>
+    <p class="aide">Chaque carte est un niveau du même jeu, déjà dans ta console. Prends-en un, change-le, ajoute-le à la suite : une personne de Bricode le regarde avant.</p>
+    <div class="ph-act"><button id="jcJouer" class="big">🎮 Mettre le jeu entier sur ma console</button></div>
+    <div id="jcMsg" class="envoi"></div>
+    <div id="commun" class="cartes"></div><button class="sec voirtout">Voir tout</button>
+  </section>
   <section class="c-hero">
-    <div class="cta">
-      <button id="ctaCreer" class="big">✨ Créer mon jeu</button>
-      <button id="ctaCommun" class="big alt">🧱 Jouer au jeu commun</button>
-      <div class="icRow" style="margin:0;flex-basis:100%"><input id="codeIn" class="pseudo" maxlength="6" placeholder="Code d'un copain (ex. K7P2QX)" style="text-transform:uppercase"><button id="codeBtn" class="sec">📥 Récupérer</button></div>
-      <div id="codeMsg" class="envoi" style="margin:0;flex-basis:100%"></div>
-    </div>
+    <div class="icRow" style="margin:0"><input id="codeIn" class="pseudo" maxlength="6" placeholder="Code d'un copain (ex. K7P2QX)" style="text-transform:uppercase"><button id="codeBtn" class="sec">📥 Récupérer</button></div>
+    <div id="codeMsg" class="envoi" style="margin:0"></div>
   </section>
   <!-- les chiffres et qui joue en ce moment, sur toute la largeur -->
   <section class="c-stats">
@@ -3499,14 +3494,10 @@ async function rafraichir() {
   rendreCommun();
   rendreIdees(c.idees);
   rendreDefi(jeux);
-  const dernier = l => l.length ? 'dernier ' + new Date(Math.max(...l.map(n => n.cree))).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'aucun pour l\'instant';
-  const nivs = niv.filter(n => !n.base);
-  rJeux.textContent = jeux.length; rJeuxDer.textContent = dernier(jeux);
-  rNiv.textContent = nivs.length; rNivDer.textContent = dernier(nivs);
-  rDefi.textContent = defiPc.textContent;
+  rJeux.textContent = jeux.length; rNiv.textContent = niv.length;
   majPastille();
 }
-document.getElementById('recap').onclick = e => document.getElementById(e.target.closest('[data-aller]')?.dataset.aller)?.scrollIntoView({ behavior: 'smooth' });
+document.querySelectorAll('.voirtout').forEach(b => b.onclick = () => b.textContent = b.parentNode.classList.toggle('tout') ? 'Voir moins' : 'Voir tout');
 // ---------- Possibilités de la console : défi « % exploré » (communauté) : une case reste masquée tant qu'aucun jeu partagé ne l'explore ----------
 // [id, nom, description, mots qui la reconnaissent dans un titre ou une liste (sans accents), 1 = déjà dans la console]
 const POSS = [
@@ -3680,8 +3671,8 @@ function rendreCommun() {
   const pris = lire('brique-pris') || [];
   commun.innerHTML = jcNiveaux().map((n, i) => `<div class="carte${n.base ? '' : ' joueur'}"><div class="vig"><img class="mini" src="${vignette(jcRows(n))}" alt=""><span class="num" aria-hidden="true">${i + 1}</span></div>
     <div class="t">${n.titre}${Date.now() - (n.valide || n.cree) < 864e5 ? '<span class="neuf">NEUF</span>' : ''}</div>
-    <small class="r" style="color:var(--mute)">par <b>${esc(n.pseudo)}</b><br>${n.base ? 'niveau d\'origine de la console' : n.stats.parties ? `record ${(n.stats.record.t / 1000).toFixed(1)} s par ${esc(n.stats.record.pseudo)}` : 'jamais fini'}</small>
-    ${pris.includes(n.id) ? '<button class="jouer" disabled>✓ Pris</button>' : `<button class="jouer" data-prendre="${n.id}">📥 Prendre</button>`}</div>`).join('');
+    <small class="r" style="color:var(--mute)">par <b>${esc(n.pseudo)}</b><br>${n.base ? 'niveau d\'origine' : n.stats.parties ? `record ${(n.stats.record.t / 1000).toFixed(1)} s par ${esc(n.stats.record.pseudo)}` : 'jamais fini'}</small>
+    ${pris.includes(n.id) ? '<button class="jouer" disabled>✓ Pris</button>' : `<button class="jouer" data-prendre="${n.id}">📥 Prendre</button>`}</div>`).reverse().join('');   // le plus récent d'abord, comme les jeux : les niveaux des joueurs passent devant ceux d'origine
 }
 document.addEventListener('click', async e => {
   const id = e.target.dataset?.prendre; if (!id) return;
@@ -5173,7 +5164,7 @@ jcJouer.onclick = async () => {                          // « Mettre le jeu ent
     jcMsg.innerHTML = (await majCommun(script)) ? `<span style="color:var(--ok)">✓ Le jeu commun est à jour sur ta console : ${jcNiveaux().filter(jcJouable).length} niveaux.</span>` : '';   // un échec s'affiche déjà au centre (alerte)
   } catch { jcMsg.innerHTML = '<span style="color:var(--ko)">Le jeu commun ne se charge pas (serveur Bricode éteint ?).</span>'; }
 };
-ctaCommun.onclick = accCommun.onclick = async () => {   // le jeu entier, niveau après niveau, prêt à partir sur la console
+accCommun.onclick = async () => {   // le jeu entier, niveau après niveau, prêt à partir sur la console
   try { jouerCommun(await jcEntier()); } catch { voirNiveaux(); jcMsg.innerHTML = '<span style="color:var(--ko)">Le jeu commun ne se charge pas (serveur Bricode éteint ?).</span>'; }
 };
 accAjouter.onclick = voirNiveaux;

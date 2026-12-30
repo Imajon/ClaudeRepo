@@ -80,20 +80,21 @@ h3{margin:14px 0 6px;font-size:14px;color:var(--mute);font-weight:600}
 .commu>section{grid-column:span 4;min-width:0}
 .commu .c-stats,.commu .c-hero,.commu .c-recap{grid-column:1/-1}
 .commu>section{scroll-margin-top:72px}
+.c-recap [data-aller=nouvSec]{--ph:var(--acc)}
 .c-recap{display:flex;flex-wrap:wrap;gap:10px}
-.commu #nouvSec{grid-column:1/-1}.commu #nouvSec .cartes{max-height:none;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.commu #nouvSec .vig{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:rgba(0,0,0,.25)}
-.commu #nouvSec .vig .mini{max-width:100%;max-height:100%}
+.commu>.c-phare{--ph:var(--acc);grid-column:1/-1;border-top:8px solid var(--ph)}.commu>.c-phare.commun,.c-recap .commun{--ph:var(--hot)}   /* les deux parties phares : jeux complets (vert) et jeu commun (orange), chacune sa couleur, reprise dans le sommaire */
+.c-phare h2{font-size:clamp(24px,3.4vw,36px);line-height:1.15}.c-phare .ref{display:inline-block;margin-bottom:8px;padding:5px 10px;border-radius:999px;background:var(--ph);color:var(--bg)}.c-phare>.aide{margin:0 0 14px;max-width:80ch}
+.c-phare .cartes{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.c-phare .carte{border:2px solid transparent}.c-phare .carte:hover{border-color:var(--ph)}
+#commun .vig{position:relative}#commun .carte.joueur{border-color:var(--ph)}#commun .num{position:absolute;left:6px;top:6px;min-width:24px;padding:5px 7px;border-radius:8px;background:var(--ph);color:var(--bg);font:700 20px/1 var(--mono);text-align:center}   /* un niveau = une carte, son numéro bien visible ; ceux des joueurs sont encadrés */
+.c-phare .vig{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:rgba(0,0,0,.25)}
+.commu #nouvSec .vig .mini{max-width:100%;max-height:100%}#commun .vig .mini{width:100%;height:100%;object-fit:cover;object-position:bottom}
 .c-recap button{flex:1 1 auto;font:inherit;font-size:15px;border:0;border-radius:12px;padding:8px 14px;background:var(--soft);color:var(--txt);box-shadow:var(--glow);cursor:pointer;text-align:left}
 .c-recap button:hover{outline:2px solid var(--acc)}
-.c-recap .gros{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;padding:12px 16px}
+.c-recap .gros{border-top:5px solid var(--ph,var(--line));flex:1 1 220px;display:flex;flex-direction:column;gap:2px;padding:12px 16px}
 .c-recap .gros i{font:700 30px/1.1 var(--mono);font-style:normal;color:var(--acc2);text-shadow:var(--brille)}
 .c-recap .gros small{color:var(--mute)}
-.commu .c-class,.commu .c-new{grid-column:span 6}.commu .c-defi,.commu #exSec{grid-column:1/-1}           /* classement et nouveaux niveaux : même taille, même hauteur, se replient ensemble */
-.commu .c-class .liste,.commu .c-new .cartes{max-height:520px;overflow:auto}
-.commu #communSec{grid-column:span 8}.commu #communSec .liste{max-height:640px;overflow:auto}   /* le jeu commun : une grande place */
-.jc-vig{width:28px;height:54px;object-fit:cover;object-position:bottom;background:#283460;border-radius:4px}
-@media (max-width:1000px){.commu>section,.commu .c-class,.commu .c-new,.commu #communSec{grid-column:1/-1}}
+.commu #tendSec,.commu #ideesSec{grid-column:span 6}.commu .c-defi,.commu #exSec{grid-column:1/-1}
+@media (max-width:1000px){.commu>section,.commu #tendSec,.commu #ideesSec{grid-column:1/-1}}
 .commu .c-intro{grid-column:1/-1}
 .intro-titre{margin:6px 0 16px;font-size:clamp(26px,4vw,40px);font-weight:800;line-height:1.1}
 .etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;position:relative}
@@ -259,13 +260,10 @@ header:has(#commuNb:not(:empty)) #burger::after{content:"";position:absolute;top
 @media(max-width:700px){.verif,.verif:has(.verif-vue:empty){grid-template-columns:minmax(0,1fr)}.verif-actions{flex-direction:row}.verif-actions button{flex:1}}
 .avatar{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#160c33}
 header .compte{margin:0 0 0 auto;width:auto}header .compte summary{color:var(--txt)}
-.sc-console{display:flex;align-items:center;gap:16px}
-.sc-ecran{flex:1;min-width:0;max-width:560px;position:relative;container-type:inline-size}.sc-ecran img{display:block;width:100%;height:auto}
-#scEtat{position:absolute;left:24.3%;top:16.4%;width:49%;height:42.1%;margin:0;padding:0 2%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;font-size:5cqw;line-height:1.2;font-weight:700;color:#ff8a80}#scEtat.ok{color:#6ee7a0}   /* l'état s'affiche sur l'écran de la console de l'image */
+#scEtat{font-size:14px;color:var(--mute)}#scEtat.ok{color:var(--ok);font-weight:700}
 #scMsg:empty{display:none}
-.sc-cote{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sc-cote .sec{width:100%}#scBrancher.connecte{border-color:var(--ok);color:var(--ok);font-weight:700}
-.sc-cote #scBrancher,.sc-cote #scInstallBtn button{width:auto;padding:3px 8px;display:flex;align-items:center;justify-content:center}.sc-cote #scInstallBtn{align-self:flex-start}#scBrancher .prises{width:3.2em;height:1.35em;flex:none}#scInstallBtn svg{width:1.6em;height:1.6em;display:block}   /* boutons réduits à leur icône : le texte est dans l'infobulle (title) */
-@media (max-width:600px){.sc-console{flex-direction:column;align-items:stretch}}
+#scBrancher.connecte{border-color:var(--ok);color:var(--ok);font-weight:700}
+.sc-jeux #scBrancher,.sc-jeux #scInstallBtn button,.sc-jeux #scApercuBtn{width:auto;margin:0;padding:3px 8px;display:flex;align-items:center;justify-content:center}#scBrancher .prises{width:3.2em;height:1.35em;flex:none}#scInstallBtn svg,#scApercuBtn svg{width:1.6em;height:1.6em;display:block}   /* boutons réduits à leur icône : le texte est dans l'infobulle (title) */
 #vPanier b{margin-left:6px;padding:0 7px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}#vPanier b:empty{display:none}
 .sh-ajout{text-align:center;margin-top:18px}
 .compte{position:relative;flex:none}.compte summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}.compte summary::-webkit-details-marker{display:none}
@@ -350,14 +348,12 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .coque .apercu{position:absolute;left:265px;top:112px;width:320px;height:240px;max-width:none;max-height:none;border-radius:0;scrollbar-width:none}   /* niveau haut ou large : il défile dans l écran, sans barre (elle rognerait le 320 px) */
 .coque canvas{border:0;border-radius:0}
 @media (min-width:1101px) and (max-width:1650px){#atelier{grid-template-columns:340px minmax(0,1fr)}#atelier>section:last-of-type{grid-column:1/-1}}   /* la console d'abord : l'historique passe dessous */
-#vueScript{grid-template-columns:minmax(0,1fr) 440px}   /* créer : l'agent IA prend la place, la console reste à droite */
-@media (max-width:1100px){#vueScript{grid-template-columns:minmax(0,1fr)}}
+#vueScript{grid-template-columns:minmax(0,1fr)}   /* créer : l'agent IA prend toute la largeur, plus de colonne à droite */
 .sc-barre{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sc-barre .moi{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tok{white-space:nowrap;font-size:.85em}.tok meter{width:60px;vertical-align:middle}.sc-barre .moi b{color:var(--acc2)}
 .sc-barre .sec{padding:5px 10px;font-size:14px}
 #niveauScolaire{margin-left:0;padding:2px}#niveauScolaire button{padding:4px 10px;font-size:14px}#niveauScolaire button:disabled{cursor:default}
-#scChoix{margin-top:8px}#scChoix b{display:block;margin-bottom:6px}   /* aide en boutons (tranche guidée) : 3 propositions fabriquées par l'IA */
 #scBulles{margin-top:8px}#scBulles h4{margin:12px 0 6px;font-size:14px;color:var(--mute)}.bulles{display:flex;flex-wrap:wrap;gap:10px}   /* tranche 6-9 ans : de grosses bulles, un emoji pour ceux qui lisent peu */
 .bulle{border:3px solid var(--acc);background:var(--panel2);color:var(--txt);border-radius:999px;padding:10px 20px;font:inherit;font-size:20px;cursor:pointer;transition:transform .1s}.bulle:hover{transform:scale(1.06)}
 /* une couleur par étape (--h = sa teinte) : l'étape touchée, son cadre et ses bulles ont la même, pour voir d'où elles viennent */
@@ -381,31 +377,25 @@ textarea:focus{outline:none;border-color:var(--acc)}
 #scBulles .bZone.fondu .bulles .bulle{animation:bFondu .5s ease backwards;animation-delay:calc(var(--i,0) * .12s)}
 @media (prefers-reduced-motion:reduce){#scBulles .bZone.fondu .bulles .bulle{animation:none}}
 #scBulles.attend .bulles,#scBulles.attend .libre{pointer-events:none}#scBulles.attend .libre{opacity:.4}
-#vueScript.petits #scIA,#vueScript.petits .agent>p.aide,#vueScript.petits .hist .vide,#vueScript.petits .compris:empty{display:none}
-#vueScript.petits .agent-ligne textarea,#vueScript.petits #scAide,#vueScript.petits #scMicro,#vueScript.petits #scVoirCode{display:none}#vueScript.petits .agent-btns{width:auto}
+#vueScript.petits #scIA,#vueScript.petits .agent>p.aide,#vueScript.petits .hist .vide,#vueScript .compris:empty{display:none}
+#vueScript.petits .agent-saisie{display:none}
+#scMicro span{display:none}#vueScript.parle .agent-saisie{flex-wrap:wrap}#vueScript.parle .agent-saisie textarea{flex:1 1 100%;order:1}#vueScript.parle .agent-saisie textarea:placeholder-shown:not(:focus){display:none}   /* parlé : un gros micro ; le champ n'apparaît qu'avec le texte entendu, à relire ou corriger */
+#vueScript.parle .agent-icones{flex:1}#vueScript.parle #scMicro{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;height:76px;font-size:22px;font-weight:700;border-color:var(--acc);color:var(--acc)}#vueScript.parle #scMicro span{display:inline}#vueScript.parle #scMicro svg{width:38px;height:38px}#vueScript.parle #scVoirCode{height:76px}
 .sc-jeux{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-right:auto}.sc-jeux select{margin:0;width:auto;max-width:260px;padding:5px 8px;font-size:15px}
 #vueScript .agent>.theme{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:16px}
-#vueScript .agent>.niveau-coin{position:absolute;top:8px;right:50px;display:flex;align-items:center;gap:6px;color:var(--mute)}   /* le degré de liberté : dans le coin du cadre IA, à côté du mode sombre ; un seul mot « Mode » à droite du double bouton */
-#vueScript .agent>h2{padding-right:200px;min-height:34px}
-@media (max-width:600px){#vueScript .agent>h2{padding-right:0;margin-top:40px}}
+#vueScript .agent>.niveau-coin{position:absolute;top:8px;right:50px;display:flex;align-items:center;gap:6px;color:var(--mute)}   /* le degré de liberté : dans le coin du cadre IA, à côté du mode sombre */
+#vueScript .agent>h2{padding-right:430px;min-height:34px}
+@media (max-width:900px){#vueScript .agent>h2{padding-right:0;margin-top:40px}}@media (max-width:600px){#vueScript .agent>.niveau-coin{left:8px;right:48px}#niveauScolaire{flex:1}#niveauScolaire button{flex:1;padding:4px 2px;font-size:12px;white-space:nowrap}}
 .agent-ligne{display:flex;gap:10px;align-items:stretch}.agent-ligne textarea{flex:1;min-width:0;margin:0}
-.agent-btns{display:flex;flex-direction:column;gap:8px;width:190px;flex:none}
-.agent-suite{display:none}   /* petits : « Fabriquer » ➜ « Envoyer sur la console », deux boutons de même taille sur une seule ligne (même sur téléphone) */
-#vueScript.petits .agent-suite{display:contents}#vueScript.petits .agent-ligne{flex-direction:row;align-items:stretch}#vueScript.petits .agent-btns .big,#vueScript.petits .agent-suite .big,#vueScript.petits .agent-suite .sec{height:100%;padding:14px 8px;font-size:20px;line-height:1.2}   /* les trois boutons : même taille, même hauteur, quel que soit le navigateur */
-#vueScript.petits .agent-btns,#vueScript.petits .agent-suite .big{flex:1 1 0;min-width:0;width:auto;box-sizing:border-box}
-.agent-suite i{align-self:center;font-style:normal;font-size:34px;line-height:1;color:var(--acc);flex:none}
-.agent-suite .big{margin:0;padding:14px 0;font-size:20px;border-radius:10px;background:linear-gradient(90deg,#4fbf83,#38a56b);box-shadow:0 2px 8px rgba(11,122,65,.2)}
-.agent-suite .big:disabled,#scCommun:disabled,#scPublier:disabled,#scPublier2:disabled{opacity:.45;cursor:default;filter:grayscale(1)}
-#publierBtn small,#scPublier small,#scPublier2 small{display:block;font-size:10px;font-weight:400;opacity:.75;line-height:1.2}
-#vueScript.petits #scMettre,#vueScript.petits #scPublier{display:none}#vueScript.petits .agent-suite .sec{flex:1 1 0;min-width:0;box-sizing:border-box;margin:0;padding:14px 0;font-size:20px;border-radius:10px}   /* petits : l'envoi se fait à côté de « Fabriquer » */
-@media (max-width:600px){#vueScript.petits .agent-btns .big,.agent-suite .big,#vueScript.petits .agent-suite .big,#vueScript.petits .agent-suite .sec{padding:12px 4px;font-size:16px}}
-.agent-btns .big{width:100%;margin:0;padding:9px 10px;font-size:14px;border-radius:10px;background:linear-gradient(90deg,#4fbf83,#38a56b);box-shadow:0 2px 8px rgba(11,122,65,.2)}
-.agent-btns .big.pret{background:#8a8f98;box-shadow:none;opacity:.75;cursor:default}   /* le jeu est fabriqué : le bouton passe en gris */
-@media (max-width:600px){.agent-ligne{flex-direction:column}.agent-btns{width:auto}}
-.sc-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.sc-actions .big{flex:1 1 100%;margin:0;padding:12px;font-size:17px;border-radius:12px;background:linear-gradient(90deg,#4fbf83,#38a56b)}
-.sc-actions .sec{flex:1}
-.ia-limite{display:inline-block;margin-left:10px;padding:3px 10px;border:1px solid var(--acc);border-radius:999px;background:var(--chipon);color:var(--txt);font:700 12px/1.3 var(--mono);vertical-align:middle}   /* l'agent IA ne fait que des jeux : bien visible */
+.agent-icones{display:flex;gap:8px;align-items:center;flex:none}.agent-icones button{display:grid;place-items:center;width:52px;height:52px;margin:0;padding:0;border-radius:12px}.agent-icones svg{width:28px;height:28px;display:block}.agent-icones [aria-expanded=true]{border-color:var(--acc);color:var(--acc)}   /* parler, voir le code : deux icônes côte à côte, à droite du champ */
+.agent-envoi button{flex:1 1 0;min-width:0;box-sizing:border-box;margin:0;padding:14px 8px;font-size:20px;line-height:1.2;border-radius:10px}   /* Bulles et Libre : IA (ou Fabriquer) ➜ console, publier ; trois boutons de même taille sur une seule ligne, même sur téléphone */
+.agent-envoi .big{background:linear-gradient(90deg,#4fbf83,#38a56b);box-shadow:0 2px 8px rgba(11,122,65,.2)}
+.agent-envoi .big.pret{background:#8a8f98;box-shadow:none;opacity:.75;cursor:default}   /* le jeu est fabriqué : le bouton passe en gris */
+.agent-envoi i{align-self:center;font-style:normal;font-size:34px;line-height:1;color:var(--acc);flex:none}
+@media (max-width:600px){.agent-envoi button{padding:12px 4px;font-size:16px}}
+#scCommun:disabled,#scPublier:disabled{opacity:.45;cursor:default;filter:grayscale(1)}
+#publierBtn small,#scPublier small{display:block;font-size:10px;font-weight:400;opacity:.75;line-height:1.2}
+.sc-suite{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-top:14px}.sc-suite>*{margin:0}.sc-suite .sec,.sc-suite .chip,.sc-suite summary{font-size:15px}.sc-suite details{width:auto;max-width:none}.sc-suite summary{padding:8px 4px}.sc-suite details[open]{flex:1 1 100%}
 .ia-info{position:relative;display:inline-block;margin-left:6px;width:22px;height:22px;border:1px solid var(--acc);border-radius:50%;text-align:center;font:700 13px/20px var(--mono);color:var(--acc2);cursor:help;vertical-align:middle;user-select:none}
 .ia-bulle{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:20;width:min(300px,80vw);padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--txt);font:400 13px/1.4 system-ui,sans-serif;text-align:left;text-transform:none;letter-spacing:0}
 .ia-info:hover .ia-bulle,.ia-info:focus .ia-bulle{display:block}
@@ -416,7 +406,7 @@ button{transition:transform .15s,filter .15s,border-color .15s,box-shadow .15s}b
 .sc-menu>div .sec,.compte-menu a{transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}.sc-menu>div .sec:hover{transform:translateX(4px);border-color:var(--acc);background:var(--chipon);box-shadow:0 0 12px rgba(0,0,0,.25)}.compte-menu a:hover{transform:translateX(4px)}
 #scZero{color:var(--mute)}#scZero:hover{color:var(--ko);border-color:var(--ko)}
 #scPartage .partage{margin-top:10px}
-.sc-apercu{display:flex;align-items:center;gap:8px;margin:8px 0}.sc-apercu img{height:48px;border-radius:6px}.sc-apercu button.x{padding:2px 8px}
+.sc-apercu,#scApercuVue{display:inline-flex;align-items:center;gap:6px}.sc-apercu img{height:32px;border-radius:6px}.sc-apercu button.x{padding:2px 8px}
 .vig .apercu{width:100%;height:100%;object-fit:cover}.apercus .apercu-mod{height:60px;border-radius:4px}
 .occupe{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);padding:14px 22px;border-radius:16px;background:var(--panel);color:var(--txt);border:2px solid var(--acc);box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:18px;pointer-events:none}
 .occupe small{color:var(--mute);font-size:14px}.occupe small:empty{display:none}
@@ -441,8 +431,8 @@ body:has(#vueScript.hide) :is(.occupe.ia,.occupe.ia+.voile){display:none}   /* l
 .occupe .cosmo{display:none;flex-basis:100%;max-width:200px;margin:0 auto;image-rendering:pixelated}.occupe.ia .cosmo{display:block}   /* le cosmonaute de la console, pendant que l'IA travaille */
 @media (prefers-reduced-motion:reduce){.occupe .rond{animation-duration:3s}}
 #scMettre:disabled{opacity:.45;cursor:default;filter:grayscale(1)}   /* grisé : pas de programme, ou l'IA écrit */
-#vueScript .agent{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:520px}   /* agent classique : l'historique défile au-dessus du champ, collé en bas */
-#scHist{flex:1;min-height:0;max-height:none;margin:6px 0 0;padding-right:4px;flex-direction:column-reverse}   /* comme un chat : ancré en bas (le DOM est à l'envers : le plus récent en premier), se lit de bas en haut */
+#vueScript .agent{display:flex;flex-direction:column}   /* agent classique : l'historique défile au-dessus du champ, collé en bas */
+#scHist{max-height:55vh;margin:6px 0 0;padding-right:4px;flex-direction:column-reverse}   /* comme un chat : ancré en bas (le DOM est à l'envers : le plus récent en premier), se lit de bas en haut */
 #scHist .q{font-style:normal;background:var(--acc);color:var(--onacc);border-radius:12px 12px 2px 12px;padding:8px 12px;max-width:85%;margin:0 0 0 auto;width:fit-content}   /* ma demande : bulle à droite */
 #scHist .q.auto{background:none;color:var(--mute);font-size:13px;padding:0}
 #scHist .it{max-width:92%;margin-right:auto;cursor:default}#scHist .it>*{display:block!important}#scHist .it .n::before{content:none}   /* la réponse de l'IA : bulle à gauche, jamais condensée */
@@ -453,9 +443,6 @@ body:has(#vueScript.hide) :is(.occupe.ia,.occupe.ia+.voile){display:none}   /* l
 .code-tete{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px}.code-tete .sec{padding:2px 8px}
 #vueScript .agent .compris{margin-top:8px;flex:none;max-width:92%;margin-right:auto;background:var(--panel2);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;line-height:1.5;border-left:4px solid var(--acc)}#vueScript .agent .compris::before{content:"🤖 ";font-weight:400}   /* comme une réponse de l'IA dans l'historique : bulle à gauche */   /* sans flex:none, son min-height le laisse rétrécir à 40 px : le texte de l'IA déborde sur la ligne « Modèle » */
 .agent-ligne{margin-top:8px}
-#vueScript .console{align-items:stretch}
-.sc-ecran{max-width:240px}
-.code-titre{margin:16px 0 6px;font-size:15px}
 .code{position:relative;height:380px;border-radius:12px;background:#0d1117;overflow:hidden}   /* éditeur : fond sombre dans les deux thèmes */
 .code pre,.code textarea{position:absolute;inset:0;margin:0;padding:12px;border:0;border-radius:0;font:12px/1.5 var(--mono);white-space:pre;overflow:auto;tab-size:4;box-sizing:border-box;width:100%;height:100%;min-height:0;max-width:none;background:none}
 .code pre{color:#c9d1d9;pointer-events:none;overflow:hidden;scrollbar-gutter:stable}
@@ -476,7 +463,11 @@ canvas{display:block;width:320px;max-width:100%;image-rendering:pixelated;backgr
 .hist{display:flex;flex-direction:column;gap:10px;max-height:75vh;overflow:auto}
 .it{background:var(--panel2);border-radius:12px;padding:10px;font-size:14px;border-left:4px solid var(--line)}
 .it.cur{border-left-color:var(--acc)}
-.vers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vers button.on{border-color:var(--acc);background:var(--chipon);cursor:default}
+.vers{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}.vers:empty{display:none}
+#vueScript .vers button{margin:0;padding:6px 14px;font-size:15px;border:2px solid var(--line);border-radius:10px 10px 0 0;background:var(--soft);color:var(--mute);box-shadow:none;transform:none}#vueScript .vers button:hover{color:var(--txt)}
+#vueScript .vers button.on{border-color:var(--acc);color:var(--txt);font-weight:700;background:var(--panel2);cursor:default}
+#vueScript:not(.petits,.parle) .vers{position:relative;z-index:1;margin-bottom:-2px;padding-left:12px}#vueScript:not(.petits,.parle) .vers button.on{border-bottom-color:var(--panel2)}#vueScript:not(.petits,.parle) .vers:not(:empty)+.agent-saisie{margin-top:0}   /* Libre : l'onglet ouvert se fond dans le champ */
+#vueScript:is(.petits,.parle) .vers button{border-radius:10px}   /* bulle, parlé : pas de champ collé dessous */
 .it:not(.cur){cursor:pointer}.it:not(.cur):not(.ouvert)>:not(.n):not(.q){display:none}   /* anciennes versions condensées : un clic les ouvre / referme */
 .it:not(.cur):not(.ouvert) .q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:0}
 .it:not(.cur) .n::before{content:'▸ '}.it.ouvert .n::before{content:'▾ '}
@@ -969,7 +960,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== COMMUNAUTÉ : créations, classement, joueurs ===== -->
-<main id="commu" class="commu hide" data-version="1.9">
+<main id="commu" class="commu hide" data-version="1.10">
   <div class="sh-hero page-hero">
     <p class="sh-sur">Communauté · jeux, parties, classement</p>
     <h2 class="sh-titre">Ici tu crées,<br>tu partages, tu découvres.</h2>
@@ -977,21 +968,14 @@ body{overflow-x:clip}                                           /* la bande 100v
   <!-- sommaire : chaque partie de la page en bref, un clic y descend -->
   <nav id="recap" class="c-recap" aria-label="Sommaire de la Communauté">
     <button class="gros" data-aller="nouvSec"><b>🎮 Jeux de la communauté</b><i id="rJeux">–</i><small id="rJeuxDer">&nbsp;</small></button>
-    <button class="gros" data-aller="communSec"><b>🧱 Niveau du jeu commun</b><i id="rNiv">–</i><small id="rNivDer">&nbsp;</small></button>
+    <button class="gros commun" data-aller="communSec"><b>🧱 Niveaux du jeu commun</b><i id="rNiv">–</i><small id="rNivDer">&nbsp;</small></button>
     <button class="gros" data-aller="defiSec"><b>🎯 Défi</b><i id="rDefi">–</i><small>de la console explorée</small></button>
   </nav>
-  <!-- les jeux déjà créés, tout de suite sous le sommaire -->
+  <!-- les deux parties phares, tout de suite sous le sommaire : les jeux complets, puis le jeu commun -->
   <div id="chargeMsg" class="hide" role="status"></div>
-  <section id="nouvSec" class="c-new"><div class="c-titre"><h2>🎮 Jeux de la communauté</h2><button id="cBrancher" class="sec">🔌 Connecter ma console</button></div><div id="nouveaux" class="cartes"></div></section>
-  <!-- bandeau du haut : les chiffres et qui joue en ce moment, sur toute la largeur -->
-  <section class="c-stats">
-    <div id="atelierBan" class="atelierBan hide"></div>
-    <div class="bande">
-      <div class="tuile"><b id="nJeux">–</b><span>jeux créés</span></div>
-      <div class="tuile"><b id="nAujourdhui">–</b><span>joueurs aujourd'hui</span></div>
-      <div class="tuile actifs"><span>Joueurs actifs</span><div id="actifs" class="liste"></div></div>
-    </div>
-  </section>
+  <section id="nouvSec" class="c-phare"><div class="c-titre"><div><span class="ref">Des jeux complets</span><h2>🎮 Jeux de la communauté</h2></div><button id="cBrancher" class="sec">🔌 Connecter ma console</button></div><p class="aide">Chaque carte est un jeu entier, inventé par un joueur. Envoie-le sur ta console, ou change-le à ta façon.</p><div id="nouveaux" class="cartes"></div></section>
+  <!-- un seul jeu, un niveau par carte : l'autre couleur le distingue des jeux complets -->
+  <section id="communSec" class="c-phare commun"><div class="c-titre"><div><span class="ref">Un seul grand jeu, à plusieurs</span><h2>🧱 Le jeu commun</h2></div><button id="jcJouer" class="sec">🎮 Mettre le jeu entier à jour sur ma console</button></div><p class="aide">Un seul grand jeu de plateforme, déjà dans ta console : on grimpe jusqu'au drapeau, puis le niveau suivant, jusqu'au dernier. Chacun y ajoute un niveau signé de son pseudo : prends un niveau, change-le à ta façon et ajoute-le à la suite. Une personne de Bricode le regarde avant qu'il rejoigne le jeu.</p><div id="jcMsg" class="envoi" style="margin:0 0 8px"></div><div id="commun" class="cartes"></div></section>
   <section class="c-hero">
     <div class="cta">
       <button id="ctaCreer" class="big">✨ Créer mon jeu</button>
@@ -1000,8 +984,16 @@ body{overflow-x:clip}                                           /* la bande 100v
       <div id="codeMsg" class="envoi" style="margin:0;flex-basis:100%"></div>
     </div>
   </section>
-  <section id="tendSec"><h2>🔥 Plébiscités cette semaine</h2><div id="tendance" class="liste"></div></section>
-  <section id="communSec"><h2>🧱 Le jeu commun</h2><p class="aide" style="margin-top:0">Un seul grand jeu de plateforme, déjà dans ta console : on grimpe jusqu'au drapeau, puis le niveau suivant, jusqu'au dernier. Chacun y ajoute un niveau signé de son pseudo : prends un niveau, change-le à ta façon et ajoute-le à la suite. Une personne de Bricode le regarde avant qu'il rejoigne le jeu.</p><div class="actions" style="justify-content:flex-start;margin:0 0 8px"><button id="jcJouer" class="sec">🎮 Mettre le jeu entier à jour sur ma console</button></div><div id="jcMsg" class="envoi" style="margin:0 0 8px"></div><div id="commun" class="liste"></div></section>
+  <!-- les chiffres et qui joue en ce moment, sur toute la largeur -->
+  <section class="c-stats">
+    <div id="atelierBan" class="atelierBan hide"></div>
+    <div class="bande">
+      <div class="tuile"><b id="nJeux">–</b><span>jeux créés</span></div>
+      <div class="tuile"><b id="nAujourdhui">–</b><span>joueurs aujourd'hui</span></div>
+      <div class="tuile actifs"><span>Joueurs actifs</span><div id="actifs" class="liste"></div></div>
+    </div>
+  </section>
+
   <section id="exSec"><h2>🧩 Les jeux de Bricode</h2><p class="aide" style="margin-top:0">Des jeux complets écrits par l'équipe Bricode. Prends-en un : il arrive dans Créer, tu peux l'envoyer sur ta console ou le changer à ta façon.</p><div id="exMsg" class="envoi" style="margin:0 0 8px"></div><div id="exemples" class="liste"></div></section>
   <section id="defiSec" class="c-defi">
     <h2>🎯 Le défi : explorer toute la console</h2>
@@ -1017,6 +1009,7 @@ body{overflow-x:clip}                                           /* la bande 100v
     <div class="barre defi-barre"><i id="defiBarre2" style="width:0"></i></div>
     <div id="defiVus" class="defi-vus"></div>
   </section>
+  <section id="tendSec"><h2>🔥 Plébiscités cette semaine</h2><div id="tendance" class="liste"></div></section>
   <section id="ideesSec" class="c-idees">
     <h2>💡 Idées des joueurs</h2>
     <p class="aide" style="margin-top:0">Ce que vous voulez dans le jeu et que la console ne sait pas encore faire. Les plus demandées arriveront dans les prochaines mises à jour !</p>
@@ -1208,7 +1201,7 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== SUPPORT : notice d'assemblage et de prise en main ===== -->
-<main id="support" class="anim support hide" data-version="1.10">
+<main id="support" class="anim support hide" data-version="1.11">
   <div class="sh-hero page-hero">
     <p class="sh-sur">Support · montage et prise en main</p>
     <h2 class="sh-titre">Besoin d'info ?<br>C'est ici.</h2>
@@ -1542,17 +1535,17 @@ body{overflow-x:clip}                                           /* la bande 100v
     <h2>Produire un jeu : du plus simple au plus poussé</h2>
     <p>Cinq marches, de la plus facile à la plus libre. L'interface fait déjà une grande part du réglage : on monte d'une marche seulement quand la précédente ne suffit plus.</p>
     <ol class="marches">
-      <li><b>1. Le mode 🫧 Bulles</b> (le plus simple)<br>On touche des bulles : personnage, décor, objets, action du gros bouton. Rien à écrire, aucun réglage, et le jeu est toujours testé avant d'arriver sur la console. Idéal pour un premier jeu ou pour les plus jeunes. <span class="aide">Limite : on choisit parmi des pièces prévues.</span></li>
-      <li><b>2. Le mode ✍️ Libre</b><br>On décrit son jeu avec ses mots, « 💡 Aide-moi » propose des idées, l'IA du site écrit le programme et l'envoie sur la console. Le bouton se trouve dans le coin du cadre IA, à côté de Bulles. On fait grandir le jeu demande après demande. <span class="aide">Limite : une demande à la fois, des jeux de taille raisonnable.</span></li>
-      <li><b>3. Partir d'un modèle du mode Libre, et le reprendre dans une IA classique</b><br>On choisit un jeu de départ (plateforme, casse-briques…), on le règle dans le mode Libre jusqu'à ce qu'il tienne debout. Puis on <b>copie son code</b> et on le colle dans une IA du commerce (Claude, ChatGPT, Mistral…) en lui demandant la modification voulue : elle sait faire des jeux plus subtils (ennemis qui réagissent, niveaux enchaînés, effets). On recolle ensuite le code obtenu dans le site et on l'envoie. <span class="aide">Conseil : dire à l'IA que le code est du Berry pour une console ESP32-C3, et lui redonner l'erreur affichée si la console en signale une.</span></li>
+      <li><b>1. Le 🫧 mode bulle</b> (le plus simple)<br>On touche des bulles : personnage, décor, objets, action du gros bouton. Rien à écrire, aucun réglage, et le jeu est toujours testé avant d'arriver sur la console. Idéal pour un premier jeu ou pour les plus jeunes. <span class="aide">Limite : on choisit parmi des pièces prévues.</span></li>
+      <li><b>2. Les modes ✍️ écrit et 🎙 parlé</b><br>On décrit son jeu avec ses mots, au clavier ou au micro, l'IA du site écrit le programme et l'envoie sur la console. Les boutons se trouvent dans le coin du cadre IA, à côté du mode bulle. On fait grandir le jeu demande après demande. <span class="aide">Limite : une demande à la fois, des jeux de taille raisonnable.</span></li>
+      <li><b>3. Partir d'un modèle du mode écrit, et le reprendre dans une IA classique</b><br>On choisit un jeu de départ (plateforme, casse-briques…), on le règle dans le mode écrit jusqu'à ce qu'il tienne debout. Puis on <b>copie son code</b> et on le colle dans une IA du commerce (Claude, ChatGPT, Mistral…) en lui demandant la modification voulue : elle sait faire des jeux plus subtils (ennemis qui réagissent, niveaux enchaînés, effets). On recolle ensuite le code obtenu dans le site et on l'envoie. <span class="aide">Conseil : dire à l'IA que le code est du Berry pour une console ESP32-C3, et lui redonner l'erreur affichée si la console en signale une.</span></li>
       <li><b>4. Écrire le code avec une IA, en le suivant à la main</b><br>Même principe, mais dès la première ligne : on demande à une IA classique un jeu entier, on lit ce qu'elle propose, on le colle dans le site, on teste sur la console, on revient lui dire ce qui ne va pas. Il faut un peu de lecture de code pour savoir quoi lui reprocher.</li>
       <li><b>5. Tout programmer depuis une IA</b> (le plus efficace, le plus exigeant)<br>L'IA travaille directement dans le projet : elle écrit le jeu, le compile, l'envoie sur la console et corrige elle-même ses erreurs, sans copier-coller. C'est de loin le plus rapide et le plus puissant, mais la <b>configuration est plus lourde</b> : un outil d'IA qui accède aux fichiers du projet, les outils de compilation de la console, la console branchée en USB et un port série bien identifié. À réserver à celui qui aime déjà bricoler son ordinateur.</li>
     </ol>
     <h3>Avantages et inconvénients</h3>
     <div class="tab"><table>
       <tr><th>Marche</th><th>Avantages</th><th>Inconvénients</th></tr>
-      <tr><td>1. Bulles</td><td>Aucun écrit, aucune erreur possible, jeu toujours testé, dès 6 ans.</td><td>Choix limité aux pièces prévues, peu de surprises.</td></tr>
-      <tr><td>2. Libre</td><td>On invente avec ses mots, tout est dans le site, rien à installer.</td><td>Une demande à la fois, l'IA du site peut se tromper, jeux de taille limitée.</td></tr>
+      <tr><td>1. Mode bulle</td><td>Aucun écrit, aucune erreur possible, jeu toujours testé, dès 6 ans.</td><td>Choix limité aux pièces prévues, peu de surprises.</td></tr>
+      <tr><td>2. Modes écrit et parlé</td><td>On invente avec ses mots, tout est dans le site, rien à installer.</td><td>Une demande à la fois, l'IA du site peut se tromper, jeux de taille limitée.</td></tr>
       <tr><td>3. Modèle + IA classique</td><td>Une IA plus puissante, une base qui marche déjà, jeux plus subtils.</td><td>Copier-coller à la main, il faut décrire le contexte (Berry, ESP32-C3), les erreurs reviennent à la main.</td></tr>
       <tr><td>4. Code d'une IA, suivi à la main</td><td>Liberté totale sur le jeu, on comprend ce qu'on envoie.</td><td>Il faut savoir lire du code, beaucoup d'allers-retours, pas de test automatique.</td></tr>
       <tr><td>5. Tout depuis une IA</td><td>Le plus rapide et le plus puissant : l'IA écrit, compile, envoie et corrige seule.</td><td>Configuration lourde, outils à installer, console et port à identifier, une erreur peut abîmer le projet.</td></tr>
@@ -1822,13 +1815,13 @@ body{overflow-x:clip}                                           /* la bande 100v
   </section>
   <section data-groupe="faq">
     <h2>Questions fréquentes</h2>
-    <details><summary>C'est pour quel âge ?</summary><p>Dès 6 ans avec le mode 🫧 Bulles (on touche des bulles, rien à écrire). Le mode ✍️ Libre, où l'on décrit son jeu avec ses mots, s'adresse plutôt aux 9-14 ans. Les plus grands peuvent aller plus loin avec une IA classique (voir « Faire un jeu »).</p></details>
+    <details><summary>C'est pour quel âge ?</summary><p>Dès 6 ans avec le 🫧 mode bulle (on touche des bulles, rien à écrire). Les modes ✍️ écrit et 🎙 parlé, où l'on décrit son jeu avec ses mots, s'adressent plutôt aux 9-14 ans. Les plus grands peuvent aller plus loin avec une IA classique (voir « Faire un jeu »).</p></details>
     <details><summary>Faut-il savoir programmer ?</summary><p>Non. On décrit son jeu (ou on touche des bulles), l'IA du site écrit le programme, le teste, et l'envoie sur la console.</p></details>
     <details><summary>Qu'est-ce qu'il faut pour commencer ?</summary><p>La console montée (voir « Montage »), un câble USB-C qui transmet les données (pas un câble de charge seule) et un ordinateur avec Chrome, Edge ou Firefox. Rien d'autre à installer : tout se fait depuis cette page.</p></details>
     <details><summary>Pourquoi pas Safari, ni un téléphone ?</summary><p>Le site parle à la console par le port USB du navigateur (Web Serial), que seuls Chrome, Edge et Firefox sur ordinateur savent faire. On peut quand même créer un jeu ailleurs, mais pas l'envoyer à la console.</p></details>
     <details><summary>Faut-il l'ordinateur pour jouer ?</summary><p>Non, seulement pour envoyer un jeu. Ensuite une batterie de téléphone suffit : menu de la console → <b>Jouer</b> relance le dernier jeu reçu, gardé même console éteinte.</p></details>
     <details><summary>Que deviennent les données de mon enfant ?</summary><p>Aucune donnée personnelle n'est demandée aux enfants : un pseudo et, en atelier, un code de groupe. Rien de plus.</p></details>
-    <details><summary>L'IA peut-elle se tromper ?</summary><p>Oui. Dans ce cas, on le lui dit dans la demande suivante : si la console signale une erreur, l'IA la reçoit avec la demande et corrige. Le mode Bulles, lui, ne peut pas se tromper : ses pièces sont toutes testées d'avance.</p></details>
+    <details><summary>L'IA peut-elle se tromper ?</summary><p>Oui. Dans ce cas, on le lui dit dans la demande suivante : si la console signale une erreur, l'IA la reçoit avec la demande et corrige. Le mode bulle, lui, ne peut pas se tromper : ses pièces sont toutes testées d'avance.</p></details>
     <details><summary>Je peux partager mon jeu ?</summary><p>Oui : un jeu publié apparaît dans l'onglet 👥 Communauté. Il est vérifié avant d'être mis en ligne.</p></details>
     <details><summary>Ça ne marche pas, que faire ?</summary><p>Regarder d'abord le tableau « Problèmes possibles » (port occupé, câble, écran noir…). Si rien n'y est, écrire à l'équipe depuis 👤 Mon compte (chat avec le support).</p></details>
     <details><summary>Peut-on l'utiliser en classe ou en atelier ?</summary><p>Oui, c'est fait pour : l'espace animateur gère des groupes d'enfants, avec un code par groupe. Voir l'onglet 📚 Atelier.</p></details>
@@ -2014,7 +2007,7 @@ body{overflow-x:clip}                                           /* la bande 100v
   <section data-vue="creer" class="hide">
     <small class="mute">Étape 1 sur 4</small>
     <h2>🛠 Crée ton jeu</h2>
-    <p>C'est ici que tu fabriques ton jeu. En mode Bulles, tu touches des bulles, sans écrire. En mode Libre, tu décris ton idée avec tes mots. L'IA écrit le programme, et tu l'envoies sur ta console.</p>
+    <p>C'est ici que tu fabriques ton jeu. En mode bulle, tu touches des bulles, sans écrire. En mode écrit, tu décris ton idée avec tes mots. En mode parlé, tu la dis au micro. L'IA écrit le programme, et tu l'envoies sur ta console.</p>
   </section>
   <section data-vue="commu" class="hide">
     <small class="mute">Étape 2 sur 4</small>
@@ -2182,17 +2175,25 @@ body{overflow-x:clip}                                           /* la bande 100v
 </main>
 
 <!-- ===== CRÉER (mode script) : tu décris, l'IA écrit le programme Berry, ta console le fait tourner. Aucune liste, aucun choix tout fait. ===== -->
-<main id="vueScript" class="hide" data-version="1.46">
+<main id="vueScript" class="hide" data-version="1.47">
   <div class="sc-barre">                         <!-- sous le menu, au-dessus des cadres : mes jeux en chantier, mon groupe, animateur -->
-    <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details></span>
+    <span class="sc-jeux"><label for="scJeux">🎮 Mon jeu</label><select id="scJeux"></select><details class="sc-menu" id="scMenu"><summary title="Créer et gérer mes jeux" aria-label="Menu des jeux">☰</summary><div><button id="scNouveau" class="sec">＋ Nouveau jeu</button><button id="scNiveauCommun" class="sec" title="Un niveau de plus pour le jeu commun, parti du dernier niveau ajouté">🧱 Nouveau niveau du jeu commun</button><button id="scRenommer" class="sec">✏️ Renommer ce jeu</button><button id="scZero" class="sec" title="Efface ce jeu, son programme et tes essais (pas celui gardé dans la console)">🗑 Supprimer ce jeu</button></div></details>
+      <button id="scBrancher" class="sec" title="Connecter ma console" aria-label="Connecter ma console"><svg class="prises" viewBox="0 0 48 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 10h5"/><rect x="6" y="4" width="9" height="12" rx="2"/><path d="M15 7h4M15 13h4"/><rect x="29" y="4" width="9" height="12" rx="2"/><path d="M38 10h9"/></g></svg></button>
+      <span id="scEtat" role="status">Console déconnectée</span>
+      <esp-web-install-button id="scInstallBtn" manifest="firmware-berry/manifest.json">
+        <button slot="activate" class="sec" id="scInstallTip" title="Installer la dernière version du firmware. Une fois suffit, environ 1 minute (Chrome ou Edge sur ordinateur, câble USB branché). La console n'est pas trouvée ? Débranche-la, maintiens son bouton BOOT, rebranche-la." aria-label="Installer la dernière version du firmware"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></g></svg><span id="scFwVer" hidden></span></button>
+        <span slot="unsupported" class="aide">Ce navigateur ne sait pas parler à la console : ouvre la page dans Chrome ou Edge, sur un ordinateur.</span>
+        <span slot="not-allowed" class="aide">Il faut ouvrir la page en https (ou sur localhost).</span>
+      </esp-web-install-button>
+      <span class="sc-apercu"><button id="scApercuBtn" class="sec" title="Image d'aperçu (facultatif) : elle s'affiche sur la carte de ton jeu dans la Communauté" aria-label="Image d'aperçu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg></button><input type="file" id="scApercuFic" accept="image/*" class="hide"><span id="scApercuVue"></span></span>
+    </span>
     <span id="moiBox" class="moi"><span id="moiTxt"></span><span id="tokTxt"></span></span>
   </div>
   <section class="agent">                        <!-- l'agent IA, comme un agent classique : l'historique monte, le champ reste en bas -->
     <button class="sec theme" title="Mode sombre / mode clair">🌙</button>
-    <span class="niveau-coin"><span class="mute">Mode :</span><span id="niveauScolaire" class="mode" title="Ton degré de liberté. Bulles : tu touches des bulles, sans écrire. Libre : tu décris tout avec tes mots, et « 💡 Aide-moi » te propose des idées."><button id="mPetits">🫧 Bulles</button><button id="mLibre">✍️ Libre</button></span></span>   <!-- degré de liberté : choisi ici, ou par l'animateur pour son groupe ; les bulles par défaut -->
-    <h2>Agent IA <span class="ref" style="margin-left:6px">tu décris, l'IA écrit le programme</span><span class="ia-limite">🎮 Création de jeux · pour débuter</span><span class="ia-info" tabindex="0" role="button" aria-label="Pourquoi cet agent est limité ?">?<span class="ia-bulle" role="tooltip">Cet agent est fait pour débuter : il ne sait créer que des jeux pour ta console. Décris le jeu que tu imagines, l'IA écrit le programme, et tu peux le changer autant de fois que tu veux. Il ne répond pas aux autres demandes.</span></span></h2>
+    <span class="niveau-coin"><span id="niveauScolaire" class="mode" title="Bulle : tu touches des bulles, sans écrire. Écrit : tu décris tout avec tes mots. Parlé : tu dis ton idée au micro."><button id="mPetits">🫧 Mode bulle</button><button id="mLibre">✍️ Mode écrit</button><button id="mParle">🎙 Mode parlé</button></span></span>   <!-- degré de liberté : choisi ici, ou par l'animateur pour son groupe ; les bulles par défaut -->
+    <h2>Agent IA <span class="ref" style="margin-left:6px">tu décris, l'IA écrit le programme</span><span class="ia-info" tabindex="0" role="button" aria-label="Pourquoi cet agent est limité ?">?<span class="ia-bulle" role="tooltip">Cet agent est fait pour débuter : il ne sait créer que des jeux pour ta console. Décris le jeu que tu imagines, l'IA écrit le programme, et tu peux le changer autant de fois que tu veux. Il ne répond pas aux autres demandes.</span></span></h2>
     <div class="etoile-ia"><div class="et-fond" aria-hidden="true"><i style="--i:0;--d:1"></i><i style="--i:1;--d:4"></i><i style="--i:2;--d:2"></i><i style="--i:3;--d:5"></i><i style="--i:4;--d:0"></i><i style="--i:5;--d:3"></i><i style="--i:6;--d:1.5"></i><i style="--i:7;--d:4.5"></i></div><div class="et-txt"><span>Nouveau modèle<br>de l'IA française</span><b>Mistral<br>5 Flash</b></div></div>
-    <div id="scVers" class="vers"></div>   <!-- onglets : la première version + les 3 dernières, un clic y revient -->
     <button id="scVoirHist" class="sec" style="font-size:1rem;padding:10px 18px;margin:8px 0 0;align-self:flex-start">🕘 Voir l'historique</button>
     <div id="scHist" class="hist cache"><p class="vide">Ce que tu demandes, ce que l'IA a fait et ce que la console en dit apparaîtront ici.</p></div>
     <div id="scCodeCarte" class="code-carte hide">  <!-- le code : seulement si on le demande, il s'affiche dans l'historique (rendre() le remet en dernier) -->
@@ -2203,46 +2204,36 @@ body{overflow-x:clip}                                           /* la bande 100v
         <textarea id="scCode" spellcheck="false" placeholder="Pas encore de programme : demande quelque chose à l'IA."></textarea>
       </div>
     </div>
-    <div id="scCompris" class="compris">Écris ce que tu veux créer, puis appuie sur « Envoyer à l'IA ».</div>
+    <div id="scCompris" class="compris"></div>
     <div id="scIA" style="font-size:.8rem;color:var(--mute);margin-top:4px"></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gooey" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>   <!-- filtre « goutte » : fond la bulle-question et sa réponse en une seule forme -->
     <div id="scBulles" class="hide"></div>         <!-- degré « bulles » (défaut) : la recette (les bulles prises), puis les bulles à toucher ; rien à écrire -->
-    <div id="scChoix" class="hide"></div>          <!-- tranche guidée : la question de l'IA et ses 3 boutons ; un clic écrit la phrase dans le champ -->
-    <div class="agent-ligne">                    <!-- le champ, en bas ; ses boutons empilés à droite -->
-      <textarea id="scDemande" aria-label="Décris ton jeu" placeholder="Qu'est-ce que tu veux créer ?" style="min-height:76px;font-size:17px"></textarea>
-      <div class="agent-btns"><button id="scGo" class="big">✨ Envoyer à l'IA</button><button id="scAide" class="sec hide" title="L'IA te propose 3 idées : celle que tu choisis s'écrit dans le champ">💡 Aide-moi</button><button id="scMicro" class="sec" title="Appuie, parle, réappuie : ton texte s'écrit dans le champ">🎙 Parler</button><button id="scVoirCode" class="sec">&lt;/&gt; Voir le code</button></div>
-      <div class="agent-suite"><i aria-hidden="true">➜</i><button id="scMettre2" class="big" disabled>📟 Envoyer sur la console</button><button id="scPublier2" class="sec">📢 Publier<small>Dans l'onglet Communauté</small></button></div>   <!-- petits seulement : double de scMettre -->
+    <div id="scVers" class="vers"></div>   <!-- onglets : la première version + les 3 dernières, un clic y revient ; posés sur le champ -->
+    <div class="agent-ligne agent-saisie">       <!-- Libre seulement : le champ, puis parler et voir le code en icônes -->
+      <textarea id="scDemande" aria-label="Décris ton jeu" placeholder="Qu'est-ce que tu veux créer ?" style="min-height:130px;font-size:17px"></textarea>
+      <div class="agent-icones"><button id="scMicro" class="sec" title="Parler : appuie, parle, réappuie, ton texte s'écrit dans le champ" aria-label="Parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><span>Appuie et parle</span></button><button id="scVoirCode" class="sec" title="Voir le code" aria-label="Voir le code" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg></button></div>
     </div>
-  </section>
-  <section class="console">
-    <h2>Ma console</h2>
-    <div class="sc-console">                     <!-- à droite de la console : connexion, son log, puis l'installation du firmware -->
-      <div class="sc-ecran"><img src="images/console-face.png" alt="La console Bricode" width="1105" height="763"><div id="scEtat">Console déconnectée</div></div>   <!-- l'état de la connexion s'écrit sur l'écran de l'image -->
-      <div class="sc-cote">
-        <button id="scBrancher" class="sec" title="Connecter ma console" aria-label="Connecter ma console"><svg class="prises" viewBox="0 0 48 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 10h5"/><rect x="6" y="4" width="9" height="12" rx="2"/><path d="M15 7h4M15 13h4"/><rect x="29" y="4" width="9" height="12" rx="2"/><path d="M38 10h9"/></g></svg></button>
-        <esp-web-install-button id="scInstallBtn" manifest="firmware-berry/manifest.json">
-          <button slot="activate" class="sec" id="scInstallTip" title="Installer la dernière version du firmware. Une fois suffit, environ 1 minute (Chrome ou Edge sur ordinateur, câble USB branché). La console n'est pas trouvée ? Débranche-la, maintiens son bouton BOOT, rebranche-la." aria-label="Installer la dernière version du firmware"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></g></svg><span id="scFwVer" hidden></span></button>
-          <span slot="unsupported" class="aide">Ce navigateur ne sait pas parler à la console : ouvre la page dans Chrome ou Edge, sur un ordinateur.</span>
-          <span slot="not-allowed" class="aide">Il faut ouvrir la page en https (ou sur localhost).</span>
-        </esp-web-install-button>
-      </div>
+    <div class="agent-ligne agent-envoi">        <!-- Bulles et Libre : les mêmes boutons, au même endroit -->
+      <button id="scGo" class="big">✨ Envoyer à l'IA</button><i aria-hidden="true">➜</i><button id="scMettre" class="big" disabled>📟 Envoyer sur la console</button><button id="scPublier" class="sec">📢 Publier<small>Dans l'onglet Communauté</small></button>
     </div>
-    <div id="scMsg" class="envoi"></div>       <!-- messages de la console (envoi réussi, erreur…) ; l'état connectée / déconnectée est sur l'écran -->
-    <div class="sc-actions">                     <!-- par ordre d'importance : envoyer, publier, puis effacer (discret) -->
-      <button id="scMettre" class="big" disabled>📟 Envoyer sur la console</button>
-      <button id="scPublier" class="sec">📢 Publier<small>Dans l'onglet Communauté</small></button><button id="scCommun" class="sec" title="Ton niveau part à la suite du jeu commun, signé de ton pseudo">🧱 Ajouter au jeu commun</button>
-    </div>
-    <label class="chip" id="scOuvertL" title="Coché : n'importe quel ami peut ajouter un niveau à ton jeu pour proposer d'autres pistes. Pas coché : on peut s'en servir pour faire son propre jeu, mais pas le continuer."><input type="checkbox" id="scOuvert"> 🤝 Ouvert : mes amis peuvent ajouter un niveau à mon jeu</label>
-    <div class="sc-apercu"><button id="scApercuBtn" class="sec" title="Une image qui s'affiche sur la carte de ton jeu dans la Communauté">🖼 Image d'aperçu (facultatif)</button><input type="file" id="scApercuFic" accept="image/*" class="hide"><span id="scApercuVue"></span></div>
+    <div id="scMsg" class="envoi"></div>       <!-- messages de la console (envoi réussi, erreur…) ; l'état connectée / déconnectée est dans la barre du haut -->
     <div id="scPartage"></div>
-    <details id="scNote" class="hide" style="margin:8px 0"><summary>📝 Laisser une note à l'équipe Bricode</summary>   <!-- comptes connectés : observations lues par l'admin (Espace animateur) -->
-      <textarea id="scNoteTxt" rows="3" maxlength="500" style="width:100%;margin-top:6px" placeholder="Un bug, une idée, quelque chose de bizarre… dis-nous ce que tu as vu."></textarea>
-      <button id="scNoteOk" class="sec">Envoyer la note</button></details>
-    <h3 class="code-titre">🖼 Les images de ton jeu <span class="ref" id="scJaugeTxt"></span></h3>
-    <div id="scImgDrop" class="icDrop">Glisse ici une image ou un <b>GIF animé</b> (du web ou de ton ordinateur), colle-la avec <b>Ctrl+V</b>,
+    <div class="sc-suite">                       <!-- le reste, discret, sous les gros boutons : images, jeu commun, ouvert, note -->
+      <details id="scImages"><summary>🖼 Les images de ton jeu <span class="ref" id="scJaugeTxt"></span></summary>
+        <div id="scImgDrop" class="icDrop">Glisse ici une image ou un <b>GIF animé</b> (du web ou de ton ordinateur), colle-la avec <b>Ctrl+V</b>,
       ou <label>choisis un fichier<input id="scImgFichier" type="file" accept="image/*" hidden></label>.<br>
       Elle devient du pixel art 16 couleurs pour la console. Dis ensuite à l'IA à quoi elle sert : « l'image 1 est mon héros ».
       <div style="margin-top:8px"><button id="pxOuvrir" class="sec">✏️ Dessiner une image à la main</button></div></div>
+        <div id="scImgs" class="sc-imgs"></div>
+        <div id="scJauge" class="sc-jauge" title="La place des images dans la console"><span></span></div></details>
+      <button id="scCommun" class="sec" title="Ton niveau part à la suite du jeu commun, signé de ton pseudo">🧱 Ajouter au jeu commun</button>
+      <label class="chip" id="scOuvertL" title="Coché : n'importe quel ami peut ajouter un niveau à ton jeu pour proposer d'autres pistes. Pas coché : on peut s'en servir pour faire son propre jeu, mais pas le continuer."><input type="checkbox" id="scOuvert"> 🤝 Ouvert : mes amis peuvent ajouter un niveau à mon jeu</label>
+      <details id="scNote" class="hide"><summary>📝 Laisser une note à l'équipe Bricode</summary>   <!-- comptes connectés : observations lues par l'admin (Espace animateur) -->
+      <textarea id="scNoteTxt" rows="3" maxlength="500" style="width:100%;margin-top:6px" placeholder="Un bug, une idée, quelque chose de bizarre… dis-nous ce que tu as vu."></textarea>
+      <button id="scNoteOk" class="sec">Envoyer la note</button></details>
+    </div>
+    <pre id="scJournal" class="hide"></pre>
+  </section>
     <dialog id="dlgPixel" style="max-width:min(560px,96vw)">   <!-- l'éditeur de pixels : le dessin part dans « Les images de ton jeu » comme une image glissée -->
       <h3 style="margin-top:0">✏️ Mon dessin</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
@@ -2265,10 +2256,6 @@ body{overflow-x:clip}                                           /* la bande 100v
       <p class="aide">Tire une plateforme pour la déplacer, son rond blanc pour l'agrandir. Cela change le premier niveau.</p>
       <div style="text-align:right"><button id="plFermer" class="sec">Fermer</button> <button id="plOk">✅ C'est bon</button></div>
     </dialog>
-    <div id="scImgs" class="sc-imgs"></div>
-    <div id="scJauge" class="sc-jauge" title="La place des images dans la console"><span></span></div>
-    <pre id="scJournal" class="hide"></pre>
-  </section>
 </main>
 <div id="scOccupe" class="occupe hide" role="status" aria-live="polite"><canvas class="cosmo" width="200" height="130" aria-hidden="true"></canvas><span class="rond"></span><b></b><small></small><button id="scAnnuler" class="sec hide">✋ Annuler</button><ol></ol></div><div class="voile"></div>   <!-- ce que fait la page en ce moment (IA, envoi, vérification) -->
 
@@ -2444,17 +2431,18 @@ for (const k in CHOIX) {
     box.appendChild(b);
   }
 }
-let majAide = () => {};                                 // mode script : le bouton « 💡 Aide-moi » suit la tranche d'âge (défini plus bas)
-function setMode(m) {
-  mode = m; vueScript.classList.toggle('petits', m === 'petits'); if (m === 'petits') { scCodeCarte.classList.add('hide'); scVoirCode.textContent = '</> Voir le code'; } majAide();
-  mPetits.classList.toggle('on', m === 'petits'); mLibre.classList.toggle('on', m !== 'petits');
+let majAide = () => {};                                 // mode script : le champ et les boutons suivent la tranche d'âge (défini plus bas)
+let parle = false;                                       // « Mode parlé » = le mode écrit (mode 'libre') avec le micro à la place du champ
+function setMode(m, p = parle) {
+  mode = m; parle = m !== 'petits' && p; vueScript.classList.toggle('petits', m === 'petits'); vueScript.classList.toggle('parle', parle); if (m === 'petits') { scCodeCarte.classList.add('hide'); scVoirCode.ariaExpanded = 'false'; scVoirCode.title = scVoirCode.ariaLabel = 'Voir le code'; } majAide();
+  mPetits.classList.toggle('on', m === 'petits'); mLibre.classList.toggle('on', m !== 'petits' && !parle); mParle.classList.toggle('on', parle);
   guide.classList.toggle('hide', m === 'libre'); catalogue.classList.toggle('hide', m !== 'libre');   // le générateur de niveau : les 6-9 ans prennent les mêmes boutons que les CM1-CM2
   demande.placeholder = m !== 'libre' ? 'Une phrase en plus (pas obligé) : « très haut », « avec des ressorts »…'
                                      : 'Décris ton niveau : thème, héros, pièges, hauteur, difficulté…';
 }
-const garderMode = m => { setMode(m); try { localStorage.setItem('brique-age', m); } catch {} };   // le choix de l'enfant reste d'une visite à l'autre
-mPetits.onclick = () => garderMode('petits'); mLibre.onclick = () => garderMode('libre');
-setMode((a => a === 'guide' ? 'libre' : ['petits', 'libre'].includes(a) ? a : 'petits')((() => { try { return localStorage.getItem('brique-age'); } catch {} })()));
+const garderMode = (m, p = false) => { setMode(m, p); try { localStorage.setItem('brique-age', p ? 'parle' : m); } catch {} };   // le choix de l'enfant reste d'une visite à l'autre
+mPetits.onclick = () => garderMode('petits'); mLibre.onclick = () => garderMode('libre'); mParle.onclick = () => garderMode('libre', true);
+{ let a; try { a = localStorage.getItem('brique-age'); } catch {} setMode(['guide', 'libre', 'parle'].includes(a) ? 'libre' : 'petits', a === 'parle'); }
 
 // ---------- "IA" simulée : texte -> paramètres ----------
 // ponytail: analyse par mots-clés en local pour la maquette ; à remplacer par l'appel serveur -> API Claude (étape 4).
@@ -3194,7 +3182,7 @@ async function verifierVersion() {                       // la console dit sa ve
     const w = port.writable.getWriter(); await w.write(new TextEncoder().encode('VERSION\n')); w.releaseLock();
   });
   attenteVersion = null;
-  if (v === 'BERRY') { majDetails.open = true; majBox.innerHTML = '<span style="color:var(--ko)">⚠️ Ta console a le moteur Berry (Bulles, Guidé, Libre). Ce mode-ci a besoin du firmware des jeux : clique sur « Mettre à jour ma console ».</span>'; return false; }
+  if (v === 'BERRY') { majDetails.open = true; majBox.innerHTML = '<span style="color:var(--ko)">⚠️ Ta console a le moteur Berry (modes bulle, écrit et parlé). Ce mode-ci a besoin du firmware des jeux : clique sur « Mettre à jour ma console ».</span>'; return false; }
   const num = s => (s.match(/\d+/g) || []).map(Number);   // "v54.10" -> [54, 10] : comparé nombre par nombre
   const plusVieille = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
   const cmp = `Ta console : <b>${v ? esc(v) : 'avant v55'}</b> · en ligne : <b>${esc(manifeste.version)}</b>`;
@@ -3489,9 +3477,9 @@ async function rafraichir() {
   try { c = await api('api/communaute' + (moi ? '?pseudo=' + encodeURIComponent(moi.pseudo) : '')); if (!EN_LIGNE) { EN_LIGNE = true; majTokens(); majSupport(); } }
   catch { EN_LIGNE = false; [moiBox, accVoirDefi, accBlagueDefi, accDefiPc.parentNode, accDefiBarre.parentNode].forEach(e => e.classList.add('hide')); if (vue === 'anim') afficher('accueil'); return; }   // serveur injoignable (Render endormi, fichier) : la Communauté reste, vide
   enLigne = c.niveaux; modeAtelier(c.atelier);
-  const ageC = c.age === 'guide' ? 'libre' : c.age;      // l'ancien « guidé » n'existe plus : c'est le libre (avec « Aide-moi »)
+  const ageC = c.age === 'guide' ? 'libre' : c.age;      // l'ancien « guidé » n'existe plus : c'est le libre
   if (!session && ageC && ageC !== mode) setMode(ageC);   // enfant d'un groupe : la tranche d'âge choisie par son animateur, il ne peut pas la changer
-  mPetits.disabled = mLibre.disabled = !session && !!c.age; niveauScolaire.title = mLibre.disabled ? 'Choisi par ton animateur' : "Ton degré de liberté. Bulles : tu touches des bulles, sans écrire. Libre : tu décris tout avec tes mots, et « 💡 Aide-moi » te propose des idées.";
+  const impose = !session && !!c.age; mPetits.disabled = impose; mLibre.disabled = mParle.disabled = impose && mode === 'petits'; niveauScolaire.title = impose ? 'Choisi par ton animateur' : "Bulle : tu touches des bulles, sans écrire. Écrit : tu décris tout avec tes mots. Parlé : tu dis ton idée au micro.";
   nJeux.textContent = accJeux.textContent = c.chiffres.jeux; nAujourdhui.textContent = accAujourdhui.textContent = c.chiffres.aujourdhui;
   const jeux = enLigne.filter(n => !n.commun);
   nouveaux.innerHTML = [...jeux].sort((a, b) => b.cree - a.cree).map(n => `<div class="carte">
@@ -3681,18 +3669,18 @@ const jcPropre = rows => rows.map(r => (String(r).replace(/[^.#CR^WI*SG]/g, '.')
 const jcJouable = n => { const r = jcRows(n)?.join('') || ''; return r.includes('S') && r.includes('G'); };   // sans départ ou sans drapeau, le jeu entier resterait bloqué
 function jcScript(moteur, niveaux) {                     // le moteur avec ces niveaux : un seul (« Prendre ») ou tous (le jeu entier)
   const L = niveaux.map(n => '[' + jcPropre(jcRows(n)).map(r => JSON.stringify(r)).join(',') + ']');
-  const qui = niveaux.map(n => JSON.stringify(n.base ? 'Bricode' : jcAscii(`${n.titre} par ${n.pseudo}`)));
+  const qui = niveaux.map(n => JSON.stringify(n.base ? 'Bricode' : jcAscii('par ' + n.pseudo)));
   return moteur.replace(/var NIV = \[[\s\S]*?# fin des niveaux\n/, () => `var NIV = ${L[0]}\nvar NIVS = [NIV${L.slice(1).map(l => ',\n' + l).join('')}]\nvar QUI = [${qui.join(', ')}]\n# fin des niveaux\n`);
 }
 // ponytail: chaque case de ligne est une chaine Berry (~52 Ko pour 11 niveaux, la console tient ~70 Ko) : vers 25 niveaux, une chaine par niveau
 const jcEntier = () => jcMoteur.then(m => jcScript(m, jcNiveaux().filter(jcJouable)));   // le jeu entier : niveaux d'origine puis ceux validés, dans l'ordre
-const jcBase = () => JC_BASE.map((rows, i) => ({ id: 'base' + i, titre: 'Niveau ' + (i + 1), pseudo: 'Bricode', code: '', base: true, niv: { rows }, stats: { parties: 0 } }));
-const jcNiveaux = () => [...jcBase(), ...enLigne.filter(n => n.commun && jcRows(n)).sort((a, b) => a.cree - b.cree)];
+const jcBase = () => JC_BASE.map((rows, i) => ({ id: 'base' + i, pseudo: 'Bricode', code: '', base: true, niv: { rows }, stats: { parties: 0 } }));
+const jcNiveaux = () => [...jcBase(), ...enLigne.filter(n => n.commun && jcRows(n)).sort((a, b) => (a.valide || a.cree) - (b.valide || b.cree))].map((n, i) => ({ ...n, titre: `Niveau ${i + 1}` }));   // le nom = le numéro, dans l'ordre de validation (même calcul que numeroterCommun() du serveur)
 function rendreCommun() {
   const pris = lire('brique-pris') || [];
-  commun.innerHTML = jcNiveaux().map((n, i) => `<div class="rang"><span class="pos">${i + 1}</span><img class="mini jc-vig" src="${vignette(jcRows(n))}" alt="">
-    <div class="qui"><div><b>${esc(n.titre)}</b> <small>par ${esc(n.pseudo)}</small></div>
-    <small>${n.base ? 'niveau d\'origine de la console' : n.stats.parties ? `record ${(n.stats.record.t / 1000).toFixed(1)} s par ${esc(n.stats.record.pseudo)}` : 'jamais fini'}</small></div>
+  commun.innerHTML = jcNiveaux().map((n, i) => `<div class="carte${n.base ? '' : ' joueur'}"><div class="vig"><img class="mini" src="${vignette(jcRows(n))}" alt=""><span class="num" aria-hidden="true">${i + 1}</span></div>
+    <div class="t">${n.titre}${Date.now() - (n.valide || n.cree) < 864e5 ? '<span class="neuf">NEUF</span>' : ''}</div>
+    <small class="r" style="color:var(--mute)">par <b>${esc(n.pseudo)}</b><br>${n.base ? 'niveau d\'origine de la console' : n.stats.parties ? `record ${(n.stats.record.t / 1000).toFixed(1)} s par ${esc(n.stats.record.pseudo)}` : 'jamais fini'}</small>
     ${pris.includes(n.id) ? '<button class="jouer" disabled>✓ Pris</button>' : `<button class="jouer" data-prendre="${n.id}">📥 Prendre</button>`}</div>`).join('');
 }
 document.addEventListener('click', async e => {
@@ -3739,7 +3727,7 @@ async function rendreAnim(donnees) {
     return `<article class="verif">
       <div class="verif-vue">${vue}</div>
       <div class="verif-corps">
-        <h4><input class="pseudo" maxlength="30" value="${esc(n.titre)}" data-renommer="${n.id}" title="Changer le nom du jeu (Entrée ou clic ailleurs pour enregistrer)" style="font-weight:700;font-size:inherit"></h4>
+        <h4>${n.commun ? esc(n.titre) : `<input class="pseudo" maxlength="30" value="${esc(n.titre)}" data-renommer="${n.id}" title="Changer le nom du jeu (Entrée ou clic ailleurs pour enregistrer)" style="font-weight:700;font-size:inherit">`}</h4>
         <p class="verif-meta">par <b>${esc(n.pseudo)}</b> · ${depuis(n.cree)}${n.commun ? ' · 🧱 jeu commun' : ''}</p>
         <p class="verif-raisons"><span class="badge">⏳ ${esc(n.raison || 'à vérifier')}</span>${n.signale ? `<span class="badge ko">⚑ signalé par ${n.signale} joueur${n.signale > 1 ? 's' : ''}</span>` : ''}</p>
         ${n.message ? `<p class="verif-msg">Message sur la console : <q>${esc(n.message)}</q></p>` : ''}
@@ -3808,8 +3796,8 @@ async function rendreAnim(donnees) {
     <h3>👤 Joueurs (${g.joueurs.length})</h3>
     <div class="chips">${g.joueurs.map(j => `<span class="chip">${esc(j.pseudo)} <small style="color:var(--mute)" title="tokens IA : aujourd'hui / depuis le début du forfait">⚡${kTok(j.jour || 0)} · ${kTok(j.tokens || 0)}</small> ${j.avecCode ? '' : `<a href="#" data-mdp="${esc(j.pseudo)}" title="Mot de passe oublié : lui en donner un provisoire" style="color:var(--mute)">🔑</a> `}<a href="#" data-liberer="${esc(j.pseudo)}" title="Libérer ce pseudo (l'enfant pourra le reprendre sur un autre ordinateur)" style="color:var(--mute)">✕</a></span>`).join('') || '<span class="vide">Personne n\'a encore rejoint ce groupe.</span>'}</div>
     <h3>🎚 Degré de liberté — c'est toi qui le choisis, les enfants ne peuvent pas le changer</h3>
-    <div class="chips" data-age="${esc(g.code)}"><button class="chip ${g.age === 'petits' ? 'on' : ''}" data-agev="petits">🫧 Bulles</button><button class="chip ${g.age === 'petits' ? '' : 'on'}" data-agev="libre">✍️ Libre</button></div>
-    <p class="aide" style="margin:4px 0 0">Bulles : on touche des bulles, sans rien écrire. Guidé : on choisit avec des boutons, plus une phrase. Libre : on décrit tout son jeu avec ses mots.</p>
+    <div class="chips" data-age="${esc(g.code)}"><button class="chip ${g.age === 'petits' ? 'on' : ''}" data-agev="petits">🫧 Mode bulle</button><button class="chip ${g.age === 'petits' ? '' : 'on'}" data-agev="libre">✍️ Mode écrit ou parlé</button></div>
+    <p class="aide" style="margin:4px 0 0">Mode bulle : on touche des bulles, sans rien écrire. Mode écrit ou parlé : on décrit tout son jeu avec ses mots, au clavier ou au micro.</p>
     <h3>📚 Mode atelier</h3>
     <div class="icRow"><input class="pseudo" data-matiere="${esc(g.code)}" maxlength="40" placeholder="Matière du jour (ex. Maths : fractions)" value="${esc(g.matiere)}">
       <label class="chip" style="white-space:nowrap"><input type="checkbox" data-prive="${esc(g.code)}" ${g.prive ? 'checked' : ''}> Interface confinée au groupe</label></div>
@@ -4223,11 +4211,11 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   const majJeux = () => scJeux.innerHTML = chantiers.liste.map((c, i) => `<option value="${i}"${i === chantiers.cur ? ' selected' : ''}>${esc(c.nom)}</option>`).join('');
   function garderMain() {                                // le programme modifié à la main devient la version en cours (avant envoi, IA ou changement de chantier)
     if (iaEnCours || scCode.value === etat.script) return;
-    etat.script = scCode.value; etat.essais.push({ demande: '(programme modifié à la main)', console: '', date: Date.now(), lignes: etat.script.split('\n').length, script: etat.script }); sauver(); rendre();
+    etat.script = scCode.value; etat.essais.push({ base: iv(), demande: '(programme modifié à la main)', console: '', date: Date.now(), lignes: etat.script.split('\n').length, script: etat.script }); sauver(); rendre();
   }
   function choisir(i) {                                  // change de chantier ; un programme modifié à la main n'est pas perdu
     garderMain();
-    chantiers.cur = i; etat = chantiers.liste[i]; scOuvert.checked = !!etat.ouvert; mettreCode(etat.script); scPartage.innerHTML = ''; rendreImages(); majApercu(); scCompris.textContent = 'Écris ce que tu veux créer, puis appuie sur « Envoyer à l\'IA ».';
+    chantiers.cur = i; etat = chantiers.liste[i]; scOuvert.checked = !!etat.ouvert; mettreCode(etat.script); scPartage.innerHTML = ''; rendreImages(); majApercu(); scCompris.textContent = '';
     sauver(); majJeux(); rendre(); majAide();
   }
   const nouveau = (nom, e = vide()) => { chantiers.liste.push({ ...e, nom: unique(nom) }); choisir(chantiers.liste.length - 1); };
@@ -4259,7 +4247,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   scNiveauCommun.onclick = async () => {                // base = le dernier niveau jouable du jeu commun (le plus récent) ; on le change, puis « Ajouter au jeu commun »
     try {
       const der = jcNiveaux().filter(jcJouable).at(-1), script = jcScript(await jcMoteur, [der]);
-      nouveau('Niveau ' + (jcNiveaux().length + 1), { ...vide(), script, essais: [{ demande: `Nouveau niveau du jeu commun, parti de « ${der.titre} » de ${der.pseudo}`, console: '', date: Date.now() }] });
+      nouveau('Mon niveau', { ...vide(), script, essais: [{ demande: `Nouveau niveau du jeu commun, parti de « ${der.titre} » de ${der.pseudo}`, console: '', date: Date.now() }] });
     } catch { alert('Le jeu commun ne se charge pas (serveur Bricode éteint ?).'); }
   };
   scRenommer.onclick = () => { const t = prompt('Le nouveau nom de ce jeu ?', etat.nom); if (t !== null) { etat.nom = unique(t, etat); sauver(); majJeux(); } };
@@ -4342,7 +4330,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
     scJaugeTxt.textContent = ims.length ? `${ko(tot)} / ${ko(IMG_BUDGET)} Ko utilisés` : '';
   }
   const imagesChangees = () => { etat.surConsole = -1; sauver(); rendreImages(); majMettre(); };   // à renvoyer sur la console (et à retester avant de publier)
-  const imgDire = (t, ok) => { scImgDrop.querySelector('.msg')?.remove(); if (t) scImgDrop.insertAdjacentHTML('beforeend', `<div class="msg" style="color:var(--${ok ? 'ok' : 'ko'})">${esc(t)}</div>`); };
+  const imgDire = (t, ok) => { if (t && mode !== 'petits') scImages.open = true; scImgDrop.querySelector('.msg')?.remove(); if (t) scImgDrop.insertAdjacentHTML('beforeend', `<div class="msg" style="color:var(--${ok ? 'ok' : 'ko'})">${esc(t)}</div>`); };
   const place = sauf => IMG_BUDGET - (etat.images || []).filter(m => m !== sauf).reduce((s, m) => s + imgOctets(m), 0);
   async function ajouterImage(blob, nom, tailles, role) {   // true = ajoutée ; tailles : celles à essayer (la plus grande qui rentre) ; role : perso, bon ou mal (les bulles)
     if ((etat.images || []).length >= 16) return imgDire('16 images au plus par jeu.');
@@ -4426,46 +4414,54 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   rendreImages();
   function majMettre() {                                 // grisé : pas de programme ou l'IA écrit (renvoyer le même reste possible : console redémarrée, plantée ou changée)
     scJeux.disabled = scNouveau.disabled = scNiveauCommun.disabled = scRenommer.disabled = scZero.disabled = iaEnCours;   // l'IA écrit dans ce jeu : on n'en change pas
-    const deja = branchee && !iaEnCours && !!etat.script && etat.surConsole === etat.essais.length && scCode.value === etat.script;   // cette version tourne déjà sur la console (débranchée : on peut toujours cliquer, un message le dit)
-    scMettre.disabled = scMettre2.disabled = iaEnCours || !scCode.value.trim() || deja;
-    scMettre.textContent = scMettre2.textContent = deja ? '✅ Déjà sur la console' : '📟 Envoyer sur la console';
-    scPublier.disabled = scPublier2.disabled = iaEnCours || !etat.script || !!etat.erreur || etat.surConsole !== etat.essais.length;   // grisé tant que ce jeu n'est pas sur la console (et sans erreur) : c'est ce que publierScript exige
-    scPublier.title = scPublier2.title = scPublier.disabled ? 'Envoie ton jeu sur la console avant de le publier' : '';
+    const deja = branchee && !iaEnCours && !!etat.script && etat.surConsole === iv() + 1 && scCode.value === etat.script;   // cette version tourne déjà sur la console (débranchée : on peut toujours cliquer, un message le dit)
+    scMettre.disabled = iaEnCours || !scCode.value.trim() || deja;
+    scMettre.textContent = deja ? '✅ Déjà sur la console' : '📟 Envoyer sur la console';
+    scPublier.disabled = iaEnCours || !etat.script || !!etat.erreur || etat.surConsole !== iv() + 1;   // grisé tant que ce jeu n'est pas sur la console (et sans erreur) : c'est ce que publierScript exige
+    scPublier.title = scPublier.disabled ? 'Envoie ton jeu sur la console avant de le publier' : '';
+    majGo();
     const ok = scCode.value.includes('var NIV = [');      // le jeu commun n'accepte qu'un niveau de plateforme
     scCommun.disabled = iaEnCours || !ok;
     scCommun.title = ok ? 'Ton niveau part à la suite du jeu commun, signé de ton pseudo' : 'Grisé : le jeu commun est une plateforme. Prends un niveau dans Communauté › Le jeu commun, puis change-le.';
   }
-  majIA = majIAScript; function majIAScript() {                                     // modèle + ce que l'IA reçoit : les 6 dernières demandes (le serveur coupe au-delà) et le programme (35 000 caractères au plus, SCRIPT_MAX du serveur)
-    const n = demandes().length, c = (etat.script || '').length;
-    scIA.innerHTML = `🤖 Modèle : <b>${esc(modeleIA || '?')}</b>`
-      + (c > 29000 ? `<br><span style="color:var(--ko)">⚠️ programme presque trop long : ${c > 35000 ? 'l’IA ne peut plus le lire' : 'bientôt l’IA ne pourra plus le lire'}, enlève des parties inutiles ou commence un nouveau jeu</span>` : '')
-      + (n && !iaEnCours ? ` <button class="sec" data-ctx title="L'IA oublie tes anciennes demandes et repart du programme actuel de ce jeu">🔄 Repartir du programme actuel</button>` : '');
+  function majGo() {                                     // Libre, comme en Bulles : le jeu est écrit et rien de nouveau n'est demandé -> gris « prêt » ; dès qu'on écrit (ou s'il y a une erreur), le bouton revient
+    if (mode === 'petits' || iaEnCours) return;          // Bulles : rendreBulles() s'en charge
+    scGo.disabled = !!etat.script && !etat.erreur && !scDemande.value.trim();
+    scGo.classList.toggle('pret', scGo.disabled); scGo.textContent = scGo.disabled ? '✅ Ton jeu est prêt !' : libGo();
   }
-  const demandes = () => etat.essais.slice(etat.depuis || 0).filter(e => !e.auto);   // ce que l'IA relit : les demandes depuis le dernier « Nouveau contexte »
-  scIA.onclick = e => { if (e.target.dataset.ctx === undefined) return; garderMain(); etat.depuis = etat.essais.length; sauver(); majIAScript(); };
+  scDemande.oninput = majGo;
+  majIA = majIAScript; function majIAScript() {                                     // modèle + ce que l'IA reçoit : les 6 dernières demandes (le serveur coupe au-delà) et le programme (35 000 caractères au plus, SCRIPT_MAX du serveur)
+    const c = (etat.script || '').length;
+    scIA.innerHTML = `🤖 Modèle : <b>${esc(modeleIA || '?')}</b>`
+      + (c > 29000 ? `<br><span style="color:var(--ko)">⚠️ programme presque trop long : ${c > 35000 ? 'l’IA ne peut plus le lire' : 'bientôt l’IA ne pourra plus le lire'}, enlève des parties inutiles ou commence un nouveau jeu</span>` : '');
+  }
+  function iv() { return etat.vue?.n === etat.essais.length ? etat.vue.i : etat.essais.length - 1; }   // la version affichée : la dernière, sauf si on en a touché une autre (etat.vue) ; une nouvelle version ajoutée annule ce choix toute seule
+  function demandes() {                                  // ce que l'IA relit : les demandes qui ont mené à la version affichée (e.base : la version dont une autre est partie)
+    const l = []; for (let i = iv(); i >= 0; i = etat.essais[i].base ?? i - 1) if (!etat.essais[i].auto) l.unshift(etat.essais[i]);
+    return l;
+  }
   function rendre() {
     majMettre(); majIAScript();
     const n = etat.essais.length, idx = [...new Set([0, n - 3, n - 2, n - 1])].filter(i => i >= 0 && etat.essais[i]?.script);   // onglets : la 1re version + les 3 dernières
-    scVers.innerHTML = idx.length > 1 ? idx.map(i => `<button class="sec${i === n - 1 ? ' on' : ''}" data-v="${i}" title="Revenir à cette version du programme">v${i + 1}${i ? '' : ' · la première'}</button>`).join('') : '';
+    scVers.innerHTML = idx.length > 1 ? idx.map(i => `<button class="sec${i === iv() ? ' on' : ''}" data-v="${i}" title="Voir cette version ; elle ne donne une nouvelle version que si tu la changes">v${i + 1}${i ? '' : ' · la première'}</button>`).join('') : '';
     const carte = scCodeCarte; carte.remove();            // sinon innerHTML l'efface avec scCode dedans
     scHist.innerHTML = !etat.essais.length ? '<p class="vide">Ce que tu demandes, ce que l\'IA a fait et ce que la console en dit apparaîtront ici.</p>'
-      : etat.essais.flatMap((e, i) => [...(i && i === etat.depuis ? ['<div class="q auto">🔄 L\'IA repart du programme ci-dessus (elle oublie les demandes d\'avant)</div>'] : []), `<div class="q${e.auto || e.demande.startsWith('(') ? ' auto' : ''}">${esc(e.demande)}</div>`, `<div class="it ${i === etat.essais.length - 1 ? 'cur' : ''}">
+      : etat.essais.flatMap((e, i) => [`<div class="q${e.auto || e.demande.startsWith('(') ? ' auto' : ''}">${esc(e.demande)}</div>`, `<div class="it ${i === iv() ? 'cur' : ''}">
       <span class="n">Version v${i + 1}${i + 1 === etat.surConsole ? ' · 📟 sur la console' : ''}${e.lignes ? ' · ' + e.lignes + ' lignes' : ''}${e.date ? ' · ' + new Date(e.date).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span>
       ${e.explication ? `<div class="r">🤖 ${esc(e.explication)}</div>` : ''}${e.astuce ? `<div class="r">💡 ${esc(e.astuce)}</div>` : ''}${e.limite ? `<div class="r">⚠️ ${esc(e.limite)}</div>` : ''}${e.question ? `<div class="r">❓ ${esc(e.question)}</div>` : ''}
       ${e.console ? `<div class="c ${e.consoleOk ? 'ok' : 'ko'}">📟 ${esc(e.console)}</div>` : ''}</div>`]).reverse().join('');   // à l'envers dans le DOM, column-reverse le remet : le plus récent en bas, juste au-dessus du champ
     scHist.prepend(carte); scHist.scrollTop = 0;   // le code (s'il est demandé) suit le dernier message ; en column-reverse, 0 = tout en bas
   }
   function voirCode(oui) {                               // l'onglet code n'apparaît que si on le demande (bouton ou « montre le code »)
-    scCodeCarte.classList.toggle('hide', !oui); scVoirCode.textContent = oui ? 'Cacher le code' : '</> Voir le code';
+    scCodeCarte.classList.toggle('hide', !oui); scVoirCode.ariaExpanded = String(!!oui); scVoirCode.title = scVoirCode.ariaLabel = oui ? 'Cacher le code' : 'Voir le code';
     if (oui) { colorer(); scHist.scrollTop = 0; }
   }
   scVoirCode.onclick = () => voirCode(scCodeCarte.classList.contains('hide'));
   scCodeFermer.onclick = () => voirCode(false);
-  scVers.onclick = e => {                                // revenir à une version : son programme redevient la version en cours (une nouvelle ligne de l'historique, rien n'est perdu)
+  scVers.onclick = e => {                                // afficher une version : son programme redevient celui en cours ; une nouvelle version n'est créée que si on le change (à la main ou par l'IA)
     const b = e.target.closest('[data-v]'); if (!b || iaEnCours) return;
-    garderMain(); const i = +b.dataset.v, v = etat.essais[i]; if (!v?.script || i === etat.essais.length - 1) return;
-    etat.script = v.script; etat.erreur = ''; mettreCode(v.script);
-    etat.essais.push({ demande: `(retour à la version v${i + 1})`, console: '', date: Date.now(), lignes: v.script.split('\n').length, script: v.script });
+    garderMain(); const i = +b.dataset.v, v = etat.essais[i]; if (!v?.script || i === iv()) return;
+    etat.vue = { i, n: etat.essais.length }; etat.script = v.script; etat.erreur = ''; mettreCode(v.script);
     sauver(); rendre();
   };
   scVoirHist.onclick = () => { const c = scHist.classList.toggle('cache'); scVoirHist.textContent = c ? '🕘 Voir l\'historique' : '🕘 Cacher l\'historique'; scHist.scrollTop = 0; };
@@ -4491,7 +4487,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   function finErreur() {                                 // une erreur (au chargement ou pendant le jeu) : montrée, et donnée à l'IA à la prochaine demande
     if (!errEnCours) return;
     const t = errEnCours.filter((l, i, a) => a.indexOf(l) === i).join('\n'); errEnCours = null;
-    etat.erreur = t; const e = etat.essais.at(-1); if (e) { e.console = 'Erreur : ' + t; e.consoleOk = false; }
+    etat.erreur = t; const e = etat.essais[iv()]; if (e) { e.console = 'Erreur : ' + t; e.consoleOk = false; }
     sauver(); rendre();
   }
   async function ecouter() {
@@ -4565,7 +4561,7 @@ function imgPaquet(images) {                             // ce qui suit l'octet 
   }
   const MUETTE = 'La console ne répond pas : rebranche-la.';
   async function envoyer0(prog) {
-    const ver = etat.essais.length;                      // numéro de version : affiché 5 s en bas de l'écran de la console, pour comparer avec l'historique
+    const ver = iv() + 1;                      // numéro de version : affiché 5 s en bas de l'écran de la console, pour comparer avec l'historique
     let octets = new TextEncoder().encode(prog + `
 # --- ajoute par la page : numero de version ---
 import global
@@ -4581,7 +4577,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     await ecrire(new TextEncoder().encode(`SCRIPT ${octets.length} ${nomConsole(etat.nom)}${info}\n`));
     for (let i = 0; i < octets.length; i += 256) { await ecrire(octets.slice(i, i + 256)); await new Promise(r => setTimeout(r, 10)); }
     const l = await rep;
-    if (l.startsWith('OK')) { etat.erreur = ''; etat.lent = ''; etat.surConsole = ver; const e = etat.essais.at(-1); if (e) { e.console = 'Ton jeu tourne sur la console.'; e.consoleOk = true; } sauver(); rendre(); await mesurer();
+    if (l.startsWith('OK')) { etat.erreur = ''; etat.lent = ''; etat.surConsole = ver; const e = etat.essais[iv()]; if (e) { e.console = 'Ton jeu tourne sur la console.'; e.consoleOk = true; } sauver(); rendre(); await mesurer();
       if (l.includes('pas garde') && e) { e.console += ' ⚠️ La console est pleine (12 jeux) : elle ne le garde pas. Supprimes-en un sur la console (Jouer, puis P3 tenu sur un jeu).'; sauver(); rendre(); }
       return ''; }
     if (l) await pause(400);                             // ERR : l'erreur arrive par finErreur() (300 ms)
@@ -4593,7 +4589,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     statVue = null; dire('');
     const m = vus.slice(1).map(l => l.match(/STAT (\d+) img\/s\s+script (\d+) us.*?pire (\d+) ms.*?appels (\d+)/)).filter(Boolean);   // la 1re seconde compte le chargement
     if (etat.erreur || !m.length) return;
-    const pire = m.reduce((a, b) => +b[1] < +a[1] ? b : a), ips = +pire[1], e = etat.essais.at(-1);
+    const pire = m.reduce((a, b) => +b[1] < +a[1] ? b : a), ips = +pire[1], e = etat.essais[iv()];
     etat.lent = ips < 50 ? `Le jeu tourne a ${ips} images/s seulement (script ${(pire[2] / 1000).toFixed(1)} ms par image, pire image ${pire[3]} ms, ${pire[4]} appels de dessin) : il saccade, allege-le (voir FLUIDITE) en plus de la demande.` : '';
     if (e?.consoleOk) e.console = `Ton jeu tourne sur la console (${ips} images/s${ips < 50 ? ' : il saccade, l\'IA l\'allègera à ta prochaine demande' : ''}).`;
     sauver(); rendre();
@@ -4643,7 +4639,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     scCompris.innerHTML = `Programme écrit en ${((performance.now() - t0) / 1000).toFixed(1)} s${r.corrections ? ` (testé : ${r.corrections} erreur${r.corrections > 1 ? 's' : ''} corrigée${r.corrections > 1 ? 's' : ''} avant l'envoi)` : ''}.<br><span class="machine"></span>`;
     machine(scCompris.querySelector('.machine'), [r.explication, r.astuce && '💡 ' + r.astuce, r.question && '❓ ' + r.question].filter(Boolean).join('\n'));
     etat.script = r.script; mettreCode(r.script); if (!auto) scDemande.value = ''; majAide(true);
-    etat.essais.push({ demande: auto ? CORRIGE : texte, auto, explication: r.explication, astuce: r.astuce, limite: r.limite, question: r.question, console: '', date: Date.now(), lignes: etat.script.split('\n').length, script: etat.script });
+    etat.essais.push({ base: iv(), demande: auto ? CORRIGE : texte, auto, explication: r.explication, astuce: r.astuce, limite: r.limite, question: r.question, console: '', date: Date.now(), lignes: etat.script.split('\n').length, script: etat.script });
     sauver(); rendre();
     const pb = await envoyer(r.script); if (pb) { etat.essais.at(-1).console = pb; etat.essais.at(-1).consoleOk = false; sauver(); rendre(); return false; }
     return true;
@@ -4659,8 +4655,8 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   }
   scGo.onclick = async () => {
     if (mode === 'petits') return existant ? fabriquerRetenues() : fabriquerBulles();
-    const texte = scDemande.value.trim(); if (!texte) { if (mode === 'petits') scCompris.textContent = salut(); return scDemande.focus(); }
-    if (texte.length < 50 && /\b(montre|affiche|voir|vois|ouvre|donne)\b.*\b(code|programme)\b/i.test(texte)) { scDemande.value = ''; return voirCode(true); }   // « montre-moi le code » : pas besoin de l'IA
+    const texte = scDemande.value.trim(); if (!texte) { if (parle) return scMicro.click(); return scDemande.focus(); }
+    if (texte.length < 50 && /\b(montre|affiche|voir|vois|ouvre|donne)\b.*\b(code|programme)\b/i.test(texte)) { scDemande.value = ''; majGo(); return voirCode(true); }   // « montre-moi le code » : pas besoin de l'IA
     return demander(texte);
   };
   async function fabriquerRetenues() {                   // « Fabriquer » sur un jeu déjà là : seulement maintenant, toutes les idées retenues partent ensemble à l'IA
@@ -4679,9 +4675,9 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     finally { cherche = false; rendreBulles(); majTokens(); }
   }
   async function corriger() {                            // erreur au chargement ou dans les premières secondes d'un programme de l'IA : elle la corrige seule (2 essais au plus)
-    for (let n = 0; n < 2 && etat.erreur && etat.essais.at(-1)?.demande !== '(programme modifié à la main)'; n++) if (!(await ecrireJeu('', true))) return;
+    for (let n = 0; n < 2 && etat.erreur && etat.essais[iv()]?.demande !== '(programme modifié à la main)'; n++) if (!(await ecrireJeu('', true))) return;
   }
-  // mode Libre : des idées s'écrivent toutes seules dans le champ vide (placeholder : jamais envoyées), jusqu'à ce qu'on clique dedans
+  // mode écrit : des idées s'écrivent toutes seules dans le champ vide (placeholder : jamais envoyées), jusqu'à ce qu'on clique dedans
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const CREER = ["Un chat qui saute de toit en toit pour attraper des poissons", "Une fusée qui évite les météorites et ramasse des étoiles", "Un dragon qui garde son trésor, et les voleurs arrivent de plus en plus vite", "Un labyrinthe dans le noir avec un fantôme qui me suit"];
     const CHANGER = ["Ajoute un ennemi qui me poursuit", "Mets de la neige et un sol qui glisse", "Je veux trois vies et des cœurs à ramasser", "Fais accélérer le jeu tous les dix points"];
@@ -4702,7 +4698,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   // Le jeu est assemblé ICI, sans IA, par jeux-bulles.js (pièces Berry testées : il marche à tous les coups). L'IA ne sert qu'à personnaliser : pour le personnage et les objets, elle devine l'univers où va l'enfant
   // (un dragon plutôt qu'un cosmonaute) et propose des bulles ; une bulle de l'IA = une icône trouvée sur Iconify, mise en pixel art dans les images du jeu (m.role = perso, bon ou mal). Si aucune bulle ne lui plaît, il écrit ce qu'il aime.
   const AXES = JeuxBulles.ETAPES, T = s => document.documentElement.lang === 'en' ? JeuxBulles.EN[s] || s : s;   // T : les bulles toutes faites, en anglais sur la page /en
-  const salut = () => `Bonjour${pseudo() ? ' ' + pseudo() : ''}, quel jeu va-t-on faire aujourd'hui ?`, AIDE_ECRIRE = "Écris ce que tu veux créer, puis appuie sur « Envoyer à l'IA ».", AIDE_SUITE = "";
+  const salut = () => `Bonjour${pseudo() ? ' ' + pseudo() : ''}, quel jeu va-t-on faire aujourd'hui ?`, AIDE_SUITE = "";
   const ATTENTE = "⏳ Je cherche des bulles pour toi…";
   const CATS = [                                         // jeu déjà là : ce qu'on peut changer (catégorie) et comment (action : [bouton, ce que l'IA doit viser]) ; les idées précises viennent ensuite de l'IA, qui lit le jeu
     { id: 'env', icone: '🌄', nom: 'Environnement', actions: [['🎨 Changer le décor', "le décor et les couleurs (ciel, sol, blocs) : propose des décors différents"], ['🧱 Ajouter un terrain', "une nouvelle sorte de sol ou de plateforme (glace, ressort, bloc qui tombe...)"], ['📐 Changer la disposition', "la forme du niveau : où sont les plateformes et le chemin"]] },
@@ -4752,7 +4748,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   }
   const retirerImage = role => { const k = (etat.images || []).findIndex(m => m.role === role); if (k >= 0) { sources.delete(etat.images[k]); etat.images.splice(k, 1); imagesChangees(); } };
   function rendreBulles() {
-    scBulles.classList.toggle('hide', mode !== 'petits'); if (mode !== 'petits') { if (!iaEnCours) { scGo.disabled = false; scGo.classList.remove('pret'); } return; }   // Libre : le gris « jeu prêt » des bulles ne doit pas rester
+    scBulles.classList.toggle('hide', mode !== 'petits'); if (mode !== 'petits') return majGo();
     scBulles.classList.toggle('attend', cherche); if (!iaEnCours) { scGo.disabled = existant ? !retenues.length : fabrique === sig(); scGo.classList.toggle('pret', scGo.disabled); scGo.textContent = scGo.disabled ? '✅ Ton jeu est prêt !' : '✨ Fabriquer mon jeu'; }   // fabriqué : le bouton devient gris et dit « prêt » à la place de « Fabriquer »
     const cle = courant + '|' + (idees ? 1 : 0) + '|' + (props[courant] || []).map(b => b.bouton).join(), anime = !cherche && cle !== vu;
     if (!cherche) vu = cle;                              // les bulles de l'IA arrivent en fondu, l'une après l'autre (et seulement si la liste change)
@@ -4882,7 +4878,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     fabrique = sig(); etat.recette = structuredClone(recette);
     etat.script = script; mettreCode(script);
     scCompris.textContent = AIDE_SUITE;   // « Ton jeu est prêt ! » est sur le bouton
-    etat.essais.push({ demande: scDemande.value || '(bulles)', auto: false, explication: '', console: '', date: Date.now(), lignes: script.split('\n').length, script });
+    etat.essais.push({ base: iv(), demande: scDemande.value || '(bulles)', auto: false, explication: '', console: '', date: Date.now(), lignes: script.split('\n').length, script });
     majAide(true); fait = true; serie = 0; idees = false; menu = false; courant = premier(); ouvrirAuto(); sauver(); rendre();   // on reste sur « comment » (la suite du jeu), « Changer un choix » ouvre la liste
     const pb = await envoyer(script); scGo.disabled = mode === 'petits' && fabrique === sig();
     if (pb) { etat.essais.at(-1).console = pb; etat.essais.at(-1).consoleOk = false; sauver(); rendre(); }
@@ -4952,33 +4948,13 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     pD.hz = pD.hz.map(h => Array.isArray(h) ? h : [h, 200]);   // anciens niveaux : un monstre = juste son x, au sol
     dlgPlacer.showModal(); pDessine();
   }
-  const libGo = () => mode === 'petits' ? '✨ Fabriquer mon jeu' : "✨ Envoyer à l'IA";   // le bouton d'envoi, vu par un enfant qui ne lit pas encore bien
+  function libGo() { return mode === 'petits' ? '✨ Fabriquer mon jeu' : "✨ Envoyer à l'IA"; }   // le bouton d'envoi, vu par un enfant qui ne lit pas encore bien
   majAide = garder => {                                  // appelé quand la tranche d'âge, le chantier ou le programme change : les anciennes propositions ne valent plus ; garder : on vient d'écrire le jeu, l'explication de l'IA reste affichée
-    const g = mode !== 'petits';                         // Libre : « Aide-moi » toujours là
-    scAide.classList.toggle('hide', !g); scChoix.classList.add('hide');
     if (mode === 'petits' || Object.keys(recette).length) scDemande.value = '';
     raz(); rendreBulles();
-    if (!iaEnCours) scGo.textContent = mode === 'petits' && scGo.disabled ? '✅ Ton jeu est prêt !' : libGo();
-    if (!garder) { if (mode === 'petits') scCompris.textContent = salut(); else if (/Fabriquer|bulle/.test(scCompris.textContent)) scCompris.textContent = AIDE_ECRIRE; }   // on quitte les bulles : leur consigne ne vaut plus
-    scDemande.placeholder = !g ? "Qu'est-ce que tu veux créer ?" : etat.script ? "Qu'est-ce que tu veux ajouter ou changer ? Pas d'idée : appuie sur « 💡 Aide-moi »." : 'À quel jeu tu aimes jouer ? Écris son nom (ou ton idée), puis appuie sur « 💡 Aide-moi ».';
-  };
-  scAide.onclick = async () => {
-    const texte = scDemande.value.trim();
-    if (!texte && !etat.script) { scCompris.textContent = "Écris d'abord le nom d'un jeu que tu aimes, ou ton idée."; return scDemande.focus(); }
-    garderMain(); scAide.disabled = true; scAide.textContent = '⏳ Je cherche…';
-    try {
-      const r = await api('api/choix', { ...ident(), texte, script: etat.script });
-      if (!r.choix?.length) throw new Error("Je n'ai pas trouvé d'idée : écris-en un peu plus.");
-      scChoix.innerHTML = `<b>${esc(r.question || 'Qu’est-ce que tu préfères ?')}</b><p>${esc('Par exemple : ' + r.choix.map(c => c.bouton).join(', ') + '… ou ton idée.')}</p>`;   // une phrase avec des directions, pas de boutons : il répond par ses mots
-      scChoix.classList.remove('hide'); scCompris.textContent = "Réponds avec tes mots dans le champ, puis appuie sur « Envoyer à l'IA »."; scDemande.value = ''; scDemande.focus();
-    } catch (e) { scCompris.textContent = e.message === 'IA non configuree' ? "L'IA n'est pas branchée sur ce serveur." : e.message || "L'IA ne répond pas : réessaie."; }
-    finally { scAide.disabled = false; scAide.textContent = '💡 Aide-moi'; majTokens(); }
-  };
-  scChoix.onclick = e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    scChoix.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
-    scDemande.value = b.dataset.phrase; scDemande.focus();
-    scCompris.textContent = "Relis la phrase, change-la si tu veux, puis appuie sur « Envoyer à l'IA ».";
+    if (!iaEnCours) scGo.textContent = scGo.disabled ? '✅ Ton jeu est prêt !' : libGo();
+    if (!garder) { if (mode === 'petits') scCompris.textContent = salut(); else if (/Fabriquer|bulle/.test(scCompris.textContent) || scCompris.textContent === salut()) scCompris.textContent = ''; }   // on quitte les bulles : leur consigne ne vaut plus (écrit, parlé : pas de consigne, le champ et le micro parlent d'eux-mêmes)
+    scDemande.placeholder = etat.script ? "Qu'est-ce que tu veux ajouter ou changer ?" : 'À quel jeu tu aimes jouer ? Écris son nom ou ton idée.';
   };
   majAide();
   // micro : le site est masqué (#dlgMicro), on parle, on touche le micro pour finir (60 s au plus) ; le son part au serveur (Voxtral), le texte s'ajoute au champ
@@ -5001,7 +4977,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
         const son = new Blob(morceaux, { type: rec.mimeType }), b64 = await new Promise(ok => { const l = new FileReader(); l.onload = () => ok(l.result.split(',')[1]); l.readAsDataURL(son); });
         const { texte } = await api('api/voix', { audio: b64, type: rec.mimeType, ...ident() });
         if (!finir(texte ? 'Relis ton texte, puis appuie sur « Envoyer à l\'IA ».' : '🎙 Je n\'ai rien entendu : parle plus près du micro.') || !texte) return;
-        scDemande.value = (scDemande.value.trim() + ' ' + texte).trim(); scDemande.focus();
+        scDemande.value = (scDemande.value.trim() + ' ' + texte).trim(); majGo(); scDemande.focus();
       } catch (e) { finir(e.message === 'IA non configuree' ? 'L\'IA n\'est pas branchée sur ce serveur.' : e.message); }
     };
     dlgMicro.classList.remove('ecrit'); dlgMicroTxt.textContent = 'Je t\'écoute, parle !'; dlgMicroAide.style.visibility = '';
@@ -5032,11 +5008,11 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
   const publierScript = async commun => {                // publier (ou ajouter au jeu commun) : seulement un programme qui tourne sur la console sans erreur
     if (!EN_LIGNE) return dire('Hors ligne : la publication a besoin du serveur Bricode.', false);
     if (!moi) { ouvrirConnexion('co'); return dire(adulte() ? 'Un jeu publié est signé d\'un pseudo : connecte-toi avec ton e-mail et ton mot de passe (ou un code).' : 'Connecte-toi d\'abord (ou crée ton compte).', false); }
-    if (!etat.script || etat.erreur || etat.surConsole !== etat.essais.length) return dire('Mets ton jeu sur la console et vérifie qu\'il tourne sans erreur avant de le publier.', false);
-    const titre = prompt(commun ? 'Le nom de ton niveau ?' : 'Le nom de ton jeu ?', etat.titre || etat.nom || ''); if (titre === null) return;
+    if (!etat.script || etat.erreur || etat.surConsole !== iv() + 1) return dire('Mets ton jeu sur la console et vérifie qu\'il tourne sans erreur avant de le publier.', false);
+    const titre = commun ? '' : prompt('Le nom de ton jeu ?', etat.titre || etat.nom || ''); if (titre === null) return;   // jeu commun : pas de nom, le serveur donne le numéro
     try {
       const { id, code, attente, maj } = await api('api/niveaux', { ...ident(), titre, commun, ouvert: !commun && !!etat.ouvert, suite: commun ? undefined : etat.suite, maj: commun ? undefined : etat.publie, script: etat.script, apercu: etat.apercu, images: (etat.images || []).map(({ nom, l, h, n, pal, px }) => ({ nom, l, h, n, pal, px })) });
-      etat.titre = titre; if (!commun) etat.publie = id; sauver(); partage(`✓ « ${esc(titre || 'Sans titre')} » ${commun ? 'est envoyé au jeu commun' : maj ? 'est mis à jour (même code)' : 'est publié'}, signé ${esc(pseudo())}${attente ? `<br>⏳ ${esc(attente)}` : ''}`, code); rafraichir(); avertirVerif(attente);
+      if (!commun) { etat.titre = titre; etat.publie = id; } sauver(); partage(`✓ « ${esc(commun ? 'Mon niveau' : titre || 'Sans titre')} » ${commun ? 'est envoyé au jeu commun' : maj ? 'est mis à jour (même code)' : 'est publié'}, signé ${esc(pseudo())}${attente ? `<br>⏳ ${esc(attente)}` : ''}`, code); rafraichir(); avertirVerif(attente);
     } catch (e) { dire(e.message, false); }
   };
   remOk.onclick = async () => {   // 💬 Remarque (menu du haut) : même rangement que la note de Créer, la vue ouverte en guise de « jeu »
@@ -5047,7 +5023,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     try { await api('api/note', { ...ident(), texte: scNoteTxt.value, jeu: etat.titre || etat.nom }, session || client); scNoteTxt.value = ''; scNote.open = false; dire('📝 Merci, ta note est envoyée !', true); }
     catch (e) { dire(e.message, false); }
   };
-  scPublier.onclick = () => publierScript(false); scPublier2.onclick = () => scPublier.click();
+  scPublier.onclick = () => publierScript(false);
   scCommun.onclick = () => etat.script.includes('var NIV = [') ? publierScript(true) : dire('Le jeu commun est une plateforme : prends un niveau dans Communauté › Le jeu commun, puis change-le.', false);
   ouvrirScript = (n, rester, suite) => {                        // rester : pris depuis le jeu commun, on reste dans la Communauté                                  // le jeu d'un copain : un nouveau chantier à côté des tiens, puis part sur la console
     nouveau(n.titre || 'Jeu de ' + n.pseudo, { ...(n.mien ? { publie: n.id } : {}), ...(suite ? { suite: n.id } : {}), script: n.niv.script, images: structuredClone(n.niv.images || []).map(m => ({ ...m, taille: m.l === 160 && m.h === 120 ? 'fond' : Math.max(m.l, m.h) })), essais: [{ demande: `Jeu « ${n.titre} » de ${n.pseudo}${n.code ? ` (code ${n.code})` : ""}`, console: '', date: Date.now(), script: n.niv.script }], erreur: '' });
@@ -5059,7 +5035,7 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     if (i < 0) ouvrirScript(n, true); else choisir(i);
     etat.surConsole = -1;
     await scMettre.onclick();
-    return etat.surConsole === etat.essais.length && !etat.erreur;
+    return etat.surConsole === iv() + 1 && !etat.erreur;
   };
   jouerCommun = script => {                            // le jeu commun entier : toujours le chantier « Jeu commun », même nom que celui de base dans la console (il le remplace)
     const i = chantiers.liste.findIndex(c => c.nom === 'Jeu commun');
@@ -5072,15 +5048,14 @@ if global.contains("dessine") global.dessine = _brique_v(global.dessine) end
     if (i < 0) nouveau('Jeu commun', { ...vide(), script }); else { chantiers.liste[i].script = script; choisir(i); }
     etat.surConsole = -1;
     await scMettre.onclick();
-    return etat.surConsole === etat.essais.length && !etat.erreur;
+    return etat.surConsole === iv() + 1 && !etat.erreur;
   };
-  scMettre2.onclick = () => scMettre.click();
   scMettre.onclick = async () => {                     // envoie le programme affiché (de l'IA ou modifié à la main) ; pas encore de console : un message le dit, avec le bouton pour la connecter
     if (!(await prete())) return;
     garderMain();                                        // modifié à la main : nouvelle version
-    scMettre.disabled = scMettre2.disabled = true; let pb;
+    scMettre.disabled = true; let pb;
     try { pb = await envoyer(etat.script); } finally { majMettre(); }   // sinon le bouton restait grisé pour de bon
-    if (pb) { const e = etat.essais.at(-1); if (e) { e.console = pb; e.consoleOk = false; } sauver(); rendre(); }
+    if (pb) { const e = etat.essais[iv()]; if (e) { e.console = pb; e.consoleOk = false; } sauver(); rendre(); }
     else await corriger();
   };
 })();

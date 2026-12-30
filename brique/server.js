@@ -73,7 +73,17 @@ async function charger() {
   const [r] = await pool.query("SELECT v FROM brique WHERE k = 'db'");
   return r.length ? JSON.parse(r[0].v) : {};
 }
+// jeu commun : le nom d'un niveau est son numero, jamais choisi : a la suite des niveaux d'origine, dans l'ordre de validation (meme calcul que jcNiveaux() dans la page) ; refait a chaque ecriture, donc sans trou ni doublon meme si un niveau est masque
+const JC_ORIGINE = JSON.parse(/^var QUI = (\[.*\])/m.exec(fs.readFileSync(path.join(__dirname, 'jeu-commun.be'), 'utf8'))[1]).length;
+function numeroterCommun() {
+  const num = {};                                       // un groupe en mode atelier a sa propre suite
+  for (const n of db.niveaux.filter(n => n.commun).sort((a, b) => (a.valide || a.cree) - (b.valide || b.cree))) {
+    const g = n.prive ? n.groupe : '';
+    n.titre = enLigne(n) ? 'Niveau ' + (num[g] = (num[g] || JC_ORIGINE) + 1) : n.masque ? 'Niveau retiré' : 'Niveau à valider';
+  }
+}
 function sauver() {
+  numeroterCommun();
   const s = JSON.stringify(db);
   if (!pool) {
     fs.writeFileSync(FICHIER + '.tmp', s);
@@ -1587,7 +1597,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     }
     if (url === '/api/animateur/valider') {           // jeu en attente (images perso ou signale) : vu par un humain, il part dans la communaute
       const n = db.niveaux.find(n => n.id === b.id); if (!aLui(n)) return repondre(res, 404, { erreur: 'niveau introuvable' });
-      const etait = n.attente; delete n.attente; delete n.raison; delete n.prevenu; n.signale = []; n.valide = Date.now(); sauver();
+      const etait = n.attente; delete n.attente; delete n.raison; delete n.prevenu; n.signale = []; n.valide = n.commun && n.valide || Date.now(); sauver();   // jeu commun : revalide apres un signalement, il garde sa place
       const c = etait && db.joueurs.find(x => x.pseudo === n.pseudo);   // le createur a coche « me prevenir quand mon jeu est publie » (compte e-mail)
       if (c?.notifPublie && c.email) envoyerMail(c.email, 'Bricode : ton jeu est publié', `<p>Bonjour ${propre(c.pseudo, 12)},</p><p>Ton jeu « ${propre(n.titre, 30)} » est publié dans la communauté (code ${n.code}).</p><p><a href="${PUBLIC_URL}">Aller sur Bricode</a></p>`).catch(e => console.error('mail jeu publie :', e.message));
       return repondre(res, 200, espaceAnimateur(email));
@@ -1831,9 +1841,10 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
     return repondre(res, 200, { messages: f.messages.map(({ de, texte, t }) => ({ de, texte, t })), nonLus: f.messages.filter(m => m.de === 'equipe' && m.t > (f.lu || 0)).length });
   }
   if (url === '/api/niveaux') {                       // publier un jeu (commun=false) ou ajouter un niveau au jeu commun (commun=true)
-    const titre = String(b.titre || '').replace(/[<>]/g, '').trim().slice(0, 30) || 'Sans titre';
+    const titre = b.commun ? 'Niveau à valider' : String(b.titre || '').replace(/[<>]/g, '').trim().slice(0, 30) || 'Sans titre';   // jeu commun : voir numeroterCommun()
     if (typeof b.script === 'string') {               // mode script : le programme Berry tel quel
       if (!b.script.trim() || b.script.length > SCRIPT_MAX) return repondre(res, 400, { erreur: 'programme vide ou trop long' });
+      if (b.commun && !['S', 'G'].every(c => /var NIV = \[([\s\S]*?)\]/.exec(b.script)?.[1].includes(c))) return repondre(res, 400, { erreur: 'Il manque le départ ou le drapeau dans ton niveau.' });   // sinon le jeu entier l'ignore et les numeros se decalent
       const images = imagesValides(b.images); if (!images) return repondre(res, 400, { erreur: 'images invalides ou trop lourdes' });
       if (b.apercu && !apercuValide(b.apercu)) return repondre(res, 400, { erreur: 'image d\'aperçu invalide ou trop lourde' });
       const apercu = b.apercu || '', g = db.groupes.find(g => g.code === j.groupe);
@@ -1906,7 +1917,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
 });
 
 charger().then(d => {
-  db = { ...VIDE, ...d };
+  db = { ...VIDE, ...d }; numeroterCommun();
   for (const n of db.niveaux) if (!n.code) n.code = codeJeu();   // jeux publies avant les codes de partage
   purgerBoutique(); setInterval(purgerBoutique, JOUR);
   serveur.listen(PORT, () => console.log(`Bricode sur ${PUBLIC_URL} (données : ${pool ? 'MySQL ' + process.env.DB_HOST : FICHIER})`));

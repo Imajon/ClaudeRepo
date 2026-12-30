@@ -2,6 +2,7 @@ data.json
 data.json.tmp
 node_modules/
 verif/verif
+verif/capture
 verif/verif.exe
 verif/obj/
 bench/

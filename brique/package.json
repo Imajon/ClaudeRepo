@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "postinstall": "cc -O2 -I../c3-berry/src/berry/src -o verif/verif verif/verif.c ../c3-berry/src/berry/src/*.c -lm || echo verificateur Berry non compile"
+    "postinstall": "for p in verif capture; do cc -O2 -I../c3-berry/src/berry/src -o verif/$p verif/$p.c ../c3-berry/src/berry/src/*.c -lm || echo $p non compile; done"
   },
   "engines": {
     "node": ">=18"

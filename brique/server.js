@@ -4,6 +4,7 @@
 // celui de l'animateur (il cree des groupes et leurs codes). (2) un CODE individuel (ex. PANDA-3955) cree par un animateur pour son groupe :
 // l'enfant le saisit, choisit son pseudo la 1re fois, puis le code seul le reconnecte. Aucune donnee perso cote enfant.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { png, vignette } = require('./vignette.js');      // image d'un jeu tirée de sa partie jouée par le robot
 const Fiche = require('./fiche.js'), FicheBerry = require('./fiche-berry.js');                   // la fiche de jeu : meme verification que la page
 // version anglaise : la page /en (index.html passe par en.js) envoie X-Lang: en a chaque appel ; les messages, le mail, Stripe et l'IA repondent alors en anglais
 const En = require('./en.js'), LANGUE = new (require('async_hooks').AsyncLocalStorage)();
@@ -143,14 +144,6 @@ function imagesValides(l) {                              // [{ nom, l, h, n, pal
     out.push({ nom: String(m.nom || '').replace(/[<>"]/g, '').trim().slice(0, 20) || 'image', l: m.l, h: m.h, n: m.n, pal: m.pal, px: px.toString('base64') });
   }
   return out;
-}
-const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
-function png(w, h, rgb) {                                // rgb : Buffer w*h*3 -> fichier PNG (zlib suffit, pas de bibliotheque)
-  const crc = b => { let c = ~0; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (~c) >>> 0; };
-  const bloc = (t, d) => { const l = Buffer.alloc(4), c = Buffer.alloc(4), td = Buffer.concat([Buffer.from(t), d]); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
-  const brut = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) rgb.copy(brut, y * (w * 3 + 1) + 1, y * w * 3, (y + 1) * w * 3);
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloc('IHDR', ihdr), bloc('IDAT', require('zlib').deflateSync(brut)), bloc('IEND', Buffer.alloc(0))]);
 }
 function planche(images) {                               // toutes les images et toutes leurs animations (rien ne se cache dans une image du GIF), agrandies, sur fond gris
   const cases = images.flatMap(m => { const z = Math.max(1, Math.min(6, Math.floor(96 / Math.max(m.l, m.h)))); return Array.from({ length: m.n }, (_, f) => ({ m, f, z, w: m.l * z, h: m.h * z })); });
@@ -1861,6 +1854,7 @@ Reponds UNIQUEMENT avec un objet JSON : {"questions": [{"l1": "...", "l2": "..."
       const perso = images.length || apercu;               // l'image d'apercu est une photo possible : meme verification que les images perso
       if (perso && g && !g.prive) { n.attente = 'animateur'; n.raison = 'images perso'; }
       if (perso && !g) { const m = await modererImages(images, apercu); if (!m.ok) { n.attente = 'admin'; n.raison = m.raison; } }
+      if (!apercu && !n.commun) { const v = await vignette(niv.script, images); if (v) n.apercu = v; }   // pas d'image choisie : une capture du jeu (après la modération : ce n'est pas une photo)
       if (n.commun) attenteCommun(n); else aVerifierAvant(n, n.suite ? 'niveau ajouté au jeu d\'un ami' : 'nouveau jeu');
       if (!ex) db.niveaux.push(n); prevenirAttente(); sauver();
       return repondre(res, 200, { id: n.id, code: n.code, maj: !!ex, attente: n.commun ? MSG_COMMUN : n.attente ? MSG_VERIF[n.attente] : '' });
@@ -1921,4 +1915,9 @@ charger().then(d => {
   for (const n of db.niveaux) if (!n.code) n.code = codeJeu();   // jeux publies avant les codes de partage
   purgerBoutique(); setInterval(purgerBoutique, JOUR);
   serveur.listen(PORT, () => console.log(`Bricode sur ${PUBLIC_URL} (données : ${pool ? 'MySQL ' + process.env.DB_HOST : FICHIER})`));
+  (async () => {                                       // jeux publiés sans image : leur vignette, un par un, sans retenir le démarrage
+    let faits = 0;
+    for (const n of db.niveaux.filter(n => n.niv.script && !n.apercu && !n.commun)) { const { script, images } = n.niv, v = await vignette(script, images); if (v && !n.apercu && n.niv.script === script) { n.apercu = v; faits++; } }
+    if (faits) { sauver(); console.log(`vignettes : ${faits} jeu(x)`); }
+  })().catch(e => console.error('vignettes :', e.message));
 }).catch(e => { console.error('Impossible de charger les données :', e.message); process.exit(1); });

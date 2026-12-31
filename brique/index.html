@@ -87,7 +87,7 @@ h3{margin:14px 0 6px;font-size:14px;color:var(--mute);font-weight:600}
 .ph-act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.ph-act button{margin:0;padding:10px 16px;font-size:16px;width:auto;flex:0 1 auto}.c-phare .bts{display:flex;flex-wrap:wrap;gap:4px}.c-phare .bts button{flex:1 1 auto;margin:0;padding:6px 4px;font-size:13px;white-space:nowrap}.c-phare.commun .big{background:var(--ph);color:var(--bg)}.c-phare .envoi{margin:0 0 8px;min-height:0}
 .c-phare .cartes{width:100%}#nouvSec:not(.tout) .carte:nth-child(n+7){display:none}.voirtout{align-self:center;margin:14px 0 0}.c-phare:not(:has(.carte:nth-child(7))) .voirtout{display:none}
 .c-phare .cartes{grid-template-columns:repeat(3,minmax(0,1fr))}.c-phare .carte{border:2px solid transparent}.c-phare .carte:hover{border-color:var(--ph)}
-.jc-der{width:100%;margin-bottom:14px}#communSec .jc-der .vig{box-sizing:border-box;width:100%;height:auto;aspect-ratio:2/1;border:4px solid var(--ph)}.jc-der .t{margin-top:10px;font-size:22px;font-weight:700}#communSec .jc-der .num{font-size:44px;padding:8px 14px}.jc-der .signe{display:inline-block;margin-top:6px;padding:4px 14px;border:2px solid var(--ph);border-radius:999px;font-size:18px}.jc-signes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.jc-signes span{padding:4px 12px 4px 4px;border-radius:999px;background:var(--soft);font-size:15px}.jc-signes b{display:inline-block;min-width:16px;padding:2px 7px;margin-right:2px;border-radius:999px;background:var(--mute);color:var(--bg);font:700 14px/1.4 var(--mono);text-align:center}.jc-signes .joueur b,.jc-signes .toi b{background:var(--ph)}.jc-signes .toi{border:2px dashed var(--ph);font-weight:700}
+.jc-der{width:100%;margin-bottom:14px}#communSec .jc-der .vig{box-sizing:border-box;width:100%;height:auto;aspect-ratio:4/3;border:4px solid var(--ph)}.jc-der .t{margin-top:10px;font-size:22px;font-weight:700}#communSec .jc-der .num{font-size:44px;padding:8px 14px}.jc-der .signe{display:inline-block;margin-top:6px;padding:4px 14px;border:2px solid var(--ph);border-radius:999px;font-size:18px}.jc-signes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.jc-signes span{padding:4px 12px 4px 4px;border-radius:999px;background:var(--soft);font-size:15px}.jc-signes b{display:inline-block;min-width:16px;padding:2px 7px;margin-right:2px;border-radius:999px;background:var(--mute);color:var(--bg);font:700 14px/1.4 var(--mono);text-align:center}.jc-signes .joueur b,.jc-signes .toi b{background:var(--ph)}.jc-signes .toi{border:2px dashed var(--ph);font-weight:700}
 #jcAvant{margin:0;max-width:none}#jcAvant .cartes{margin-top:12px}
 #communSec .vig{position:relative}#commun .carte.joueur{border-color:var(--ph)}#communSec .num{position:absolute;left:6px;top:6px;min-width:24px;padding:5px 7px;border-radius:8px;background:var(--ph);color:var(--bg);font:700 20px/1 var(--mono);text-align:center}   /* un niveau = une carte, son numéro bien visible ; ceux des joueurs sont encadrés */
 .c-phare .vig{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:rgba(0,0,0,.25)}
@@ -3669,6 +3669,7 @@ async function chargerDirect(n) {
   chargeMsg.classList.remove('hide'); clearTimeout(chargeMsg.t); chargeMsg.t = setTimeout(() => chargeMsg.classList.add('hide'), 6000);
 }
 // ---------- Jeu commun : un seul jeu de plateforme (jeu-commun.be, de base dans la console), niveau après niveau ; « Prendre » copie un niveau dans Créer sans quitter la page ----------
+let JC_COUL = {};                                         // les couleurs du jeu commun, lues dans son debut()
 let JC_BASE = [];                                         // les niveaux d'origine (signés Bricode) : lus dans jeu-commun.be, le même fichier que la console a de base
 const jcMoteur = fetch('jeu-commun.be').then(r => r.ok ? r.text() : Promise.reject());
 function jcRows(n) {                                     // la grille d'un niveau commun, quel que soit son format (Berry, fiche, générateur)
@@ -3676,7 +3677,29 @@ function jcRows(n) {                                     // la grille d'un nivea
   const v = n.niv.fiche ? Fiche.apercu(n.niv) : n.niv;
   return v.params?.jeu === 'plateforme' || !v.params?.jeu ? v.rows : null;   // casse-briques, iso... ne vont pas dans la plateforme
 }
-jcMoteur.then(t => { JC_BASE = JSON.parse('[' + JSON.stringify(jcRows({ niv: { script: t } })) + /var NIVS = \[NIV([\s\S]*?)\]\nvar QUI/.exec(t)[1] + ']'); rendreCommun(); }).catch(() => {});
+jcMoteur.then(t => { JC_COUL = Object.fromEntries([...t.matchAll(/(\w+) = (rgb\([\d, ]+\))/g)].map(m => [m[1], m[2]])); JC_BASE = JSON.parse('[' + JSON.stringify(jcRows({ niv: { script: t } })) + /var NIVS = \[NIV([\s\S]*?)\]\nvar QUI/.exec(t)[1] + ']'); rendreCommun(); }).catch(() => {});
+function jcVignette(rows) {                              // le début du niveau tel que la console l'affiche : mêmes dessins que dessine() de jeu-commun.be, 320x240, héros au départ
+  const c = document.createElement('canvas'), x = c.getContext('2d'), H = rows.length; c.width = 320; c.height = 240;
+  const R = (k, a, b, l, h) => { x.fillStyle = JC_COUL[k]; x.fillRect(a, b, l, h); };
+  const P = (k, ...p) => { x.fillStyle = JC_COUL[k]; x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.fill(); };
+  const D = (k, a, b, r) => { x.fillStyle = JC_COUL[k]; x.beginPath(); x.arc(a, b, r + .5, 0, 7); x.fill(); };
+  const s = Math.max(0, rows.findIndex(r => r.includes('S'))), cam = Math.min(Math.max(0, s * 16 - 138), H * 16 - 240);   // la caméra du jeu : le héros à l'écran, jamais sous le sol
+  R('CIEL', 0, 0, 320, 240); for (let b = 20; b < 240; b += 40) R('CIEL2', 0, b, 320, 20);
+  let hero; rows.forEach((l, r) => [...l].forEach((k, i) => {
+    const a = i * 16, b = r * 16 - cam;
+    if (k === '#') { R('BLOC', a, b, 16, 16); R('BORD', a, b, 16, 2); }
+    else if (k === 'C') R('FRAG', a, b, 16, 6);
+    else if (k === 'I') R('GLACE', a, b, 16, 16);
+    else if (k === 'R') { R('BLOC', a, b + 8, 16, 8); R('RESS', a + 2, b + 4, 12, 4); }
+    else if (k === '^') P('PIC', a, b + 16, a + 8, b + 4, a + 16, b + 16);
+    else if (k === 'W') { D('PIC', a + 8, b + 8, 7); D('OMBRE', a + 8, b + 8, 3); }
+    else if (k === 'G') { R('BLANC', a + 7, b, 2, 16); P('HERO', a + 9, b, a + 9, b + 8, a + 16, b + 4); }
+    else if (k === '*') D('OR', a + 8, b + 8, 4);
+    else if (k === 'S') hero = [a + 3, b + 2];
+  }));
+  if (hero) { const [a, b] = hero; R('OMBRE', a + 2, b + 2, 10, 14); R('HERO', a, b, 10, 14); R('OEIL', a + 5, b + 3, 4, 4); }
+  return c.toDataURL();
+}
 const jcAscii = t => String(t).normalize('NFD').replace(/[^\x20-\x7e]|["\\]/g, '').slice(0, 40);   // l'écran de la console : ASCII
 const jcPropre = rows => rows.map(r => (String(r).replace(/[^.#CR^WI*SG]/g, '.') + '.'.repeat(20)).slice(0, 20));
 const jcJouable = n => { const r = jcRows(n)?.join('') || ''; return r.includes('S') && r.includes('G'); };   // sans départ ou sans drapeau, le jeu entier resterait bloqué
@@ -3694,11 +3717,11 @@ function rendreCommun() {
   const pris = lire('brique-pris') || [];
   const L = jcNiveaux(), k = L.findLastIndex(jcJouable), d = L[k]; if (!d) return;
   const quand = n => `${n.titre}${Date.now() - (n.valide || n.cree) < 864e5 ? '<span class="neuf">NEUF</span>' : ''}`;
-  jcDernier.innerHTML = `<div class="vig"><img class="mini" src="${vignette(jcRows(d))}" alt=""><span class="num" aria-hidden="true">${k + 1}</span></div><div class="t">${quand(d)}</div><div class="signe">✍️ Signé <b>${esc(d.pseudo)}</b></div>`;
+  jcDernier.innerHTML = `<div class="vig"><img class="mini" src="${jcVignette(jcPropre(jcRows(d)))}" alt=""><span class="num" aria-hidden="true">${k + 1}</span></div><div class="t">${quand(d)}</div><div class="signe">✍️ Signé <b>${esc(d.pseudo)}</b></div>`;
   const o = L.filter(n => n.base).length;   // les niveaux d'origine : une seule étiquette ; puis un niveau = une signature, et la place du prochain
   jcSignes.innerHTML = `${o ? `<span><b>1-${o}</b> Bricode</span>` : ''}${L.map((n, i) => n.base ? '' : `<span class="joueur"><b>${i + 1}</b> ${esc(n.pseudo)}</span>`).join('')}<span class="toi"><b>${L.length + 1}</b> ${ET_TOI}</span>`;
   jcSuite.textContent = `🧱 Construire le niveau ${L.length + 1}`;
-  commun.innerHTML = L.map((n, i) => i === k ? '' : `<div class="carte${n.base ? '' : ' joueur'}"><div class="vig"><img class="mini" src="${vignette(jcRows(n))}" alt=""><span class="num" aria-hidden="true">${i + 1}</span></div>
+  commun.innerHTML = L.map((n, i) => i === k ? '' : `<div class="carte${n.base ? '' : ' joueur'}"><div class="vig"><img class="mini" src="${jcVignette(jcPropre(jcRows(n)))}" alt=""><span class="num" aria-hidden="true">${i + 1}</span></div>
     <div class="t">${quand(n)}</div>
     <small class="r" style="color:var(--mute)">par <b>${esc(n.pseudo)}</b><br>${n.base ? 'niveau d\'origine' : n.stats.parties ? `record ${(n.stats.record.t / 1000).toFixed(1)} s par ${esc(n.stats.record.pseudo)}` : 'jamais fini'}</small>
     ${pris.includes(n.id) ? '<button class="jouer" disabled>✓ Pris</button>' : `<button class="jouer" data-prendre="${n.id}">📥 Prendre</button>`}</div>`).reverse().join('');   // le plus récent d'abord, sans celui en vedette
@@ -3743,7 +3766,7 @@ async function rendreAnim(donnees) {
   // une carte par jeu à valider : de quoi le juger (image, grille ou programme), pourquoi il est là, deux gros boutons
   const carteVerif = n => {
     const nl = (n.script.match(/\n/g) || []).length + 1;
-    const vue = n.apercu ? `<img class="apercu" src="${esc(n.apercu)}" alt="">` : n.niv ? `<img class="mini" src="${vignette(n.niv.fiche ? Fiche.apercu(n.niv).rows : n.niv.rows)}" alt="">` : n.images?.length ? '' : '<span class="icone">📜</span>';
+    const vue = n.apercu ? `<img class="apercu" src="${esc(n.apercu)}" alt="">` : n.niv ? `<img class="mini" src="${vignette(n.niv.fiche ? Fiche.apercu(n.niv).rows : n.niv.rows)}" alt="">` : n.commun && jcRows({ niv: n }) ? `<img class="mini" src="${jcVignette(jcPropre(jcRows({ niv: n })))}" alt="">` : n.images?.length ? '' : '<span class="icone">📜</span>';
     return `<article class="verif">
       <div class="verif-vue">${vue}</div>
       <div class="verif-corps">
